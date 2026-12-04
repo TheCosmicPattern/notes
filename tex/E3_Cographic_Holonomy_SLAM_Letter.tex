@@ -22,7 +22,7 @@
 \begin{document}
 
 \begin{abstract}
-In distributed sensor networks and 3D pose-graph Simultaneous Localization and Mapping (SLAM), solving the $L^2$ normal equations $(B W B^\top)\phi = B W y$ before isolating sparse edge corruptions smears a single faulty loop-closure measurement across every node of the connected component. We establish a syndrome-first fault-isolation architecture by projecting edge observations onto the fundamental cycle space---the orthogonal complement (the graph's cycle-complement \emph{NOT}-space) of the node-potential cut space---prior to state estimation:
+In distributed sensor networks and 3D pose-graph Simultaneous Localization and Mapping (SLAM), solving the $L^2$ normal equations $(B W B^\top)\phi = B W y$ before isolating sparse edge corruptions smears a single faulty loop-closure measurement across every node of the connected component. We establish a syndrome-first fault-isolation architecture by projecting edge observations onto the fundamental cycle space---the orthogonal complement of the node-potential cut space---prior to state estimation:
 (1) for abelian edge differences $y = B^\top \phi + e$, the fundamental cycle syndrome $s = C_{\mathrm{fund}} y = C_{\mathrm{fund}} e$ annihilates all node potentials identically, and the minimum Hamming distance of the rational syndrome kernel $\ker_{\mathbb{Q}}(C_{\mathrm{fund}}) = \operatorname{im}_{\mathbb{Q}}(B^\top)$ equals the global edge connectivity $\lambda(G)$ (computable via Stoer--Wagner min-cut), guaranteeing unique recovery of any fault pattern with $2|\operatorname{supp}(e)| < \lambda(G)$ with zero $L^2$ smearing;
 (2) for non-abelian 3D rotations $T_e \in \mathrm{SO}(3)$, evaluating rooted fundamental-cycle holonomies $H_c = g_v^{-1} T_{u\to v} g_u$ along a spanning tree $T$ gives every tree and chord edge a unique fundamental cut signature whenever $\lambda(G) \ge 3$, enabling exact single-fault localization and float-free rational Cayley $\mathrm{SO}(3,\mathbb{Q})$ recovery via alternate-tree switching $T_{\mathrm{alt}} = (T \setminus \{e^*\}) \cup \{c_{\mathrm{wit}}\}$; and
 (3) in a $20$-node, $30$-edge 3D pose-graph SLAM benchmark under $1.0^\circ$ isotropic Gaussian rotation noise on all $30$ edges plus a $45^\circ$ corrupted edge on any tree or chord edge, cographic cut-signature decoding achieves $100/100$ ($100\%$) exact outlier isolation and reduces mean worst-case node orientation error by $11.6\times$ ($19.02^\circ \to 1.64^\circ$) relative to $L^2$ Gauss--Newton.
@@ -92,17 +92,17 @@ For two distinct chords $c_1, c_2 \in E \setminus T$, $|\Sigma_T(c_i)| = 1$ give
 \centering
 \caption{Exact cographic and $\mathrm{SO}(3,\mathbb{Q})$ verification across $K_4$ ($\lambda=3$), $K_6$ ($\lambda=5$), the diamond graph ($\lambda=2$ boundary tie), and a $20$-node, $30$-edge 3D pose-graph SLAM stress test ($100$ trials with $1.0^\circ$ isotropic Gaussian jitter on all $30$ edges plus one $45^\circ$ corrupted edge on any tree or chord edge).}
 \label{tab:slam_results}
-\small
-\setlength{\tabcolsep}{3.5pt}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lclll@{}}
 \toprule
-Network / Pose Graph & $\lambda(G)$ & Fault Regime & Standard $L^2$ / GN & Cographic / Cut-Signature \\
+Network / Pose Graph & $\lambda$ & Fault Regime & Standard $L^2$ / GN & Cographic Cut-Signature \\
 \midrule
-Abelian $K_4$ ($4$ nodes, $6$ edges) & $3$ & $6/6$ $1$-edge faults & Smears $3/3$ nodes & \textbf{$6/6$ exact ($0$ smearing)} \\
-Abelian $K_6$ ($6$ nodes, $15$ edges) & $5$ & $2$-edge rational fault & Pollutes $5/5$ nodes & \textbf{Exact $2$-fault recovery} \\
-Diamond ($4$ nodes, $5$ edges) & $2$ & $1$-edge fault on $2$-cut & Smears $\phi_{1,2}{\to}(\frac{29}{8},\frac{51}{8})$ & \textbf{Certifies $\phi_{1,2} = (3, 7)$} \\
-Cayley $\mathrm{SO}(3,\mathbb{Q})$ $K_4$ & $3$ & $6/6$ tree/chord faults & Nonlinear $L^2$ smears & \textbf{$6/6$ exact matrix repair} \\
-\textbf{$20$-Node 3D SLAM ($30$ edges)} & $3$ & \textbf{$1^\circ$ jitter + $45^\circ$ fault} & \textbf{$19.02^\circ$ max err} & \textbf{$100/100$ isolated, $1.64^\circ$} \\
+Abelian $K_4$ ($4$n, $6$e) & $3$ & $6/6$ $1$-edge faults & Smears $3/3$ nodes & \textbf{$6/6$ exact ($0$ smear)} \\
+Abelian $K_6$ ($6$n, $15$e) & $5$ & $2$-edge rational fault & Pollutes $5/5$ nodes & \textbf{Exact $2$-fault recovery} \\
+Diamond ($4$n, $5$e) & $2$ & $1$-edge on $2$-cut & Smears $\phi_{1,2}{\to}(\frac{29}{8},\frac{51}{8})$ & \textbf{Certifies $\phi_{1,2}=(3,7)$} \\
+Cayley $\mathrm{SO}(3,\mathbb{Q})$ $K_4$ & $3$ & $6/6$ tree/chord & Nonlinear $L^2$ smears & \textbf{$6/6$ exact matrix repair} \\
+\textbf{$20$-Node SLAM ($30$e)} & $3$ & \textbf{$1^\circ$ jitter + $45^\circ$} & \textbf{$19.02^\circ$ max err} & \textbf{$100/100$ ($1.64^\circ$)} \\
 \bottomrule
 \end{tabular}
 \end{table}

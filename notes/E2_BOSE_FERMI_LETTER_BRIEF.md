@@ -1,7 +1,7 @@
 # Letter Extraction Brief (`E2-BOSE-FERMI-QEC`): Exact Infinite-Fock Thermal Bose–Fermi Stabilizer Syndrome Equivalence
 
 > **Target Venues:** *Quantum* (community diamond/low-cost OA), *Physical Review A (PRA)*, or `arXiv quant-ph` + companion runnable notebook for `Stim` / `Qiskit` users.
-> **Source Demonstrator:** [boson_fermion_stabilizer_and_symplectic_pauli.py](../demonstrators/boson_fermion_stabilizer_and_symplectic_pauli.py) (zero external dependencies, exact `int`/`Fraction` assertions).
+> **Source Demonstrator:** [boson_fermion_stabilizer_and_symplectic_pauli.py](../verify/boson_fermion_stabilizer_and_symplectic_pauli.py) (zero external dependencies, exact `int`/`Fraction` assertions).
 
 ---
 

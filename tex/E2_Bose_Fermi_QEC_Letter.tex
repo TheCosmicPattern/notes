@@ -3,6 +3,7 @@
 \usepackage{booktabs}
 \usepackage{geometry}
 \geometry{margin=1in}
+\emergencystretch=1.5em
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}[theorem]{Proposition}
@@ -22,8 +23,8 @@
 \begin{document}
 
 \begin{abstract}
-Evaluating binary photon-number parity stabilizer syndromes $H n \bmod 2$ across $n$ bosonic modes by direct Fock-space truncation at $n_j < N_{\max}$ requires $O(N_{\max}^n)$ operations and introduces truncation errors whenever $N_{\max}$ is finite. We prove three unconditional results for independent thermal (geometric) bosonic product states $\rho = \bigotimes_{j=1}^n (1 - x_j) x_j^{\hat{n}_j}$ ($x_j = e^{-\beta \omega_j} \in [0, 1)$):
-(1) under the single-mode parity projection $n_j \mapsto n_j \bmod 2$, the infinite-dimensional bosonic occupation sum collapses to the exact Fermi--Dirac Bernoulli probability $p_j = x_j / (1 + x_j)$, making the infinite-Fock bosonic syndrome distribution $\Pr_{\mathrm{Bose}}(H n \equiv s \pmod 2)$ identically equal to the finite-dimensional fermionic syndrome distribution $\Pr_{\mathrm{Fermi}}(H \varepsilon \equiv s \pmod 2)$ for every binary parity-check matrix $H \in \mathbb{F}_2^{r \times n}$ and computable in $O(2^r n)$ exact arithmetic ($8{,}317\times$ faster than $N_{\max}=6$ tensor-product summation on the Steane $[[7,1,3]]$ code);
+Evaluating binary parity stabilizer syndromes $H n \bmod 2$ across $n$ bosonic modes by direct Fock-space truncation at $n_j < N_{\max}$ requires $O(N_{\max}^n)$ operations and introduces truncation errors whenever $N_{\max}$ is finite. We prove three unconditional results for independent thermal (geometric) bosonic product states $\rho = \bigotimes_{j=1}^n (1 - x_j) x_j^{\hat{n}_j}$ ($x_j = e^{-\beta \omega_j} \in [0, 1)$):
+(1) under the single-mode parity projection $n_j \mapsto n_j \bmod 2$, the infinite-dimensional bosonic occupation sum collapses to the exact Fermi--Dirac Bernoulli probability $p_j = x_j / (1 + x_j)$, making the infinite-Fock bosonic syndrome distribution $\Pr_{\mathrm{Bose}}(H n \equiv s \pmod 2)$ identically equal to the finite-dimensional fermionic syndrome distribution $\Pr_{\mathrm{Fermi}}(H \varepsilon \equiv s \pmod 2)$ for every binary parity-check matrix $H \in \mathbb{F}_2^{r \times n}$, evaluated in $O(2^r n)$ exact arithmetic ($8{,}317\times$ faster than $N_{\max}=6$ tensor-product summation on the Steane $[[7,1,3]]$ code);
 (2) under a finite Fock cutoff $N_{\max}$, even cutoffs $N_{\max} = 2M$ cancel the truncation factor $(1 - x_j^{2M})$ identically ($p_j(2M) = p_j(\infty)$), whereas every odd cutoff $N_{\max} = 2M + 1$ breaks the terminal parity pair $(2M, 2M+1)$ and injects a strict downward odd-parity bias $p_j(2M+1) < p_j(\infty)$; and
 (3) retaining two normally discarded optical readout residuals---the modulo-$L$ photon-counter quotient remainder ($P(R{=}1)/P(R{=}0) = x_j$) and the balanced-homodyne port sum $S_{\mathrm{meas}} = I_+ + I_-$ alongside $D_{\mathrm{meas}} = I_+ - I_-$---recovers exact mode temperature under counter overflow and eliminates detector gain imbalance $\varepsilon$ via $D_\theta = (D_{\mathrm{meas}} - \varepsilon S_{\mathrm{meas}})/(1 - \varepsilon^2)$.
 Finally, we record the order-$6$ contragredient symplectic invariant partitioning the $256$ four-qubit Hermitian Pauli operators into $136$ symmetric two-boson and $120$ antisymmetric two-fermion operators.
@@ -42,7 +43,7 @@ serve as fundamental syndrome observables for photon-loss and excitation errors.
 The purpose of this Letter is to show that for independent thermal (geometric) bosonic product states, Fock-space truncation is both computationally unnecessary and---whenever $N_{\max}$ is odd---a source of systematic parity bias. Throughout, we state the exact domain boundary upfront:
 \begin{itemize}
 \item \textbf{Where the reduction holds identically:} Any tensor product of diagonal geometric/thermal occupation distributions $\rho = \bigotimes_{j=1}^n (1 - x_j) x_j^{\hat{n}_j}$ with fugacities $x_j \in [0, 1)$ (mean occupation $\bar{n}_j = x_j / (1 - x_j)$) measured by binary parity checks $H n \bmod 2$.
-\item \textbf{Where full Fock coherence is required:} Non-diagonal coherent superpositions, squeezed states, or cat/GKP logical channels where off-diagonal density-matrix elements $\langle n | \rho | n' \rangle$ ($n \neq n'$) couple across parity sectors before syndrome readout.
+\item \textbf{Where full Fock coherence is required:} Coherent superpositions, squeezed states, or cat/GKP logical channels where off-diagonal matrix elements $\langle n | \rho | n' \rangle$ ($n \neq n'$) couple across parity sectors before readout.
 \end{itemize}
 
 \section{Infinite-Fock Bose--Fermi Stabilizer Syndrome Equivalence}

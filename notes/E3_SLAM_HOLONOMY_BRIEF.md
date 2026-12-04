@@ -1,7 +1,7 @@
 # Applied Robotics & Signal Processing Letter Brief (`E3-COGRAPHIC-HOLONOMY`): Cographic Cut-Distance Outlier Isolation & Non-Abelian `SO(3)` Loop-Holonomy Repair
 
 > **Target Venues:** *IEEE Signal Processing Letters (SPL)* (`4+1` pages, fast review) or *IEEE Robotics and Automation Letters (RA-L)* (`arXiv cs.RO / eess.SP`).
-> **Source Demonstrator:** [nonabelian_gauge_holonomy_and_cographic_faults.py](../demonstrators/nonabelian_gauge_holonomy_and_cographic_faults.py) (`PASS` standalone in `91.0 ms`, zero dependencies).
+> **Source Demonstrator:** [nonabelian_gauge_holonomy_and_cographic_faults.py](../verify/nonabelian_gauge_holonomy_and_cographic_faults.py) (`PASS` standalone, zero dependencies).
 
 ---
 

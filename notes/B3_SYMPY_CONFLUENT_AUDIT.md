@@ -2,8 +2,8 @@
 
 > **Target Ecosystems:** `sympy/sympy` (`sympy.polys.polyfuncs` / `sympy.polys.numberfields`) and `mpmath/mpmath`
 > **Source Demonstrators (Verified Standalone in Empty Dir):**
-> - [coalescing_nodes_divided_differences.py](../demonstrators/coalescing_nodes_divided_differences.py) (`PASS` standalone in `670.6 ms`)
-> - [prime_constants_lenses_and_ideal_splitting.py](../demonstrators/prime_constants_lenses_and_ideal_splitting.py) (`PASS` standalone in `119.8 ms`)
+> - [coalescing_nodes_divided_differences.py](../verify/coalescing_nodes_divided_differences.py) (`PASS` standalone)
+> - `demonstrators/prime_constants_lenses_and_ideal_splitting.py` in the companion `dossiers` repository (`PASS` standalone)
 
 ---
 

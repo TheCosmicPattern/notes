@@ -10,7 +10,6 @@ abstract: >-
   arithmetic verifiers and explicit failing twins.
 authors:
   - name: "TheCosmicPattern"
-    orcid: "https://orcid.org/0009-0005-6953-104X"
 license: "Apache-2.0"
 version: "0.1.0"
 date-released: "2026-12-04"
