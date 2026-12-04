@@ -1,0 +1,8 @@
+build/
+*.pdf
+*.aux
+*.log
+*.out
+__pycache__/
+*.pyc
+.DS_Store

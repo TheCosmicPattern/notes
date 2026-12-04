@@ -1,0 +1,193 @@
+\documentclass[11pt]{amsart}
+\usepackage{amssymb,amsthm,mathtools,xurl}
+\usepackage[margin=1.15in]{geometry}
+\emergencystretch=2.5em
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Z}{\mathbb Z}\newcommand{\Q}{\mathbb Q}\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}
+\DeclareMathOperator{\re}{Re}\DeclareMathOperator{\im}{Im}
+\title[An exact Honda valuation and the exclusion of fixed tiles]{An exact $p$-adic valuation for height-$h$ Honda formal groups,\\ and the exclusion of every fixed Euler tile}
+\begin{document}
+\begin{abstract}
+Two unconditional results. (1) For the Honda formal group of height $h$ over $\Z_p$, the
+divided-power coefficients of its exponential have $p$-adic valuation exactly $m(p^h-p)/(p-1)$
+at index $1+m(p^h-1)$, and vanish elsewhere: an equality, proved by showing that one term of
+the Lagrange expansion is the unique term of least valuation. (2) Take the even power sums of the
+zeta zeros and replace $\zeta$ in them by any fixed finite Euler, square-free or mixed product (a
+\emph{tile}): the Hankel tower so obtained has a strictly negative direction at some finite order. The proof uses
+no hypothesis on the zeros and no external input: the nonvanishing along a vertical arithmetic
+progression that it needs is proved here, as the limit of the mean of $\zeta$ along the progression.
+Each statement carries its footing in its statement line.
+\end{abstract}
+\maketitle
+
+\section{The height-$h$ valuation}
+Let $p$ be prime, $h\ge1$, $q=p^h-1$, and let $l_h(X)=\sum_{j\ge0}X^{p^{hj}}/p^{j}$ be the
+Honda logarithm, $U_h(z)=\sum_{a\ge1}u_az^a$ its compositional inverse, and $c_a=a!\,u_a$.
+Write $s_p(n)$ for the base-$p$ digit sum and $v_p$ for the $p$-adic valuation.
+
+\begin{theorem}[proved here; exact]\label{honda}
+$c_a=0$ unless $a\equiv1\pmod q$, and for every $m\ge0$
+\[ v_p\bigl(c_{1+mq}\bigr)=m\,\frac{p^h-p}{p-1}. \]
+Equivalently $v_p(u_{1+mq})=-m+\dfrac{s_p(1+mq)-1}{p-1}$.
+\end{theorem}
+\begin{proof}
+Put $q_j=1+p^h+\dots+p^{h(j-1)}$, so that $p^{hj}-1=q\,q_j$. By Lagrange inversion
+$u_a=\tfrac1a[w^{a-1}]\psi(w)^a$ with $\psi(w)=w/l_h(w)=\bigl(1+\sum_{j\ge1}p^{-j}w^{qq_j}\bigr)^{-1}$.
+Only powers of $w^q$ occur, which gives the support. For $a=1+mq$, expanding the negative
+binomial series,
+\[ c_a=\sum_{k}\;(-1)^{K}\,\frac{(mq+K)!}{\prod_jk_j!}\;p^{-\sum_jjk_j},\qquad K=\sum_jk_j, \]
+the sum over all $k=(k_1,k_2,\dots)$ with $\sum_jk_jq_j=m$. Since $mq=\sum_jk_j(p^{hj}-1)$ we
+have $mq+K=\sum_jk_jp^{hj}$, and Legendre's formula $v_p(n!)=(n-s_p(n))/(p-1)$ gives for the
+term indexed by $k$ the valuation
+\[ \sum_jk_j\,e_j\;+\;\frac{\sum_js_p(k_j)-s_p\bigl(\sum_jk_jp^{hj}\bigr)}{p-1},\qquad
+   e_j:=\frac{p^{hj}-1}{p-1}-j. \]
+The second summand is nonnegative, because $s_p$ is subadditive and $s_p(kp^{e})=s_p(k)$; it is
+zero for $k=(m,0,0,\dots)$. For the first, $e_j-q_je_1=q_j-j$, which is $0$ for $j=1$ and
+positive for $j\ge2$; hence $\sum_jk_je_j=me_1+\sum_{j\ge2}k_j(q_j-j)$, which exceeds $me_1$
+unless $k=(m,0,0,\dots)$. So that one term has valuation $me_1=m(p^h-p)/(p-1)$ and every other
+term has strictly larger valuation; the sum has the valuation of its unique least term. The
+second form follows by subtracting $v_p((1+mq)!)$.
+\end{proof}
+At $h=1$ the value is $0$: no gain. The first gain appears at $h=2$, where it is $mp$, that is
+$p/(p^2-1)$ per unit of degree. The unique least term $(-1)^m(mp^h)!/(m!\,p^m)$ also fixes the
+leading digit: removing one factor of $p$ per level by Wilson's theorem,
+$c_{1+mq}/p^{m(p^h-p)/(p-1)}\equiv(-1)^{m(h+1)}\pmod p$ for odd $p$, and $\equiv1\pmod 2$ for $p=2$.
+
+\begin{corollary}[composition bound; proved here]\label{comp}
+For $f\in\Z_p[[X]]$ and $a\ge1$,
+\[ v_p\Bigl(a!\,[z^a]\,f\bigl(U_h(z)\bigr)\Bigr)\;\ge\;a\Bigl(\frac1{p-1}-\frac1{p^h-1}\Bigr)-\frac{s_p(a)}{p-1}. \]
+\end{corollary}
+\begin{proof}
+By Theorem~\ref{honda}, $v_p(u_b)\ge-(b-1)/q$ for every $b$ in the support. A coefficient of
+$U_h^n$ at $z^a$ is a sum of products $u_{b_1}\cdots u_{b_n}$ with $\sum b_i=a$, of valuation at
+least $-(a-n)/q\ge-a/q$. Add $v_p(a!)=(a-s_p(a))/(p-1)$.
+\end{proof}
+
+\section{The inverse of a tile}
+A \emph{tile} is a pair of disjoint finite sets of primes $(S_{\mathrm{full}},S_{\mathrm{sqf}})$
+with multiplier
+$M_S(s)=\prod_{p\in S_{\mathrm{full}}}(1-p^{-s})^{-1}\prod_{p\in S_{\mathrm{sqf}}}(1+p^{-s})$.
+Then $M_S(s)/\zeta(s)=C_S(s):=\prod_{g\in\mathcal G_S}(1-g^{-s})$, where the set of
+\emph{missing generators} $\mathcal G_S$ consists of the primes outside
+$S=S_{\mathrm{full}}\cup S_{\mathrm{sqf}}$ and the squares $p^2$, $p\in S_{\mathrm{sqf}}$.
+
+\begin{lemma}[proved here]\label{dS}
+$C_S(s)^{-1}=\sum_kd_S(k)k^{-s}$ where $d_S$ is the indicator of
+$\{k:\ v_p(k)=0\ (p\in S_{\mathrm{full}}),\ v_p(k)\ \text{even}\ (p\in S_{\mathrm{sqf}})\}$. This set has
+density $\prod_{p\in S_{\mathrm{full}}}\frac{p-1}p\prod_{p\in S_{\mathrm{sqf}}}\frac p{p+1}$ and
+contains the progression $\{1+nQ:n\ge0\}$, $Q=\prod_{p\in S}p$.
+\end{lemma}
+\begin{proof}
+The generators are powers of distinct primes, so an integer is a product of generators in at
+most one way; $\prod_g(1-g^{-s})^{-1}$ is the sum over such products. The density of
+$\{v_p\ \text{even}\}$ is $(1-\tfrac1p)\sum_{e\ \mathrm{even}}p^{-e}=\tfrac p{p+1}$. An integer
+$\equiv1\pmod Q$ is prime to every tile prime.
+\end{proof}
+
+\section{Transfer and recognition}
+\begin{theorem}[positive-congruence transfer; proved here]\label{T}
+Let $A=\sum_kw_kT_k^{\top}BT_k$ with $A,B$ real symmetric, $w_k\ge0$,
+$W=\sum_kw_k\|T_k\|^2<\infty$ (operator norm). Then $B\succeq0\Rightarrow A\succeq0$. If
+$\lambda_{\min}(A)=-\varepsilon<0$ then $\lambda_{\min}(B)\le-\varepsilon/W$. If
+$v^{\top}Av=-\varepsilon<0$ then $(T_kv)^{\top}B(T_kv)<0$ for some $k$, and for some $k\le K$
+as soon as $\sum_{k>K}w_k\|T_k\|^2<\varepsilon/(\|B\|\|v\|^2)$.
+\end{theorem}
+\begin{proof}
+$v^{\top}Av=\sum_kw_k(T_kv)^{\top}B(T_kv)$. The first claim is immediate. For the second,
+$\mu=\lambda_{\min}(B)<0$ by the first, so each term is at least
+$\mu\|T_kv\|^2\ge\mu\|T_k\|^2\|v\|^2$ and $-\varepsilon\ge\mu W$ at the unit minimizer. For the
+third, the terms with $k>K$ sum to less than $\varepsilon$ in absolute value.
+\end{proof}
+The converse fails: a negative direction of $B$ need not survive the average
+(Theorem~\ref{A} supplies forms $B$ that fail while $A$ may be positive).
+
+\begin{theorem}[constructive witness and index; proved here]\label{CN}
+Let $a_m=\sum_jc_jz_j^{m}$ be real for all $m\ge0$, with distinct $z_j\in\C\setminus\{0\}$, $c_j\ne0$, $\sum_j|c_j|<\infty$, $L=\sup_j|z_j|<\infty$, and the $z_j$ accumulating only at $0$. Let $z_0$ be an atom that is nonreal, or real with $c_0<0$. Fix $0<r<|z_0|$ with no atom on $|z|=r$; let $E$ be the monic polynomial with roots the atoms of modulus $>r$ other than $z_0,\bar z_0$ ($E$ has real coefficients: on $|z|>L$, $R(z)=\sum_jc_j/(z-z_j)=\sum_ma_mz^{-m-1}=\overline{R(\bar z)}$, hence $R(z)=\overline{R(\bar z)}$ on the connected complement of $\{0\}\cup\{z_j\}\cup\{\bar z_j\}$ by the identity theorem, so the atoms and weights are closed under conjugation), $E_{\max}=\prod(r+|z_j|)$ over those atoms, and $V_r=\sum_{|z_j|<r}|c_j|$. Choose $\omega$ with $c_0\omega^2=-|c_0|$ and real $\alpha,\beta$ with $\alpha z_0+\beta=\omega/(z_0^ME(z_0))$ ($\alpha=0$ for real $z_0$). Then $P_M=X^ME(X)(\alpha X+\beta)$ satisfies
+\[ \sum_jc_jP_M(z_j)^2\le-n_0|c_0|+V_r\kappa^2(r/|z_0|)^{2M},\qquad
+   \kappa=\frac{(|z_0|+r)E_{\max}}{|\im z_0|\,|E(z_0)|}, \]
+with $n_0=2$ ($n_0=1$, $\kappa=E_{\max}/|E(z_0)|$, $\alpha=0$ for real $z_0$). Consequently
+\[ \sup_Nn_-\bigl((a_{i+k})_{i,k<N}\bigr)=\#\{\text{negative real atoms}\}+\#\{\text{nonreal conjugate pairs}\}. \]
+\end{theorem}
+\begin{proof}
+$P_M(z_0)=\omega$, so the atom and its conjugate contribute $-n_0|c_0|$; the other outer atoms are roots of $E$; and for $|z|\le r$, with $w=\alpha z_0+\beta$ one has $(\alpha z+\beta)\im z_0=\im w\,(z-\re z_0)+\re w\,\im z_0$, so by Cauchy--Schwarz $|\alpha z+\beta|\le|w|(|z_0|+r)/|\im z_0|$; and $|z^ME(z)|\le r^ME_{\max}$. For the index: the form is a positive semidefinite form plus one form of negative index $\le1$ per negative atom and per conjugate pair, which bounds it above. Below, for $p$ negative atoms and $q$ pairs take $P=X^ME\cdot R$ with $R$ the real interpolant of degree $<p+2q$ prescribing real values at the atoms and values on the negative line $t\omega_i$, $t\in\R$, at the pairs; on this $(p+q)$-dimensional space the chosen atoms give a negative definite form and the inner atoms contribute $O((r/\rho)^{2M})$ times its size, $\rho$ the least chosen modulus, with a constant independent of $M$ (the Lagrange basis and $E$ are).
+\end{proof}
+
+\begin{theorem}[recognition of complex atoms; proved here, Hamburger-free]\label{Rz}
+Under the standing hypotheses of Theorem~\ref{CN}, if every Hankel matrix $(a_{i+k})_{i,k<N}$ is positive semidefinite then every $z_j$ is real and every $c_j>0$.
+\end{theorem}
+\begin{proof}
+Immediate contrapositive of Theorem~\ref{CN}: if every Hankel form is positive semidefinite, no real polynomial $P$ can make $\sum_j c_j P(z_j)^2 < 0$, so no atom $z_0$ can be nonreal or real with $c_0<0$; by the conjugate-pair closure in Theorem~\ref{CN}, every $z_j$ is real and every $c_j>0$.
+\end{proof}
+
+\section{Every fixed tile fails}
+Let $\gamma$ range over one representative per pair $\pm\gamma$ of zeros of $\xi(\tfrac12+i\gamma)$ ($\re\gamma>0$, or $\re\gamma=0$ with $\im\gamma>0$), repeated by multiplicity, $X=4\pi^2/\gamma^2$,
+$a_m=\sum2X^{m+1}$ (real, absolutely convergent), and for a tile $S$ let
+$b_m=C_S(2m+2)\,a_m$. Write $A^{(N)}=(a_{i+k})_{i,k<N}$ and $B_S^{(N)}=(b_{i+k})_{i,k<N}$.
+
+\begin{lemma}[the mean along a vertical progression; proved here]\label{prog}
+Let $\alpha>0$, $\beta\in\R$ and $S=\{m\ge1:\alpha\log m\in2\pi\Z\}$. Then
+$\frac1N\sum_{n=N}^{2N-1}\zeta\bigl(\tfrac12+i(\alpha n+\beta)\bigr)\to L=\sum_{m\in S}m^{-1/2-i\beta}$, and
+$|L|\ge2-\sqrt2$.
+\end{lemma}
+\begin{proof}
+By unique factorization $S=\{1\}$ or $S=\{m_0^j\}$, so $L=1$ or $L=(1-m_0^{-1/2-i\beta})^{-1}$,
+$|L|\ge(1+2^{-1/2})^{-1}$. With $M=\lfloor N^{5/3}\rfloor$, Euler--Maclaurin gives
+$\zeta(s)=\sum_{m\le M}m^{-s}+M^{1-s}/(s-1)-M^{-s}/2+O(|s|^2M^{-3/2})$ on $\re s=\tfrac12$, and the
+last three terms are $o(1)$ for $|s|\asymp N$. The block mean of the sum is
+$\sum_{m\le M}m^{-1/2-i\beta}c_m$ with $c_m=1$ on $S$ and $|c_m|\le\min(1,\pi/(N\delta_m))$ otherwise,
+$\delta_m$ the distance of $\alpha\log m$ to $2\pi\Z$. Group the non-resonant $m$ by the nearest
+$X_k=e^{2\pi k/\alpha}$, where $\delta_m\ge\alpha e^{-\pi/\alpha}|m-X_k|/X_k$: those with $|m-X_k|\ge1$
+contribute $\ll_\alpha X_k^{1/2}\log(2+X_k)/N$ per shell, $O(N^{-1/6}\log N)$ in all; the at most two
+with $|m-X_k|<1$ form a fixed sequence with $\sum m^{-1/2}<\infty$, each term tending to $0$, so their
+sum tends to $0$ by dominated convergence.
+\end{proof}
+
+\begin{theorem}[unconditional; classical inputs only]\label{A}
+For every tile $S$ some $B_S^{(N)}$ has a strictly negative direction. No hypothesis is made
+on the location or simplicity of the zeros.
+\end{theorem}
+\begin{proof}
+Suppose every $B_S^{(N)}\succeq0$. (i) By Lemma~\ref{dS},
+$A^{(N)}=\sum_kd_S(k)k^{-2}D_kB_S^{(N)}D_k$ with $D_k=\mathrm{diag}(k^{-2i})$, and
+$\sum_kd_S(k)k^{-2}=C_S(2)^{-1}<\infty$; by Theorem~\ref{T} every $A^{(N)}\succeq0$.
+(ii) By Theorem~\ref{Rz} (Hamburger-free, contrapositive of Theorem~\ref{CN}) with atoms $X$ and net weights $2m_XX\ne0$, every $X$ is real and $2m_XX>0\implies X>0$ directly (no $\zeta<0$ on $(0,1)$ is needed here), so every $\gamma$ is real. (iii) The tile tower has moments $b_m=\sum_y c_S^{\mathrm{net}}(y)\,y^m$ with distinct nonzero atoms $y=X/k^2\in\R_{>0}$ (accumulating only at $0$, absolutely summable weights) and net weight $c_S^{\mathrm{net}}(y)=2y\,\eta_S(\{2\pi/\sqrt{y}\})$, where $\eta_S=\sum_k c_S(k)(\delta_k)_*\eta$ ($\delta_k(h)=kh$, $\eta$ the zero-counting measure on heights, $c_S$ the coefficients of $C_S$). Applying Theorem~\ref{Rz} directly gives $c_S^{\mathrm{net}}(y)>0$ for every surviving $y$, hence $\eta_S\ge0$, with lowest atom at $\gamma_1$ of mass $m_1>0$. Inverting, $\eta=\sum_kd_S(k)(\delta_k)_*\eta_S$, so $\eta(\{k\gamma_1\})\ge d_S(k)m_1>0$ when $d_S(k)=1$: every $\gamma_1(1+nQ)$ is an ordinate, and every block mean of $\zeta$ along that progression is $0$,
+against Lemma~\ref{prog} with $\alpha=Q\gamma_1$, $\beta=\gamma_1$. (Discrete vertical first-moment asymptotics are classical, e.g.\ Steuding 2012; Li and Radziwi\l\l, arXiv:1208.2684, Theorem~4, prove more: nonvanishing for a proportion $\ge\tfrac13+o(1)$.)
+\end{proof}
+\begin{corollary}[order, magnitude and witness transfer; proved here]
+If $A^{(N)}$ has $\lambda_{\min}=-\varepsilon<0$ then $\lambda_{\min}(B_S^{(N)})\le-\varepsilon\,C_S(2)$,
+and for $v^{\top}A^{(N)}v=-\varepsilon$ some $D_kv$ with $d_S(k)=1$,
+$k\le K$, $K>\|B_S^{(N)}\|\|v\|^2/\varepsilon$, is a negative direction of $B_S^{(N)}$. The
+supremum over $N$ of the negative index of $A^{(N)}$ is the number of distinct zero quadruples
+$\{\rho,1-\rho,\bar\rho,1-\bar\rho\}$ off the critical line.
+\end{corollary}
+\begin{proof}
+Theorem~\ref{T} with $\sum_{k>K}d_S(k)k^{-2}<1/K$, and Theorem~\ref{CN}: each quadruple off
+the line is one conjugate pair $X,\bar X$.
+\end{proof}
+
+\begin{remark}[direct critical-line progression witness]
+Let $\eta_{\mathrm{line}}$ count positive ordinates of critical-line zeros with multiplicity and let $\gamma_1$ be the least positive critical-line ordinate (classical). Because off-line zeros give nonreal $X$ and hypothetical real zeros in $(0,1)$ give $X<0$, positive dilation $k^2$ cannot mix them with positive real locations $X=4\pi^2/h^2>0$. Hence any $k=1+nQ$ with $\zeta(\tfrac12+ik\gamma_1)\ne0$ (Lemma~\ref{prog} guarantees infinitely many) unconditionally exposes a strictly net-negative real tile atom within height $k\gamma_1$, so Theorem~\ref{CN} yields an unconditional finite witness.
+\end{remark}
+
+\begin{corollary}[tile-cavitation divergence equivalence; proved here]\label{cor:div}
+Let $N_{\mathrm{jump}}(S):=\min\{N\ge1: B_S^{(N)}\not\succeq0\}$ ($<\infty$ for every finite tile $S$ by Theorem~\ref{A}), and let $m_{\min}(S)=\min\mathcal G_S$. Then
+\[ \mathrm{RH} \iff \sup_{S\text{ finite}} N_{\mathrm{jump}}(S)=\infty \iff \lim_{m_{\min}(S)\to\infty} N_{\mathrm{jump}}(S)=\infty. \]
+\end{corollary}
+\begin{proof}
+($\Rightarrow$) Under RH, every $A^{(N)}\succ0$ ($\lambda_{\min}(A^{(N)})>0$, since $\nu_1$ has infinitely many positive real atoms). As $m_{\min}(S)\to\infty$, $C_S(2m+2)=1+O(m_{\min}(S)^{-2m-2})\to1$ uniformly for $0\le m\le 2N-2$, so $B_S^{(N)}\to A^{(N)}$ entrywise; by continuity of $\lambda_{\min}$, $B_S^{(N)}\succ0$ for all sufficiently large $m_{\min}(S)$, giving $N_{\mathrm{jump}}(S)>N$. ($\Leftarrow$) If RH fails, Theorem~\ref{Rz} gives a finite $N_*$ with $A^{(N_*)}\not\succeq0$, and the corollary above forces $N_{\mathrm{jump}}(S)\le N_*$ for every finite tile $S$.
+\end{proof}
+
+\section*{Verification}
+Exact rational arithmetic, no floating point: \path{scripts/honda_height_h_exact.py}
+(Theorem~\ref{honda}, its support and both identities of the proof, over twelve pairs $(p,h)$),
+\path{scripts/verify_obstruction_transfer_exact.py} and \path{scripts/verify_transfer_direction_exact.py}
+(the indicator of Lemma~\ref{dS} for $k\le3000$ on four tiles; Theorems~\ref{T},~\ref{CN} on model instances, with failing twins),
+\path{scripts/verify_matrix_inverse_continuation_exact.py} (step (i) of Theorem~\ref{A}),
+\path{scripts/verify_sharpenings_exact.py} (the leading digit, and the constant $\kappa$ on the test divisor), and
+\path{scripts/verify_progression_mean.py} (Lemma~\ref{prog} measured at $N=400$, in floating point).
+Theorem~\ref{Rz} is a one-line contrapositive of Theorem~\ref{CN} (Hamburger-free); Lemma~\ref{prog} and steps (ii)--(iii) are analytic and are checked by reading.
+\end{document}

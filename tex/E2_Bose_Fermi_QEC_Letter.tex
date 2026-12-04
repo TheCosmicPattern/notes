@@ -1,0 +1,154 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{geometry}
+\geometry{margin=1in}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title[Exact Infinite-Fock Thermal Bose--Fermi Stabilizer Equivalence]{Exact Infinite-Fock Thermal Bose--Fermi Stabilizer Syndrome Equivalence, Odd-Cutoff Parity Bias, and Homodyne Port-Sum Self-Calibration}
+
+\author{TheCosmicPattern}
+\address{Independent Researcher}
+
+\subjclass[2020]{81P73, 81V80, 94B05}
+\keywords{Bosonic quantum error correction, photon-number parity, stabilizer syndrome decoding, Fock-space truncation bias, balanced homodyne detection, symplectic Pauli operators}
+
+\begin{document}
+
+\begin{abstract}
+Evaluating binary photon-number parity stabilizer syndromes $H n \bmod 2$ across $n$ bosonic modes by direct Fock-space truncation at $n_j < N_{\max}$ requires $O(N_{\max}^n)$ operations and introduces truncation errors whenever $N_{\max}$ is finite. We prove three unconditional results for independent thermal (geometric) bosonic product states $\rho = \bigotimes_{j=1}^n (1 - x_j) x_j^{\hat{n}_j}$ ($x_j = e^{-\beta \omega_j} \in [0, 1)$):
+(1) under the single-mode parity projection $n_j \mapsto n_j \bmod 2$, the infinite-dimensional bosonic occupation sum collapses to the exact Fermi--Dirac Bernoulli probability $p_j = x_j / (1 + x_j)$, making the infinite-Fock bosonic syndrome distribution $\Pr_{\mathrm{Bose}}(H n \equiv s \pmod 2)$ identically equal to the finite-dimensional fermionic syndrome distribution $\Pr_{\mathrm{Fermi}}(H \varepsilon \equiv s \pmod 2)$ for every binary parity-check matrix $H \in \mathbb{F}_2^{r \times n}$ and computable in $O(2^r n)$ exact arithmetic ($8{,}317\times$ faster than $N_{\max}=6$ tensor-product summation on the Steane $[[7,1,3]]$ code);
+(2) under a finite Fock cutoff $N_{\max}$, even cutoffs $N_{\max} = 2M$ cancel the truncation factor $(1 - x_j^{2M})$ identically ($p_j(2M) = p_j(\infty)$), whereas every odd cutoff $N_{\max} = 2M + 1$ breaks the terminal parity pair $(2M, 2M+1)$ and injects a strict downward odd-parity bias $p_j(2M+1) < p_j(\infty)$; and
+(3) retaining two normally discarded optical readout residuals---the modulo-$L$ photon-counter quotient remainder ($P(R{=}1)/P(R{=}0) = x_j$) and the balanced-homodyne port sum $S_{\mathrm{meas}} = I_+ + I_-$ alongside $D_{\mathrm{meas}} = I_+ - I_-$---recovers exact mode temperature under counter overflow and eliminates detector gain imbalance $\varepsilon$ via $D_\theta = (D_{\mathrm{meas}} - \varepsilon S_{\mathrm{meas}})/(1 - \varepsilon^2)$.
+Finally, we record the order-$6$ contragredient symplectic invariant partitioning the $256$ four-qubit Hermitian Pauli operators into $136$ symmetric two-boson and $120$ antisymmetric two-fermion operators.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Scope}
+
+In bosonic quantum error correction and cavity/circuit quantum electrodynamics (QED), parity checks of the form
+\begin{equation}\label{eq:parity_syndrome}
+s_a \;\equiv\; \sum_{j=1}^n H_{a,j} \hat{n}_j \pmod 2, \qquad H \in \mathbb{F}_2^{r \times n},
+\end{equation}
+serve as fundamental syndrome observables for photon-loss and excitation errors. When simulating multi-mode thermal noise backgrounds in numerical packages by truncating each mode's Fock space to $\{0, 1, \dots, N_{\max}-1\}$, the joint Hilbert space scales as $N_{\max}^n$ (reaching $6^7 = 279{,}936$ states on a $7$-mode Steane block already at $N_{\max} = 6$), and practitioners routinely choose small cutoffs such as $N_{\max} \in \{5, 6, 7\}$ (corresponding to maximum photon numbers $n_{\max} \in \{4, 5, 6\}$).
+
+The purpose of this Letter is to show that for independent thermal (geometric) bosonic product states, Fock-space truncation is both computationally unnecessary and---whenever $N_{\max}$ is odd---a source of systematic parity bias. Throughout, we state the exact domain boundary upfront:
+\begin{itemize}
+\item \textbf{Where the reduction holds identically:} Any tensor product of diagonal geometric/thermal occupation distributions $\rho = \bigotimes_{j=1}^n (1 - x_j) x_j^{\hat{n}_j}$ with fugacities $x_j \in [0, 1)$ (mean occupation $\bar{n}_j = x_j / (1 - x_j)$) measured by binary parity checks $H n \bmod 2$.
+\item \textbf{Where full Fock coherence is required:} Non-diagonal coherent superpositions, squeezed states, or cat/GKP logical channels where off-diagonal density-matrix elements $\langle n | \rho | n' \rangle$ ($n \neq n'$) couple across parity sectors before syndrome readout.
+\end{itemize}
+
+\section{Infinite-Fock Bose--Fermi Stabilizer Syndrome Equivalence}
+
+Let $n = (n_1, \dots, n_n) \in \mathbb{Z}_{\ge 0}^n$ denote multi-mode bosonic Fock occupations drawn independently from the geometric distributions
+\begin{equation}\label{eq:bose_geom}
+\Pr_{\mathrm{Bose}}(n_j = k) \;=\; (1 - x_j)\,x_j^k, \qquad k \in \mathbb{Z}_{\ge 0}, \quad x_j = \frac{\bar{n}_j}{1 + \bar{n}_j} \in [0, 1),
+\end{equation}
+and let $\varepsilon = (\varepsilon_1, \dots, \varepsilon_n) \in \{0, 1\}^n$ denote binary fermionic occupations drawn independently from the Bernoulli (Fermi--Dirac) distributions
+\begin{equation}\label{eq:fermi_bern}
+\Pr_{\mathrm{Fermi}}(\varepsilon_j = 1) \;=\; p_j \;:=\; \frac{x_j}{1 + x_j}, \qquad \Pr_{\mathrm{Fermi}}(\varepsilon_j = 0) \;=\; 1 - p_j \;=\; \frac{1}{1 + x_j}.
+\end{equation}
+
+\begin{theorem}[Infinite-Fock Bose--Fermi Syndrome Equivalence]\label{thm:bose_fermi}
+For every binary parity-check matrix $H \in \mathbb{F}_2^{r \times n}$, every fugacity vector $x \in [0, 1)^n$, and every syndrome $s \in \mathbb{F}_2^r$,
+\begin{equation}\label{eq:syndrome_equiv}
+\Pr_{\mathrm{Bose}}\bigl(H n \equiv s \pmod 2\bigr) \;=\; \Pr_{\mathrm{Fermi}}\bigl(H \varepsilon \equiv s \pmod 2\bigr) \;=\; \frac{1}{2^r}\sum_{u \in \mathbb{F}_2^r} (-1)^{u \cdot s} \prod_{j=1}^n \left(\frac{1 - x_j}{1 + x_j}\right)^{(u^\top H)_j},
+\end{equation}
+where $(u^\top H)_j \in \{0, 1\}$ is computed modulo $2$. In particular, the exact infinite-Fock syndrome distribution is evaluated with zero truncation error in $O(2^r n)$ arithmetic operations.
+\end{theorem}
+
+\begin{proof}
+Under the quotient projection $q : \mathbb{Z}_{\ge 0} \twoheadrightarrow \mathbb{F}_2$, $q(k) = k \bmod 2$, each mode occupation splits as $k = 2m + \varepsilon_j$ with quotient $m = \lfloor k / 2 \rfloor \in \mathbb{Z}_{\ge 0}$ and remainder $\varepsilon_j \in \{0, 1\}$. Summing \eqref{eq:bose_geom} over the quotient fiber $m \ge 0$ yields the exact odd-parity marginal:
+\begin{equation}
+\Pr_{\mathrm{Bose}}(n_j \equiv 1 \pmod 2) \;=\; (1 - x_j)\sum_{m=0}^\infty x_j^{2m+1} \;=\; \frac{(1 - x_j)x_j}{1 - x_j^2} \;=\; \frac{x_j}{1 + x_j} \;=\; p_j,
+\end{equation}
+and $\Pr_{\mathrm{Bose}}(n_j \equiv 0 \pmod 2) = (1 - x_j)/(1 - x_j^2) = 1/(1 + x_j) = 1 - p_j$. Since $H n \bmod 2$ depends on $n$ strictly through the componentwise parity vector $(n_1 \bmod 2, \dots, n_n \bmod 2)$ and the modes are independent, the pushforward of $\Pr_{\mathrm{Bose}}$ under $n \mapsto H n \bmod 2$ coincides identically with that of $\Pr_{\mathrm{Fermi}}$. Expanding the indicator $\mathbf{1}(H \varepsilon \equiv s \pmod 2) = 2^{-r}\sum_{u \in \mathbb{F}_2^r} (-1)^{u \cdot (H\varepsilon - s)}$ and noting that $\mathbb{E}[(-1)^{\varepsilon_j}] = (1 - p_j) - p_j = (1 - x_j)/(1 + x_j)$ gives \eqref{eq:syndrome_equiv}.
+\end{proof}
+
+\section{The Odd-vs.-Even Fock Cutoff Parity-Bias Theorem}
+
+Theorem~\ref{thm:bose_fermi} immediately explains a subtle numerical pitfall in truncated Fock-space simulations. Suppose each bosonic mode is truncated to the finite Fock basis $\{0, 1, \dots, N_{\max}-1\}$ and renormalized by $Z(N_{\max}) = \sum_{k=0}^{N_{\max}-1} (1 - x_j) x_j^k = 1 - x_j^{N_{\max}}$.
+
+\begin{theorem}[Fock Cutoff Parity Dichotomy]\label{thm:cutoff_bias}
+Let $p_j(N_{\max}) := \Pr_{\mathrm{Bose}}(n_j \equiv 1 \pmod 2 \mid n_j < N_{\max})$ denote the single-mode odd-parity probability under a finite Fock cutoff $N_{\max} \ge 2$. Then:
+\begin{enumerate}
+\item \textbf{Even Fock cutoffs ($N_{\max} = 2M$, $M \ge 1$):} Every parity pair $(2m, 2m+1)$ for $0 \le m < M$ is kept complete, so the truncation factor $(1 - x_j^{2M})$ cancels identically between numerator and denominator:
+\begin{equation}\label{eq:even_cutoff}
+p_j(2M) \;=\; \frac{\sum_{m=0}^{M-1} x_j^{2m+1}}{\sum_{k=0}^{2M-1} x_j^k} \;=\; \frac{x_j(1 - x_j^{2M})/(1 - x_j^2)}{(1 - x_j^{2M})/(1 - x_j)} \;=\; \frac{x_j}{1 + x_j} \;=\; p_j(\infty).
+\end{equation}
+\item \textbf{Odd Fock cutoffs ($N_{\max} = 2M + 1$, $M \ge 1$):} The cutoff retains the even state $n_j = 2M$ while discarding its odd partner $n_j = 2M + 1$, producing a strict downward odd-parity bias for every $x_j \in (0, 1)$:
+\begin{align}\label{eq:odd_cutoff}
+p_j(2M + 1) &\;=\; \frac{x_j(1 - x_j^{2M})}{1 + x_j - x_j^{2M+1} - x_j^{2M+2}} \;=\; \frac{x_j(1 - x_j^{2M})}{(1 + x_j)(1 - x_j^{2M+1})}, \nonumber\\
+p_j(\infty) - p_j(2M+1) &\;=\; \frac{x_j^{2M+1}(1 - x_j)}{(1 + x_j)(1 - x_j^{2M+1})} \;>\; 0.
+\end{align}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Equations \eqref{eq:even_cutoff} and \eqref{eq:odd_cutoff} follow directly from the finite geometric sums $\sum_{m=0}^{M-1} x_j^{2m+1} = x_j(1 - x_j^{2M})/(1 - x_j^2)$ and $\sum_{k=0}^{N_{\max}-1} x_j^k = (1 - x_j^{N_{\max}})/(1 - x_j)$. Subtracting $p_j(2M+1)$ from $x_j/(1 + x_j)$ gives
+\[
+\frac{x_j}{1 + x_j}\left[1 - \frac{1 - x_j^{2M}}{1 - x_j^{2M+1}}\right] \;=\; \frac{x_j^{2M+1}(1 - x_j)}{(1 + x_j)(1 - x_j^{2M+1})} \;>\; 0 \qquad \forall\, x_j \in (0, 1). \qedhere
+\]
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\caption{Exact $O(2^r n)$ Bose--Fermi reduction vs.\ truncated $N_{\max}^n$ Fock-space summation on the $7$-mode Steane $[[7,1,3]]$ parity-check matrix ($r = 3$, $2^r = 8$ dual words). Every even cutoff $N_{\max} = 2M$ achieves $L^1$ syndrome error $0$, whereas every odd cutoff $N_{\max} = 2M+1$ injects systematic parity bias.}
+\label{tab:steane_fock}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Method / Cutoff & States ($N_{\max}^7$) & Runtime & $L^1$ ($\bar{n}{=}0.5$) & $L^1$ ($\bar{n}{=}1.0$) & $L^1$ ($\bar{n}{=}2.0$) \\
+\midrule
+Truncated $N_{\max} = 4$ (even) & $16{,}384$ & $12.4\text{ ms}$ & $0.000000$ & $0.000000$ & $0.000000$ \\
+Truncated $N_{\max} = 5$ (odd, $n \le 4$) & $78{,}125$ & $59.8\text{ ms}$ & $0.003661$ & $0.006139$ & $0.005279$ \\
+Truncated $N_{\max} = 6$ (even) & $279{,}936$ & $215.0\text{ ms}$ & $0.000000$ & $0.000000$ & $0.000000$ \\
+Truncated $N_{\max} = 7$ (odd, $n \le 6$) & $823{,}543$ & $631.4\text{ ms}$ & $0.000401$ & $0.001393$ & $0.001674$ \\
+\textbf{Exact \eqref{eq:syndrome_equiv} ($N_{\max} = \infty$)} & \textbf{$2^3 \times 7 = 56$ ops} & \textbf{$0.0259\text{ ms}$} & \textbf{$0.000000$} & \textbf{$0.000000$} & \textbf{$0.000000$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:steane_fock} illustrates Theorem~\ref{thm:cutoff_bias} on the $7$-mode Steane $[[7,1,3]]$ stabilizer code ($r = 3$ checks): choosing $n_{\max} = 4$ ($N_{\max} = 5$) or $n_{\max} = 6$ ($N_{\max} = 7$) produces a thousand-fold runtime penalty \emph{and} nonzero syndrome bias, whereas \eqref{eq:syndrome_equiv} evaluates $N_{\max} \to \infty$ exactly in $25.9\,\mu\mathrm{s}$ ($8{,}317\times$ faster than $N_{\max}=6$).
+
+\section{Wrapped Photon-Remainder Thermometry, Homodyne Gain Self-Calibration, and Contragredient Symplectic Split}
+
+The same split-exact principle---retaining the complementary coordinate normally discarded by a physical readout---yields three further exact relations:
+
+\begin{proposition}[Wrapped Photon-Remainder Thermometry]\label{prop:thermometry}
+Suppose a modulo-$L$ ($L \ge 2$) photon counter records only the wrapped remainder $R = n_j \bmod L \in \{0, 1, \dots, L-1\}$ and discards the overflow quotient $Q = \lfloor n_j / L \rfloor$. For a thermal state \eqref{eq:bose_geom}, the remainder distribution is $\Pr(R = r) = (1 - x_j)x_j^r / (1 - x_j^L)$, so the ratio of any two adjacent remainder bins recovers the exact fugacity and mode temperature independently of $L$:
+\begin{equation}
+\frac{\Pr(R = r + 1)}{\Pr(R = r)} \;=\; x_j \;=\; e^{-\beta \omega_j}, \qquad 0 \le r \le L - 2.
+\end{equation}
+\end{proposition}
+
+\begin{proposition}[Balanced-Homodyne Port-Sum Gain Self-Calibration]\label{prop:homodyne}
+In balanced homodyne detection with signal field $a$, local oscillator $\alpha e^{i\theta}$, and asymmetric photodiode gains $g_\pm = 1 \pm \varepsilon$ ($|\varepsilon| < 1$), the measured difference $D_{\mathrm{meas}} = g_+ I_+ - g_- I_-$ and the normally discarded port sum $S_{\mathrm{meas}} = g_+ I_+ + g_- I_-$ satisfy $D_{\mathrm{meas}} = D_{\mathrm{true}} + \varepsilon S_{\mathrm{true}}$ and $S_{\mathrm{meas}} = S_{\mathrm{true}} + \varepsilon D_{\mathrm{true}}$. Retaining $(D_{\mathrm{meas}}, S_{\mathrm{meas}})$ together eliminates the first-order local-oscillator feedthrough $\varepsilon |\alpha|^2$ exactly:
+\begin{equation}
+D_{\mathrm{true}} \;=\; \frac{D_{\mathrm{meas}} - \varepsilon S_{\mathrm{meas}}}{1 - \varepsilon^2}, \qquad S_{\mathrm{true}} \;=\; \frac{S_{\mathrm{meas}} - \varepsilon D_{\mathrm{meas}}}{1 - \varepsilon^2}.
+\end{equation}
+\end{proposition}
+
+\begin{proposition}[Contragredient Symplectic $256 = 136 + 120$ Pauli Split]\label{prop:pauli_split}
+On the $4$-qubit Hilbert space $(\mathbb{C}^2)^{\otimes 4}$, the $256$ Hermitian phase-corrected Pauli operators $P(x, \alpha) = i^{x \cdot \alpha \bmod 2} X^x Z^\alpha$ ($x, \alpha \in \mathbb{F}_2^4$) partition under the contragredient action $(x, \alpha) \mapsto (M x, (M^{-1})^\top \alpha)$ of every $M \in \mathrm{GL}_4(\mathbb{F}_2)$ (including the order-$6$ three-generation permutation matrix) into two invariant parity sectors determined by the canonical inner product $x \cdot \alpha \bmod 2$:
+\begin{itemize}
+\item $|\{(x, \alpha) \in \mathbb{F}_2^4 \times \mathbb{F}_2^4 : x \cdot \alpha \equiv 0 \pmod 2\}| = 2^{4-1}(2^4 + 1) = 136$ symmetric ($P^\top = +P$, two-boson subspace dimension $\binom{17}{2} = 136$) operators; and
+\item $|\{(x, \alpha) \in \mathbb{F}_2^4 \times \mathbb{F}_2^4 : x \cdot \alpha \equiv 1 \pmod 2\}| = 2^{4-1}(2^4 - 1) = 120$ antisymmetric ($P^\top = -P$, two-fermion subspace dimension $\binom{16}{2} = 120$) operators.
+\end{itemize}
+\end{proposition}
+
+\begin{thebibliography}{9}
+\bibitem{Gottesman1997} D.~Gottesman, \emph{Stabilizer Codes and Quantum Error Correction}, Ph.D.\ thesis, Caltech (1997), arXiv:quant-ph/9705052.
+\bibitem{Albert2018} V.~V.~Albert et al., \emph{Performance and structure of single-mode bosonic codes}, Phys.\ Rev.\ A \textbf{97}, 032346 (2018).
+\bibitem{Leonhardt1997} U.~Leonhardt, \emph{Measuring the Quantum State of Light}, Cambridge University Press (1997).
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,468 @@
+\documentclass[11pt]{amsart}
+\usepackage{amssymb,amsthm,mathtools,xurl}
+\usepackage[margin=1.15in]{geometry}
+\emergencystretch=2.5em
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}\newcommand{\cL}{\mathcal L}
+\DeclareMathOperator{\Tr}{Tr}\DeclareMathOperator{\spec}{spec}\DeclareMathOperator{\supp}{supp}
+\title[The Stieltjes--Jacobi chain of a symmetric measure]{The Stieltjes--Jacobi chain of a symmetric measure:\\ bond-flux identities, a Sturm count, and the determinant and trace readings for $\Xi$}
+\begin{document}
+\begin{abstract}
+A symmetric moment functional has two Hankel sequences, one for its even part and one for the even
+part multiplied by the squared variable. They are the even and the odd half of a single Jacobi
+chain with zero diagonal. Removing one unit pair of atoms $\pm a$ changes the two Hankel determinants
+by factors $1-q_n$, and the interlaced sequence $q_n$ is a running sum of quantities attached to the
+bonds of the chain: $q_n-q_{n-1}=f_n$ and $f_n+f_{n+1}=a^2P_n(a)^2$. The signs of the $f_n$ count the
+zeros of $P_n$ above $a$; their reciprocals sum to the Stieltjes transform. We prove these
+identities, the exact condition for the two Hankel sequences to lose positivity at consecutive
+orders, and a count obtained by cutting the chain at a site. For the chain built from the Taylor
+coefficients of Riemann's $\Xi$ the algebraic identities hold with no hypothesis on the zeros; the
+analytic readings (the logarithmic derivative as a sum of reciprocal fluxes, $\Xi(T)/\Xi(0)$ as a
+regularized determinant, $\Xi'/\Xi$ as a resolvent trace) are proved under the hypothesis that every
+chain coefficient is positive, which is equivalent to the Riemann hypothesis and is nowhere proved
+here. The determinant and trace forms need simple zeros in addition, and we say what they give
+without it. Each statement carries its footing in its statement line.
+\end{abstract}
+\maketitle
+
+\section{One chain, two Hankel sequences}
+Let $(\mu_k)_{k\ge0}$ be real numbers and let $\cL$ be the linear functional on $\R[t]$ with
+$\cL(t^{2k})=\mu_k$, $\cL(t^{2k+1})=0$. Its two Hankel sequences (\emph{towers}) are
+\[ H^{(s)}_N=\bigl(\mu_{i+j+s}\bigr)_{0\le i,j<N},\qquad \Delta^{(s)}_N=\det H^{(s)}_N,\qquad s\in\{0,1\},\quad \Delta^{(s)}_0=1. \]
+When $\cL(p)=\int p\,d\tau$ for a positive measure $\tau$ symmetric under $t\mapsto-t$, and $\sigma$
+is the image of $\tau$ under $t\mapsto X=t^2$, then $H^{(0)}$ is the Hankel matrix of $\sigma$ and
+$H^{(1)}$ that of $X\sigma$. Put
+\[ h_{2k}=\frac{\Delta^{(0)}_{k+1}}{\Delta^{(0)}_k},\qquad h_{2k+1}=\frac{\Delta^{(1)}_{k+1}}{\Delta^{(1)}_k},\qquad
+   b_n=\frac{h_n}{h_{n-1}}, \]
+so that $h_0,h_1,h_2,\dots$ are the pivots of tower $0$ and tower $1$ taken alternately. We say
+$\cL$ is \emph{nondegenerate through order $n$} if $h_0,\dots,h_n$ are defined and nonzero, and
+\emph{positive through order $n$} if they are positive. Define monic polynomials by
+\[ \pi_0=1,\qquad \pi_1=t,\qquad \pi_{m+1}=t\,\pi_m-b_m\,\pi_{m-1}. \]
+In the positive case write $\beta_n=\sqrt{b_n}$ and $P_n=\pi_n/\sqrt{h_n}$; then
+$t\,P_n=\beta_{n+1}P_{n+1}+\beta_nP_{n-1}$, and $J$ denotes the Jacobi matrix with zero diagonal and
+off-diagonal entries $J_{n-1,n}=J_{n,n-1}=\beta_n$ on the \emph{sites} $0,1,2,\dots$; the entry
+$\beta_n$ is the \emph{bond} joining sites $n-1$ and $n$. $J_n$ is its leading $n\times n$ block.
+
+\begin{proposition}[one chain for both towers; proved here; algebraic, no positivity assumed]\label{chain}
+Let $\cL$ be nondegenerate through order $n$.
+\begin{enumerate}
+\item[(a)] For $m\le n+1$, $\det\bigl(\cL(t^{i+j})\bigr)_{0\le i,j<m}=\Delta^{(0)}_{\lceil m/2\rceil}\,\Delta^{(1)}_{\lfloor m/2\rfloor}$.
+\item[(b)] For $m\le n$, $\pi_m$ is the unique monic polynomial of degree $m$ with $\cL(\pi_mt^i)=0$
+for $i<m$; $\cL(\pi_m^2)=h_m$; and $\pi_{2k}(t)=A_k(t^2)$, $\pi_{2k+1}(t)=t\,B_k(t^2)$, where $A_k$ and
+$B_k$ are the monic orthogonal polynomials of tower $0$ and of tower $1$.
+\item[(c)] If $\cL$ is positive through order $n$, then for $m+2\le n$
+\[ t^2P_m=\beta_{m+1}\beta_{m+2}P_{m+2}+(\beta_m^2+\beta_{m+1}^2)P_m+\beta_{m-1}\beta_mP_{m-2}\qquad(\beta_0=\beta_{-1}=0). \]
+Thus $J^2$ does not couple even sites to odd sites: with the even sites listed first,
+$J=\bigl(\begin{smallmatrix}0&C\\ C^{\top}&0\end{smallmatrix}\bigr)$, and $J^2$ restricted to the even
+sites, $CC^{\top}$, is the Jacobi matrix of tower $0$ (diagonal $\beta_1^2,\ \beta_{2k}^2+\beta_{2k+1}^2$;
+off-diagonal $\beta_{2k-1}\beta_{2k}$), while $C^{\top}C$ on the odd sites is that of tower $1$
+(diagonal $\beta_{2k-1}^2+\beta_{2k}^2$; off-diagonal $\beta_{2k}\beta_{2k+1}$).
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(a) $\cL(t^{i+j})=0$ when $i+j$ is odd. Listing the even indices first, by the same permutation of
+rows and of columns, makes the matrix block diagonal with blocks $(\mu_{i'+j'})$ of size
+$\lceil m/2\rceil$ and $(\mu_{i'+j'+1})$ of size $\lfloor m/2\rfloor$. (b) By (a) the leading
+determinants $D_1,\dots,D_{n+1}$ of $(\cL(t^{i+j}))$ are nonzero, so the monic orthogonal
+polynomials $p_m$, $m\le n$, exist and are unique, with $\cL(p_m^2)=D_{m+1}/D_m$, and they satisfy
+$p_{m+1}=(t-c_m)p_m-\lambda_mp_{m-1}$ with $\lambda_m=\cL(p_m^2)/\cL(p_{m-1}^2)$,
+$c_m=\cL(tp_m^2)/\cL(p_m^2)$ \cite[Ch.~I, \S\S3--4]{Chihara}. By (a), $D_{m+1}/D_m=h_m$, so
+$\lambda_m=b_m$. Since $\cL$ is even, $(-1)^mp_m(-t)$ is again monic orthogonal, hence equals $p_m$;
+so $tp_m^2$ is odd and $c_m=0$. Thus $p_m=\pi_m$. An even polynomial is a polynomial in $t^2$, and
+$\cL(A(t^2)t^{2i})$ is the pairing of $A$ with $X^i$ in tower $0$; similarly
+$\cL(tB(t^2)\,t^{2i+1})$ is the pairing in tower $1$. (c) Apply the recurrence twice. The functions
+$P_{2k}(\sqrt X)$ are orthonormal for tower $0$ and $P_{2k+1}(\sqrt X)/\sqrt X$ for tower $1$, and the
+displayed relation is their three-term recurrence in $X$.
+\end{proof}
+\begin{remark}[classical]\label{Sfrac}
+By Stieltjes' theory of continued fractions \cite{Wall}, the generating series of tower $0$ has the
+expansion
+$\sum_{k\ge0}(-1)^k\mu_kx^k\simeq\cfrac{h_0}{1+\cfrac{b_1x}{1+\cfrac{b_2x}{1+\cdots}}}$: the $b_n$ are
+the coefficients of the Stieltjes fraction of the even half. For a finitely supported functional the
+fraction terminates and the relation is an equality of rational functions (verified exactly).
+\end{remark}
+
+\section{The bond-flux identities}
+Fix a real $a\ne0$ and put $Y=a^2$. The \emph{unit pair} at $a$ is the functional
+$\varepsilon_a(p)=\tfrac{a^2}2\bigl(p(a)+p(-a)\bigr)$; its even moments are $Y^{k+1}$. For
+$m=2N-1+s$ with $N\ge1$, $s\in\{0,1\}$, let $u=(1,Y,\dots,Y^{N-1})^{\top}$ and
+\[ q_m=Y^{1+s}\,u^{\top}\bigl(H^{(s)}_N\bigr)^{-1}u,\qquad q_0=0;\qquad
+   f_m=\frac{a\,\pi_m(a)\pi_{m-1}(a)}{h_{m-1}},\qquad s_m=\frac{a^2\pi_m(a)^2}{h_m}. \]
+In the positive case $f_m=a\,\beta_mP_m(a)P_{m-1}(a)$ and $s_m=a^2P_m(a)^2$. We call $f_m$ the
+\emph{flux} through bond $m$ and $s_m$ the \emph{population} of site $m$.
+
+\begin{theorem}[bond-flux identities; proved here; algebraic, no positivity assumed]\label{flux}
+Let $\cL$ be nondegenerate through order $n$. Then for $1\le m\le n+1$:
+\begin{enumerate}
+\item[(i)] $q_m=\sum\{s_j:\ 0\le j<m,\ j\equiv m-1\ (\mathrm{mod}\ 2)\}$;
+\item[(ii)] $f_1=s_0$, and $f_m+f_{m+1}=s_m$ for $m\le n$: each site's population is the sum of its two adjacent bond fluxes;
+\item[(iii)] $q_m-q_{m-1}=f_m$, hence $q_m=\sum_{k\le m}f_k$, and $q_m+q_{m-1}=\sum_{j<m}s_j$;
+\item[(iv)] $\det\bigl(H^{(s)}_N-Y^{1+s}uu^{\top}\bigr)=\Delta^{(s)}_N\,(1-q_m)$ for $m=2N-1+s$; the matrix on the
+left is the tower of $\cL-\varepsilon_a$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(i) Let $p_k$ be the monic orthogonal polynomials of tower $s$ and $d_k$ their squared norms. The
+unit lower triangular matrix $R$ whose $k$-th row holds the coefficients of $p_k$ satisfies
+$RH^{(s)}_NR^{\top}=\mathrm{diag}(d_k)$, so $u^{\top}(H^{(s)}_N)^{-1}u=\sum_{k<N}p_k(Y)^2/d_k$. By
+Proposition~\ref{chain}(b), for $s=0$: $p_k(Y)=\pi_{2k}(a)$, $d_k=h_{2k}$; for $s=1$:
+$p_k(Y)=\pi_{2k+1}(a)/a$, $d_k=h_{2k+1}$. Multiply by $Y^{1+s}$.
+(ii) $f_1=a\cdot a/h_0$. For $m\ge1$,
+$f_m+f_{m+1}=\dfrac{a\pi_m(a)}{h_m}\bigl(b_m\pi_{m-1}(a)+\pi_{m+1}(a)\bigr)=\dfrac{a\pi_m(a)}{h_m}\,a\pi_m(a)$.
+(iii) By (i), $q_1=s_0=f_1$ and $q_{m+1}-q_{m-1}=s_m=f_m+f_{m+1}$; induct on $m$. The sum formula is (i)
+for $m$ and $m-1$ added. (iv) $\det(H-c\,uu^{\top})=\det H\,(1-c\,u^{\top}H^{-1}u)$.
+\end{proof}
+In the positive case (iii) is the Christoffel--Darboux formula evaluated at the pair $(a,-a)$,
+namely $\sum_{j<m}(-1)^jP_j(a)^2=\sum_{j<m}P_j(a)P_j(-a)=(-1)^{m-1}\beta_mP_m(a)P_{m-1}(a)/a$; and
+$q_m+q_{m-1}=a^2\sum_{j<m}P_j(a)^2$ is $a^2$ times the Christoffel--Darboux kernel on the diagonal.
+
+\begin{corollary}[positive chain; proved here]\label{pos}
+Let $\cL$ be positive through order $n$ and $a>0$. For $m\le n+1$:
+(a) $q_{m+1}\ge q_{m-1}$, and tower $s$ of $\cL-\varepsilon_a$ is positive definite at size $N$ if and
+only if $q_{2N-1+s}<1$.
+(b) $f_m<0$ if and only if $\pi_m(a)$ and $\pi_{m-1}(a)$ have opposite signs. If $f_m<0$ then
+$f_{m-1}>s_{m-1}\ge0$ and $f_{m+1}>s_m\ge0$: a negative flux is isolated, and each neighbouring bond
+carries more than the whole population of the site between.
+\end{corollary}
+\begin{proof}
+(a) $q_{m+1}-q_{m-1}=s_m\ge0$. For $H\succ0$ and $c>0$, $H-c\,uu^{\top}\succ0$ exactly when
+$c\,u^{\top}H^{-1}u<1$. (b) $h_{m-1}>0$. By Theorem~\ref{flux}(ii), $f_{m-1}=s_{m-1}-f_m$ and
+$f_{m+1}=s_m-f_m$; and $f_1=s_0\ge0$ is never negative.
+\end{proof}
+We say that \emph{tower $s$ fails at order $m=2N-1+s$} if its matrix for $\cL-\varepsilon_a$ at size
+$N$ is not positive definite. By (a) a tower that fails at one order fails at all later orders of
+its parity. An index $m$ with $f_m<0$, that is $q_m<q_{m-1}$, is a \emph{reversal}.
+
+\section{Reversals count zeros, and atoms}
+\begin{theorem}[Sturm count; proved here; positive chain]\label{sturm}
+Let $\cL$ be positive through order $n$, and let $a>0$ with $\pi_k(a)\ne0$ for $1\le k\le n$. Then
+\[ \#\{k\le n:\ f_k<0\}=\#\{\text{zeros of }\pi_n\text{ in }(a,\infty)\}. \]
+\end{theorem}
+\begin{proof}
+For $k\le n$ the zeros of $\pi_k$ are real and simple, $\pi_k$ and $\pi_{k-1}$ have no common zero,
+and $\pi_k'(z)\pi_{k-1}(z)>0$ at every zero $z$ of $\pi_k$ (the confluent Christoffel--Darboux
+formula, \cite[\S\S3.2--3.3]{Szego}). Let $V(t)$ be the number of sign changes in
+$\pi_0(t),\dots,\pi_n(t)$, zeros omitted. $V(t)=0$ for large $t$. As $t$ decreases, $V$ can change
+only at a zero of some $\pi_k$. If $\pi_k(t)=0$ with $k<n$ then
+$\pi_{k+1}(t)=-b_k\pi_{k-1}(t)$ has the sign opposite to $\pi_{k-1}(t)$, so the triple contributes
+one sign change on either side: no change in $V$. If $\pi_n(t)=0$, then $\pi_n\pi_{n-1}$ is
+increasing through $t$, so one sign change is gained as $t$ decreases past it. Hence $V(a)$ is the
+number of zeros of $\pi_n$ above $a$; and $V(a)$ counts the $k\le n$ with
+$\pi_k(a)\pi_{k-1}(a)<0$, that is with $f_k<0$.
+\end{proof}
+
+For the limit $n\to\infty$ we fix the following setting, which is the one needed in Section~6.
+\begin{quote}
+\textbf{(D)}\quad $\tau=\sum_{j\ge1}w_j(\delta_{x_j}+\delta_{-x_j})$ with $x_1>x_2>\dots>0$,
+$x_j\to0$, $w_j>0$, $\sum_jw_j<\infty$.
+\end{quote}
+Then every $h_n>0$, the chain is infinite, and $K(a)=\#\{j:x_j>a\}$ is finite for $a>0$.
+
+\begin{theorem}[reversals count atoms; proved here; setting (D)]\label{atoms}
+Let $a>0$ and let $Z_n(a)$ be the number of zeros of $\pi_n$ in $(a,\infty)$. Then $Z_n(a)$ is
+nondecreasing in $n$, $Z_n(a)\le K(a)$ for all $n$, and $Z_n(a)=K(a)$ for all large $n$. Hence the
+$k$-th largest zero of $\pi_n$ increases to $x_k$; and if $\pi_k(a)\ne0$ for all $k$, the total
+number of reversals is exactly $K(a)$.
+\end{theorem}
+\begin{proof}
+Monotonicity is the interlacing of the zeros of $\pi_n$ and $\pi_{n+1}$. \emph{Upper bound.} Let
+$z_1>\dots>z_m>a$ be the zeros above $a$. With $g=\pi_n/(t-z_1)$, $0=\int\pi_ng\,d\tau=\int
+g^2(t-z_1)\,d\tau$; with $g=\pi_n/((t-z_i)(t-z_{i+1}))$, $0=\int g^2(t-z_i)(t-z_{i+1})\,d\tau$. Each
+integrand vanishes only at zeros of $\pi_n$, and $\tau$ has infinitely many atoms; so the first
+integrand must be positive at some atom, which then lies above $z_1$, and the second negative at
+some atom, which lies in $(z_{i+1},z_i)$. These are $m$ distinct atoms above $a$.
+\emph{Lower bound.} The zeros of $\pi_n$ are the eigenvalues of $J_n$, and
+$c^{\top}(J_n-a)c=\int(t-a)p^2\,d\tau$ for $p=\sum_{k<n}c_kP_k$. Let $e_i$ be the indicator function
+of $\{x_i\}$, $i\le K=K(a)$; on their span the form $B(p)=\int(t-a)p^2d\tau$ is positive definite.
+Polynomials are dense in $L^2(\tau)$ ($\tau$ has compact support) and $B$ is continuous, so there
+are polynomials $p_1,\dots,p_K$ on whose span $B$ is positive definite. For $n$ above their degrees
+$J_n-a$ has at least $K$ positive eigenvalues. The last two claims follow: $Z_n(x_k)\le k-1$ and
+$Z_n(a)\ge k$ eventually for every $a<x_k$; and Theorem~\ref{sturm}.
+\end{proof}
+
+\section{The step, and when the two towers fail apart}
+Let every $h_n>0$ and $a>0$. The \emph{step} is $n^*=\min\{m\ge1:q_m\ge1\}$, when this set is not empty.
+\begin{proposition}[proved here; positive chain]\label{step}
+Write $n^*=2Q+d$ with $d\in\{0,1\}$.
+\begin{enumerate}
+\item[(a)] $f_{n^*}>0$. The tower of index $s\equiv n^*-1\pmod 2$ fails first at order $n^*$; the other
+tower is positive definite at every order below $n^*$ and fails first at the least order
+$n^*+1+2j$, $j\ge0$, with $q_{n^*+1+2j}\ge1$.
+\item[(b)] The other tower fails at order $n^*+1$ if and only if $q_{n^*}+f_{n^*+1}\ge1$. This holds
+whenever $f_{n^*+1}\ge0$, that is whenever $\pi_{n^*}(a)\pi_{n^*+1}(a)\ge0$. The sizes at which the
+towers $0$ and $1$ then fail are $Q+1$ and $Q+d$, with sum $n^*+1$.
+\item[(c)] If the other tower does not fail at order $n^*+1$, then $f_{n^*+1}<0$, the polynomial
+$\pi_{n^*+1}$ has exactly one more zero above $a$ than $\pi_{n^*}$ (when no $\pi_k(a)$ vanishes),
+$f_{n^*+2}>s_{n^*+1}$, and $q_{n^*+1+2j}=q_{n^*+1}+\sum_{i=1}^{j}s_{n^*+2i}$.
+\item[(d)] In setting (D), if $a=x_j$ is an atom with $w_j\ge a^2/2$, then $q_m<1$ for every $m$:
+there is no step.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(a) $q_{n^*}\ge1>q_{n^*-1}$ and Theorem~\ref{flux}(iii) give $f_{n^*}>0$; the rest is
+Corollary~\ref{pos}(a), the orders of the other tower being $n^*\pm1,n^*\pm3,\dots$.
+(b) $q_{n^*+1}=q_{n^*}+f_{n^*+1}$; in the stated case tower $0$ fails at order $2Q+1$ and tower $1$ at
+order $2Q+2d$. (c) $f_{n^*+1}=q_{n^*+1}-q_{n^*}<0$; Theorem~\ref{sturm}; Corollary~\ref{pos}(b);
+Theorem~\ref{flux}(i). (d) $\tau-\varepsilon_a$ is a positive measure with infinite support, so its
+towers are positive definite, and Theorem~\ref{flux}(iv) gives $1-q_m>0$.
+\end{proof}
+So the two towers fail at consecutive orders unless a zero of the chain passes $a$ exactly between
+orders $n^*$ and $n^*+1$ while $q_{n^*}-1$ is smaller than the size of that negative flux. Nothing
+in the chain forces the delay in (c) to be one step of the parity: on the measure with atoms
+$\pm\tfrac13,\dots,\pm\tfrac1{10}$ and unit weights, both $n^*+3$ and $n^*+5$ occur (verified exactly).
+
+\section{Reciprocal fluxes}
+Let $\rho_0=0$, $\rho_1=h_0$, $\rho_{m+1}=t\rho_m-b_m\rho_{m-1}$ (the polynomials of the second kind;
+$\rho_m(z)=\cL_t\bigl[(\pi_m(z)-\pi_m(t))/(z-t)\bigr]$, by induction from the recurrence and
+$\cL(\pi_m)=0$ for $m\ge1$).
+
+\begin{proposition}[proved here; algebraic, no positivity assumed]\label{recip}
+Let $\cL$ be nondegenerate through order $n$. For $1\le m\le n+1$,
+$\pi_{m-1}\rho_m-\pi_m\rho_{m-1}=h_{m-1}$. Hence, if $\pi_k(a)\ne0$ for $1\le k\le m$,
+\[ \sum_{k\le m}\frac1{f_k}=\frac{\rho_m(a)}{a\,\pi_m(a)}. \]
+\end{proposition}
+\begin{proof}
+$w_m=\pi_{m-1}\rho_m-\pi_m\rho_{m-1}$ has $w_1=h_0$ and, by the two recurrences, $w_{m+1}=b_mw_m$; so
+$w_m=h_0b_1\cdots b_{m-1}=h_{m-1}$. Dividing by $\pi_m\pi_{m-1}$ and putting $t=a$,
+$\rho_m/\pi_m-\rho_{m-1}/\pi_{m-1}=h_{m-1}/(\pi_m\pi_{m-1})=a/f_m$; sum over the bonds up to $m$.
+\end{proof}
+
+\begin{theorem}[the reciprocal fluxes sum to the Stieltjes transform; proved here; setting (D)]\label{limit}
+Let $a>0$ be different from every $x_j$, with $\pi_k(a)\ne0$ for all $k$. Then the series
+$\sum_k1/f_k$ converges and
+\[ \sum_{k=1}^{\infty}\frac1{f_k}=\frac1a\int\frac{d\tau(t)}{a-t}=\sum_{j}\frac{2w_j}{a^2-x_j^2}=:L(a). \]
+\end{theorem}
+\begin{proof}
+Let $z_i$ be the zeros of $\pi_n$ and $\lambda_i>0$ the weights of the $n$-point Gauss rule, and
+$\tau_n=\sum_i\lambda_i\delta_{z_i}$. The rule is exact in degree $\le2n-1$; applied to
+$t\mapsto(\pi_n(a)-\pi_n(t))/(a-t)$ it gives $\rho_n(a)/\pi_n(a)=\int d\tau_n(t)/(a-t)$. The
+$\tau_n$ are supported in $[-x_1,x_1]$ with total mass $h_0$ and their moments converge to those of
+$\tau$, so $\tau_n\to\tau$ weakly. Choose $0<a''<a<a'$ with no atom in $[a'',a']$. By
+Theorem~\ref{atoms}, $Z_n(a'')=Z_n(a')=K(a)$ for large $n$, so $\tau_n$ has no mass in $(a'',a']$; and
+$1/(a-t)$ agrees off that interval with a continuous function. Hence
+$\int d\tau_n/(a-t)\to\int d\tau/(a-t)$, and Proposition~\ref{recip} gives the first equality. The
+second is the symmetry of $\tau$.
+\end{proof}
+The masses $w_j$ enter $L(a)$: an atom of twice the weight is counted twice. The series is not
+claimed to converge absolutely.
+
+\begin{proposition}[the nodes of a truncation; proved here; positive chain]\label{nodes}
+Let every $h_k>0$, let $n$ be even, and let $z_1>\dots>z_{n/2}>0$ be the positive zeros of $\pi_n$,
+with Gauss weights $\lambda_k$. Put $D_n(T)=\det\bigl(I-\tfrac T{2\pi}J_n\bigr)$.
+\begin{enumerate}
+\item[(a)] At $a=z_k$: $f_n=f_{n+1}=0$ and $q_{n-1}=q_n=q_{n+1}=\dfrac{z_k^2/2}{\lambda_k}$, the unit
+weight over the Gauss weight.
+\item[(b)] For $a\ne\pm z_k$:\quad $\dfrac{\rho_n(a)}{a\,\pi_n(a)}=\displaystyle\sum_k\frac{2\lambda_k}{a^2-z_k^2}$
+\quad(the nodes with their Gauss weights).
+\item[(c)] $D_n(T)=\bigl(\tfrac T{2\pi}\bigr)^n\pi_n\bigl(\tfrac{2\pi}T\bigr)=\prod_k\bigl(1-\tfrac{z_k^2T^2}{4\pi^2}\bigr)$;
+it has only real zeros; $D_m=D_{m-1}-\bigl(\tfrac T{2\pi}\bigr)^2b_{m-1}D_{m-2}$; and with $a=2\pi/T$
+\[ -\frac T2\,\frac{D_n'(T)}{D_n(T)}=\sum_k\frac{z_k^2}{a^2-z_k^2}\qquad\text{(the same nodes with unit weights).} \]
+\item[(d)] $\sum_k(2\lambda_k-z_k^2)=h_0-\sum_{k<n}b_k$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(a) $f_n$ and $f_{n+1}$ contain the factor $\pi_n(z_k)$. By Theorem~\ref{flux}(iii), the sum
+$q_n+q_{n-1}$ equals $z_k^2\sum_{j<n}P_j(z_k)^2$, and this is $z_k^2/\lambda_k$, because the
+Christoffel number is $\lambda_k=1/\sum_{j<n}P_j(z_k)^2$ \cite[\S3.4]{Szego}.
+(b) is the Gauss rule as in the proof of Theorem~\ref{limit}; the nodes $\pm z_k$ have equal
+weights. (c) The eigenvalues of $J_n$ are $\pm z_k$; expand the determinant along the last row;
+differentiate the product. (d) The Gauss weights sum to $h_0$, and the trace of $J_n^2$ is both
+$\sum_k2z_k^2$ and $2\sum_{k<n}b_k$.
+\end{proof}
+So one truncation has two readings, which differ by the weights given to the same nodes, and the
+total difference of the weights is the unresolved tail $h_0-\sum_{k<n}b_k$ of (d).
+
+Cutting the chain at site $n$ leaves the block $J_n$ on the sites below $n$ and the chain $J^{>n}$
+on the sites above. Let $G_n(a)=\langle\delta_n,(a-J)^{-1}\delta_n\rangle$.
+
+\begin{theorem}[site-cut count; proved here; setting (D)]\label{cut}
+Let $a>0$ be different from every $x_j$, with $\pi_n(a)\ne0$ and $a\notin\spec J^{>n}$. Then
+$G_n(a)\ne0$ and
+\[ K(a)=Z_n(a)+t_n(a)+g_n(a), \]
+where $t_n(a)$ is the number of eigenvalues of $J^{>n}$ above $a$ and $g_n(a)=1$ if $G_n(a)<0$,
+$g_n(a)=0$ otherwise. Moreover
+\[ G_n(a)=\int\frac{P_n(t)^2\,d\tau(t)}{a-t}=a\sum_j\frac{p_j}{a^2-x_j^2},\qquad p_j=2w_jP_n(x_j)^2,\quad\sum_jp_j=1, \]
+and, if $\pi_k(a)\ne0$ for all $k$, $G_n(a)=a\,P_n(a)^2\sum_{k>n}1/f_k$.
+\end{theorem}
+\begin{proof}
+$P_k\mapsto\delta_k$ is a unitary map of $L^2(\tau)$ onto $\ell^2$ carrying multiplication by $t$ to
+$J$; so $J$ is compact with simple eigenvalues $\pm x_j$, and the formula for $G_n$ follows ($p_j$ is
+the mass of $P_n^2\,d\tau$ on the pair $\pm x_j$; its mass at $x_j$ alone, the residue of $G_n$ there, is
+$p_j/2$). For a bounded self-adjoint $A$ let $n_+(A)$ be the largest dimension of a subspace on which
+$\langle Av,v\rangle>0$ for $v\ne0$; it is the rank of the spectral projection of $A$ on
+$(0,\infty)$, it is additive over orthogonal direct sums, and it is unchanged by
+$A\mapsto MAM^{*}$ with $M$ bounded and invertible. Split $\ell^2$ into the sites $\ne n$ and the site
+$n$. Then $A=J-a$ has the block $A_{11}=(J_n-a)\oplus(J^{>n}-a)$, invertible by hypothesis, the
+column $v=\beta_n\delta_{n-1}+\beta_{n+1}\delta_{n+1}$, and the corner $-a$; with
+$M=I+\delta_n\langle A_{11}^{-1}v,\cdot\,\rangle$ one has $A=M(A_{11}\oplus S)M^{*}$,
+$S=-a-\langle v,A_{11}^{-1}v\rangle$. Since $A$ is invertible, $S\ne0$ and
+$\langle\delta_n,A^{-1}\delta_n\rangle=1/S$, that is $G_n(a)=-1/S$. Therefore
+$n_+(J-a)=n_+(J_n-a)+n_+(J^{>n}-a)+[S>0]$, which is the count. Finally, with
+$F(a)=\int d\tau(t)/(a-t)$: $\int P_n(t)\frac{P_n(t)-P_n(a)}{a-t}d\tau=0$ by orthogonality, so
+$G_n(a)=P_n(a)\int\frac{P_n(t)\,d\tau}{a-t}=\frac{\pi_n(a)}{h_n}\bigl(\pi_n(a)F(a)-\rho_n(a)\bigr)$, and
+$F(a)/a-\rho_n(a)/(a\pi_n(a))$ is $\sum_{k>n}1/f_k$ by Proposition~\ref{recip} and Theorem~\ref{limit}.
+\end{proof}
+The three terms are: the reversals already made through order $n$; the reversals the chain beyond
+site $n$ can still hold; and one bit, the sign of the remaining reciprocal flux, in which every
+atom enters with the weight $p_j$ of its own eigenvector at site $n$.
+
+\begin{corollary}[proved here; setting (D)]\label{above}
+(a) For $a>0$ off the atoms, $L(a)=0$ if and only if $a$ is an eigenvalue of $J^{>0}$, the chain with
+its first site removed. (b) If $a>x_1$ then every $f_k>0$, there is no reversal, and
+$n^*\le\bigl\lceil\sqrt{L(a)}\,\bigr\rceil$.
+\end{corollary}
+\begin{proof}
+(a) $L(a)=h_0G_0(a)/a$. If $a\notin\spec J^{>0}$, Theorem~\ref{cut} gives $G_0(a)\ne0$. If
+$a\in\spec J^{>0}$: for $z$ near $a$ off both spectra, $G_0(z)=1/(z-\beta_1^2m(z))$ with
+$m(z)=\langle\delta_1,(z-J^{>0})^{-1}\delta_1\rangle$, which has a pole at $a$ because $\delta_1$ is
+cyclic for $J^{>0}$; so $G_0(z)\to0$, and $G_0$ is continuous at $a$. (b) No $\pi_k$ has a zero
+above $x_1$, so all $\pi_k(a)>0$. By Cauchy--Schwarz and Theorem~\ref{limit},
+$n^2\le q_n\sum_{k\le n}1/f_k<q_n\,L(a)$, so $q_n>1$ as soon as $n\ge\sqrt{L(a)}$.
+\end{proof}
+
+\section{The chain of $\Xi$}
+Let $\xi(s)=\tfrac12s(s-1)\pi^{-s/2}\Gamma(s/2)\zeta(s)$ and $\Xi(T)=\xi(\tfrac12+iT)$. $\Xi$ is even,
+entire of order one, real on $\R$, with $\Xi(0)\ne0$; hence $\Xi(T)/\Xi(0)=\prod_{\omega}(1-T^2/\omega)$
+over the zeros $\omega=\gamma^2$ of $\Xi(\sqrt{\cdot}\,)$ with multiplicity, and $\sum|\omega|^{-1}<\infty$.
+Put $X=4\pi^2/\omega$ and
+\begin{gather*}
+ E(x)=\prod_\omega(1+Xx)=\sum_{k\ge0}e_kx^k,\qquad e_k=\frac{(-4\pi^2)^k\,\Xi^{(2k)}(0)}{(2k)!\,\Xi(0)},\\
+ \frac{E'(x)}{E(x)}=\sum_{k\ge0}(-1)^k\mu_kx^k,\qquad \mu_k=\sum_\omega X^{k+1},
+\end{gather*}
+so that $\Xi(T)/\Xi(0)=E(-T^2/4\pi^2)$. Since $\Xi(T)=2\int_0^\infty\Phi(u)\cos(Tu)\,du$ with Riemann's
+theta kernel
+$\Phi(u)=2\sum_{n\ge1}(2\pi^2n^4e^{9u/2}-3\pi n^2e^{5u/2})e^{-\pi n^2e^{2u}}$ \cite[\S10.1]{Titchmarsh},
+$(-1)^k\Xi^{(2k)}(0)=2\int_0^\infty u^{2k}\Phi(u)\,du$.
+
+\begin{proposition}[the chain is built without the zeros; proved here; unconditional]\label{nozeros}
+The numbers $\mu_k$ are real and are determined by the moments of $\Phi$ through the recursion
+$(k+1)e_{k+1}=\sum_{i=0}^{k}(-1)^i\mu_ie_{k-i}$. Consequently the quantities $h_n$, $b_n$, $\pi_n$,
+$\rho_n$, $f_n$, $q_n$ of Sections~1--5 are defined for the functional $\cL$ with even moments $\mu_k$ from the
+Taylor coefficients of\/ $\Xi$ at $0$ alone, through every order to which $\cL$ is nondegenerate.
+Parts (a) and (b) of Proposition~\ref{chain}, Theorem~\ref{flux} and Proposition~\ref{recip} hold for
+them with no hypothesis on the zeros of\/ $\Xi$. By Remark~\ref{Sfrac} the $b_n$ are the coefficients of the
+Stieltjes continued fraction of $E'/E$.
+\end{proposition}
+\begin{proof}
+$E'=E\cdot(E'/E)$, coefficient of $x^k$. Those statements assume only nondegeneracy.
+\end{proof}
+Formally $\cL$ is integration against $\sum_\omega\tfrac X2(\delta_{\sqrt X}+\delta_{-\sqrt X})$, and
+$\cL-\varepsilon_a$ with $a=2\pi/T$ is the same sum with one unit pair removed at height $T$. The
+remaining statements use a hypothesis.
+\begin{quote}
+\textbf{(P)}\quad $h_n>0$ for every $n$ (equivalently: $h_0>0$ and every $b_n>0$).
+\end{quote}
+
+\begin{proposition}[what (P) is; the direction (P) $\Rightarrow$ real zeros uses Hamburger's theorem]\label{PRH}
+(P) holds if and only if every zero of\/ $\Xi$ is real, that is, if and only if the Riemann
+hypothesis holds. Under (P), $\cL$ is integration against a measure of the form (D) with
+$x_j=2\pi/\gamma_j$ and $w_j=m_jx_j^2/2$, where $0<\gamma_1<\gamma_2<\cdots$ are the distinct
+positive zeros of\/ $\Xi$ and $m_j$ their multiplicities.
+\end{proposition}
+\begin{proof}
+If the zeros are real, every $X>0$ and $\sigma=\sum_jm_jX_j\delta_{X_j}$ is a positive measure with
+infinitely many atoms, so both towers are positive definite. Conversely, (P) makes tower $0$
+positive definite at every size; its entries are $\mu_m=\sum c_XX^m$ over the distinct $X$, with
+$c_X=m_XX\ne0$, $\sum|c_X|<\infty$, and the $X$ bounded and accumulating only at $0$. The recognition
+theorem for complex atoms (companion note \emph{An exact $p$-adic valuation for height-$h$ Honda
+formal groups, and the exclusion of every fixed Euler tile}, its theorem on the recognition of complex atoms) gives every $X$ real and
+every $c_X>0$, so $X>0$ and $\gamma$ is real.
+\end{proof}
+(P) is used below as a hypothesis and is not proved in this note. It does not imply that the zeros
+are simple.
+
+\begin{theorem}[the readings for $\Xi$; proved here under hypothesis (P)]\label{Xi}
+Assume (P). Let $T>0$ with $\Xi(T)\ne0$, $a=2\pi/T$, and suppose $\pi_k(a)\ne0$ for all $k$. Let
+$\Xi^{\flat}(T)=\prod_j(1-T^2/\gamma_j^2)$, the product over the \emph{distinct} zeros.
+\begin{enumerate}
+\item[(i)] \emph{Reciprocals summed.} $\displaystyle\sum_{k\ge1}\frac1{f_k}=-\frac T2\,\frac{\Xi'(T)}{\Xi(T)}$. Multiplicities are included; simple zeros are not needed.
+\item[(ii)] \emph{Signs counted.} The number of reversals is the number of distinct zeros $\gamma_j<T$.
+\item[(iii)] \emph{Sum rule and multiplicity.} $J$ is Hilbert--Schmidt and not trace class, $\sum_{n\ge1}\beta_n^2=\sum_jx_j^2$, and with $h_0=-2\pi^2\,\Xi''(0)/\Xi(0)$
+one has $h_0-\sum_{n\ge1}\beta_n^2=\sum_j(m_j-1)x_j^2\ge0$, zero if and only if every zero is simple. Moreover $q_n(x_j)\to1/m_j$ in each tower.
+\item[(iv)] \emph{Determinant.} For every complex $T$,
+$\det\nolimits_2\bigl(I-\tfrac T{2\pi}J\bigr)=\Xi^{\flat}(T)=\lim_nD_n(T)$, locally uniformly. This equals
+$\Xi(T)/\Xi(0)$ if and only if every zero is simple.
+\item[(v)] \emph{Trace.} Let $A_R=4\pi^2\bigl(J^2|_{\mathrm{even}}\bigr)^{-1}$. It is self-adjoint with compact
+resolvent and simple eigenvalues $\gamma_j^2$, and
+$-2T\,\Tr\,(A_R-T^2)^{-1}=\Xi^{\flat\prime}(T)/\Xi^{\flat}(T)$. This equals $\Xi'(T)/\Xi(T)$ if and
+only if every zero is simple.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+By Proposition~\ref{PRH} we are in setting (D). (i) Theorem~\ref{limit} with
+$2w_j/(a^2-x_j^2)=m_jT^2/(\gamma_j^2-T^2)$, and $\Xi'/\Xi=-\sum_jm_j\,2T/(\gamma_j^2-T^2)$ from the
+product. (ii) Theorem~\ref{atoms}: $x_j>a$ exactly when $\gamma_j<T$. (iii) As in the proof of
+Theorem~\ref{cut}, $J$ is unitarily equivalent to multiplication by $t$ on $L^2(\tau)$, which is
+diagonal on the indicator functions of the atoms, with simple eigenvalues $\pm x_j$. Hence
+$2\sum_n\beta_n^2=\Tr J^2=2\sum_jx_j^2$, while $h_0=\int d\tau=\sum_jm_jx_j^2=4\pi^2\sum_\omega\omega^{-1}$,
+and $\Xi(T)/\Xi(0)=1-T^2\sum_\omega\omega^{-1}+\cdots$. $\sum_jx_j=\infty$ because
+$\sum_j\gamma_j^{-1}=\infty$. For the limit of $q_n$: by its definition $q_n(x_j)$ is the unit mass $Y^{1+s}$, $Y=x_j^2$, times $u^{\top}(H^{(s)}_N)^{-1}u$, the reciprocal of the Christoffel function of tower $s$ at $Y$; that function decreases to the mass of the tower's measure at $Y$ (the measure has compact support, so it is determinate), which is $m_jY^{1+s}$. (iv) For a Hilbert--Schmidt operator
+$\det_2(I-zJ)=\prod_\lambda(1-z\lambda)e^{z\lambda}$ over the eigenvalues \cite[Ch.~9]{Simon}; the
+pair $\pm x_j$ contributes $1-z^2x_j^2$, and $zx_j=T/\gamma_j$ for $z=T/2\pi$. Since $\Tr J_n=0$,
+$D_n=\det_2(I-zJ_n)$; $J_n\to J$ in Hilbert--Schmidt norm and $\det_2$ is continuous in that norm,
+locally uniformly in $z$. (v) On the even sites $J^2$ is unitarily equivalent to multiplication by
+$X=t^2$ on $L^2(\sigma)$: compact, injective, with simple eigenvalues $x_j^2$. So $A_R$ has the simple
+eigenvalues $4\pi^2/x_j^2=\gamma_j^2$, and $\Tr(A_R-T^2)^{-1}=\sum_j(\gamma_j^2-T^2)^{-1}$, which
+converges absolutely.
+\end{proof}
+One family of bond fluxes thus carries three readings: summed, the value $q_n$ whose passage through
+$1$ is the step; reciprocals summed, the logarithmic derivative of $\Xi$; signs counted, the zeros
+below $T$. They treat a multiple zero differently. Its multiplicity is the residue of $d\log\Xi$, an integer. Reading (i), a Stieltjes
+transform of the measure itself, has that residue; in the moment form it is the mass at the point over the mass of a simple zero there. The
+determinant and the trace see the spectrum of a scalar Jacobi operator, which is always simple, and
+return each ordinate once. By Proposition~\ref{nodes}(c) every truncation $D_n$ has only real zeros
+under (P). By Corollary~\ref{above}, under (P): below $\gamma_1$ there is no reversal and
+$n^*\le\lceil(-\tfrac T2\Xi'(T)/\Xi(T))^{1/2}\rceil$; and for $T$ not a zero, $\Xi'(T)=0$ exactly when
+$2\pi/T$ is an eigenvalue of the chain with its first site removed.
+
+\begin{remark}[a second reading of the same removed pair; proved here; unconditional]\label{coeff}
+For $Y=4\pi^2/T^2$ the coefficient of $z^k$ in $E(z)/(1+Yz)$ is $(-Y)^k$ times the $k$-th partial sum
+of the Taylor series of\/ $\Xi(T)/\Xi(0)$ in powers of $T^2$: indeed it is
+$\sum_{i\le k}e_i(-Y)^{k-i}$ and $\Xi(T)/\Xi(0)=E(-1/Y)=\sum_ie_i(-1/Y)^i$.
+\end{remark}
+
+\begin{remark}[measurements; not used in any proof]\label{meas}
+The following are computed numbers, not theorems. The chain of\/ $\Xi$ was computed from the moments
+of $\Phi$ through order $139$ at $700$ digits; every $b_n$ through that order is positive, with
+$\beta_1=0.2520$, $\beta_2=0.2993$, $\beta_{139}=0.0259$. For the unit pair at heights
+$T=c\gamma_1$, $c=2,\dots,7$, the step is $n^*=13,31,51,66,92,111$ and the number of reversals is
+$3,7,12,17,23,29$, the number of zeros below $T$. At $308$ further heights ($11$ in each of the gaps
+$K=3,\dots,30$) the number of reversals equals $K$ and the two towers fail at consecutive orders. A
+finer search finds heights where they do not; these lie in short intervals of total length about
+$0.06$ out of $97$ units of height, and in every case found the other tower fails at order $n^*+3$
+and the zero that passes at order $n^*+1$ is the last one. That delay of three is an observation on
+this chain and is not a general fact (Section~4). The two sides of Theorem~\ref{Xi}(i), the left one
+summed through order $139$, agree to $64$ digits at eleven heights between $4.9$ and $63.9$. At
+order $139$, $\sum\beta_n^2=0.7384$ against $h_0=0.9121$, and
+$\log\bigl(D_{140}(T)\,\Xi(0)/\Xi(T)\bigr)$ equals $(T/2\pi)^2(h_0-\sum_{n\le139}\beta_n^2)$ to within
+$7\cdot10^{-4}$ of itself at $T=2,5,10$.
+\end{remark}
+
+\section*{Verification}
+{\raggedright
+Exact rational arithmetic, no floating point:
+\texttt{scripts/\allowbreak verify\_chain\_identities\_exact.py} checks
+Proposition~\ref{chain}, Remark~\ref{Sfrac}, Theorem~\ref{flux}, Corollary~\ref{pos},
+Theorems~\ref{sturm} and~\ref{atoms}, Propositions~\ref{step},~\ref{recip} and~\ref{nodes},
+Theorems~\ref{limit} and~\ref{cut}, Corollary~\ref{above}, Remark~\ref{coeff}, and the finite forms of
+parts (i), (iii), (iv), (v) of Theorem~\ref{Xi}, including the behaviour at a multiple atom, on
+finite symmetric rational measures (atoms such as $\pm\tfrac12,\pm\tfrac13,\pm\tfrac15,\dots$ with
+rational weights; on a finite measure the chain terminates and every limit is a finite sum):
+twenty-seven checks, each with a failing twin; \texttt{verify\_multiplicity\_seat\_exact.py} checks the multiplicity statements of Theorem~\ref{Xi}(iii) the same way. The limit statements in Theorems~\ref{atoms}, \ref{limit} and~\ref{Xi} and
+Proposition~\ref{PRH} are analytic and are checked by reading. The numbers of Remark~\ref{meas} are
+printed by the multi-precision scripts \texttt{scripts/\allowbreak prct\_flux\_sexton.py},
+\texttt{prct\_flux\_whole.py}, \texttt{prct\_flux\_timing.py} and \texttt{prct\_flux\_trace.py}.
+\par}
+
+\begin{thebibliography}{9}
+\bibitem{Chihara} T.~S.~Chihara, \emph{An Introduction to Orthogonal Polynomials}, Gordon and Breach, 1978.
+\bibitem{Simon} B.~Simon, \emph{Trace Ideals and Their Applications}, 2nd ed., Amer.\ Math.\ Soc., 2005.
+\bibitem{Szego} G.~Szeg\H{o}, \emph{Orthogonal Polynomials}, 4th ed., Amer.\ Math.\ Soc., 1975.
+\bibitem{Titchmarsh} E.~C.~Titchmarsh, \emph{The Theory of the Riemann Zeta-function}, 2nd ed., Oxford, 1986.
+\bibitem{Wall} H.~S.~Wall, \emph{Analytic Theory of Continued Fractions}, Van Nostrand, 1948.
+\end{thebibliography}
+\end{document}

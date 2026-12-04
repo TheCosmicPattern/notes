@@ -1,0 +1,111 @@
+\documentclass[11pt]{amsart}
+\usepackage{amssymb,amsthm,mathtools,xurl}
+\usepackage[margin=1.15in]{geometry}
+\emergencystretch=2.5em
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Z}{\mathbb Z}\newcommand{\Q}{\mathbb Q}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\Inv}{Inv}
+\title[Collatz continuation, involution duality, and pure-order inversions]{All-scope Collatz continuation, involution duality,\\ universal square settling, and pure-order inversions}
+\begin{document}
+\begin{abstract}
+We prove four unconditional integer results for the accelerated maps $T_{a,q}(x)=(ax+q)/2$ on odd $x$ and $x/2$ on even $x$ ($a\ge 3$ odd, $q\ge 1$ odd): (i) affine continuation of every first-crossing parity word $w$ at every repetition scope $w^r$, with strict scope-$2$ descent off cycles for $1\le q\le 2^k$ requiring no irrationality measure for $\log_2 3$, and an autonomous residual-state recurrence; (ii) involution duality under $V(x)=-1-x$, showing $T_{3,q}+\overline{T}_q=2I$ on $\Z$ if and only if $q=1$, together with universal square settling $\Delta(w^2)\overline{\Delta}(w^2)\ge 0$ across both contracting and expanding faces for every odd $a\ge 3$; (iii) elementary $B=1$ anchor descent for single-run words $1^k0^{m-k}$; and (iv) an exact pure-order characterization of downward inversions on $\Z_{>0}$, $\Inv_{T_{3,q}}^\downarrow(2m+1)=(2m+1)+(q-1)/2$ and $\Inv_{T_{3,q}}^\downarrow(2m)=0$. We also record the crossed-cocycle scene law and one-residue-per-necklace cycle reduction. All results are self-contained and verified in exact integer arithmetic.
+\end{abstract}
+\maketitle
+
+\section{All-scope continuation and residual-state recurrence}
+
+Let $T_w$ denote the affine map induced on a parity cylinder by a binary word $w\in\{0,1\}^L$ with $k$ odd steps ($1$'s) and $L-k$ even steps ($0$'s) under $T_{3,q}(x)=(3x+q)/2$ (odd $x$) and $x/2$ (even $x$). Set $W:=2^L$, $M:=3^k$, $\mu:=W-M$, and
+\[ C_w := \sum_{i=0}^{L-1} w_i\, 2^i\, 3^{\#\{j>i:\,w_j=1\}}. \]
+Then $W\,T_w(x) = M x + q C_w$ identically on the cylinder. A word $w$ is \emph{first-crossing} if $3^{k_j}>2^j$ on every proper prefix of length $j<L$ and $3^k<2^L$ ($\mu>0$).
+
+\begin{theorem}[proved here; exact]\label{thm:scope}
+For every first-crossing word $w$ ($L\ge 4$, $W=2^L$, $M=3^k$, $\mu=W-M>0$) and odd $q\ge 1$, $T_w$ is the affine contraction $T_w(x)=\alpha+(M/W)(x-\alpha)$ with fixed point $\alpha=qC_w/\mu$, so $T_w^r(x)=\alpha+(M/W)^r(x-\alpha)$ for every scope $r\ge 1$. The least nonnegative start $u_r$ of $w^r$ is the unique residue modulo $W^r$ satisfying $\mu u_r\equiv qC_w\pmod{W^r}$, expanding in base $W$ as $u_r=u_1+Wd_1+\cdots+W^{r-1}d_{r-1}$. With the retained integer $t_r:=(\mu u_r-qC_w)/W^r$, the drop $\Delta_r:=u_r-T_w^r(u_r)$ factors as
+\begin{equation}\label{eq:delta_r}
+\Delta_r \;=\; t_r \sum_{j=0}^{r-1} W^{r-1-j} M^j, \qquad \sgn \Delta_r = \sgn t_r.
+\end{equation}
+Consequently:
+\begin{enumerate}
+\item For every $q>0$ and every word, once $W^r>qC_w$, one has $t_r\ge 0$ and $\Delta_r\ge 0$, with equality if and only if $\mu\mid qC_w$ (an integer cycle), without any irrationality measure for $\log_2 3$.
+\item At scope $r=2$ ($u_2=u_1+Wd_1$, $d_1\equiv \Delta_1 M^{-1}\pmod W$), for $q=1$ one already has $\Delta_2\ge 1$ for every non-cycle word ($\mu\nmid C_w$), and for every odd $1\le q\le 2^k$ one has $\Delta_2\ge 0$, with $\Delta_2>0$ if and only if $\mu\nmid qC_w$.
+\item With $u_{r+1}=u_r+W^r d_r$, the retained integer evolves autonomously via
+\[ t_{r+1} = \frac{t_r+\mu d_r}{W}, \qquad d_r \equiv -\mu^{-1}t_r \pmod W. \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Since $T_w(x)-\alpha=(M/W)(x-\alpha)$, iterating $r$ times gives $T_w^r(x)=\alpha+(M/W)^r(x-\alpha)$. Hence
+\[ \Delta_r = u_r - T_w^r(u_r) = \bigl(1-(M/W)^r\bigr)(u_r-\alpha) = \frac{W^r-M^r}{W^r}\frac{\mu u_r-qC_w}{\mu} = t_r \sum_{j=0}^{r-1} W^{r-1-j}M^j, \]
+which proves \eqref{eq:delta_r}. Because $W,M>0$, $\sgn\Delta_r=\sgn t_r$. Since $\mu u_r\ge 0$, whenever $W^r>qC_w$ we have $t_r=(\mu u_r-qC_w)/W^r>-1$; as $t_r\in\Z$, this forces $t_r\ge 0$ and $\Delta_r\ge 0$, with equality iff $\mu u_r=qC_w$.
+
+For scope $r=2$, pushing odd steps to the right increases $C_w$ ($10\mapsto 01$ raises the weight), so among contracting words with $k$ odd steps,
+\[ C_w \le 2^{L-k}(3^k-2^k) < 2^{L-k}3^k < \frac{2^{2L}}{2^k} = \frac{W^2}{2^k}. \]
+Hence for every odd $1\le q\le 2^k$ we have $qC_w/W^2 < q/2^k \le 1$, so $t_2>-1\implies t_2\ge 0$, with $t_2=0$ iff $\mu\mid qC_w$. At $q=1$ and $L\ge 4$, $\mu\nmid C_w$ implies $t_2\ge 1$ and $\Delta_2\ge W+M$. Finally, $\mu u_{r+1}-qC_w = (\mu u_r-qC_w)+\mu W^r d_r = W^r(t_r+\mu d_r)$, so $d_r\equiv -\mu^{-1}t_r\pmod W$ is the unique digit making $t_{r+1}=(t_r+\mu d_r)/W$ an integer.
+\end{proof}
+
+\section{Involution duality, universal square settling, and pure-order inversions}
+
+Let $V(x):=-1-x$ be the parity-complement involution on $\Z$, and set $\overline{T}_q:=V\circ T_{3,q}\circ V$.
+
+\begin{proposition}[proved here; exact]\label{prop:5A}
+Let $a\ge 3$ and $q\ge 1$ be odd, and let $T_{a,q}(x)=(ax+q)/2$ on odd $x$ and $x/2$ on even $x$.
+\begin{enumerate}
+\item[(a)] \emph{Involution duality and conservation.} For every $x\in\Z$,
+\[ T_{3,q}(x) + \overline{T}_q(x) = 2x + (q-1)\bigl((x\bmod 2)-\tfrac12\bigr), \]
+so $T_{3,q}+\overline{T}_q=2I$ holds identically on $\Z$ if and only if $q=1$. For any two affine classes $x_0+An$ and $z_0+Bn$ with $\gamma:=x_0-z_0$, $\Gamma:=A-B$, and $\gamma_-:=(A-x_0)-(B-z_0)$, one has $\gamma+\gamma_-=\Gamma$; on $(u,W,v,M)$ at $q=1$ this gives $\Delta+\overline{\Delta}=\mu$ and $\Delta_t+\overline{\Delta}_t=A_t\mu$, where $A_t=(W^t-M^t)/\mu$.
+\item[(b)] \emph{Universal square settling.} For any nonzero parity word $w$ of length $L$ with $k\ge 1$ odd steps under $T_{a,q}$ ($W=2^L$, $M=a^k$, $\mu=W-M$): on the contracting face ($\mu>0$), $t_2\ge 0$ holds for all odd $1\le q\le (a-2)2^k$ (strict off cycles); on the expanding face ($\mu<0$, $q=1$), $\mu\le E_2<0$ where $E_2:=(\mu u_2-C_w)/W^2$. Across both signs of $\mu$, $\Delta(w^2)\overline{\Delta}(w^2)\ge 0$ (strict off cycles).
+\item[(c)] \emph{Elementary $B=1$ anchor descent.} For every single-run contracting word $w=1^k0^{m-k}$ at $q=1$, $\Delta(w)\ge 0$ holds unconditionally.
+\item[(d)] \emph{Pure-order downward inversion count.} Define $\Inv_{T_{3,q}}^\downarrow(x):=\#\{y>x : T_{3,q}(y)<T_{3,q}(x)\}$ on $\Z_{>0}$. Then $\Inv_{T_{3,q}}^\downarrow(2m)=0$, $\Inv_{T_{3,q}}^\downarrow(2m+1)=(2m+1)+(q-1)/2$, and
+\[ \sum_{x=1}^{2N}\Inv_{T_{3,q}}^\downarrow(x) = N^2 + \frac{q-1}{2}N \qquad (N\ge 1). \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) If $x$ is even, $V(x)=-1-x$ is odd, so $\overline{T}_q(x)=-1-\tfrac{3(-1-x)+q}{2}=\tfrac{3x+1-q}{2}$, and adding $x/2$ gives $2x+\tfrac{1-q}{2}$. If $x$ is odd, $V(x)$ is even, so $\overline{T}_q(x)=-1-\tfrac{-1-x}{2}=\tfrac{x-1}{2}$, and adding $\tfrac{3x+q}{2}$ gives $2x+\tfrac{q-1}{2}$. Both equal $2x$ identically iff $q=1$. Next, $(x_0-z_0)+((A-x_0)-(B-z_0))=A-B$ identically; for $\overline{u}_t=W^t-1-u_t$, $\overline{v}_t=\overline{T}_{w^t}(\overline{u}_t)=M^t-1-v_t$, whence $\Delta_t+\overline{\Delta}_t=(u_t-v_t)+(\overline{u}_t-\overline{v}_t)=W^t-M^t=A_t\mu$.
+
+(b) On $(ax+q)/2$ with odd $a\ge 3$, pushing odd steps right gives
+\[ C_w \le 2^{L-k}\frac{a^k-2^k}{a-2} < \frac{2^{L-k}a^k}{a-2} < \frac{W^2}{(a-2)2^k} \qquad (\mu=W-a^k>0), \]
+so $qC_w/W^2<1$ whenever $1\le q\le (a-2)2^k$, forcing $t_2\ge 0$ (strict off cycles). Since $u_2<W^2$ and $qC_w>0$, $t_2<\mu$, so $\overline{\Delta}(w^2)=(W+M)(\mu-t_2)>0$ and $\Delta(w^2)\overline{\Delta}(w^2)\ge 0$. For $\mu<0$ and $q=1$, $\overline{T}_1$ maps $\Z_{\ge 0}$ into $\Z_{\ge 0}$, so $\overline{u}_2\ge \overline{\Delta}_2=(W+M)\overline{E}_2$ where $\overline{E}_2:=\mu-E_2=(\mu(\overline{u}_2+1)+C_w)/W^2$ (via $u_2+\overline{u}_2=W^2-1$). If $\overline{E}_2\ge 1$, then $C_w=W^2\overline{E}_2+(M-W)(\overline{u}_2+1)\ge W^2+(M-W)(W+M+1)>M^2$, contradicting $C_w<WM<M^2$. Hence $\overline{E}_2\le 0$, i.e.\ $\mu\le E_2<0$, and $\Delta(w^2)\overline{\Delta}(w^2)=(W+M)^2 E_2\overline{E}_2\ge 0$ (strict off cycles).
+
+(c) For $w=1^k0^{m-k}$ ($\mu=2^m-3^k>0$), $C_w=2^{m-k}(3^k-2^k)$ and $u=2^k q_1-1$ with $1\le q_1\le 2^{m-k}$ satisfying $3^k q_1\equiv 1\pmod{2^{m-k}}$, i.e.\ $\mu q_1+1\equiv 0\pmod{2^{m-k}}$. Hence $\Delta(w)=(\mu u-C_w)/2^m=(\mu q_1+1)/2^{m-k}-1\ge 0$.
+
+(d) For even $x=2m$, $T_{3,q}(x)=m<k$ for all even $y=2k>x$ and $m<(3y+q)/2$ for all odd $y>x$ ($q\ge 1$), so $\Inv_{T_{3,q}}^\downarrow(2m)=0$. For odd $x=2m+1$, no odd $y>x$ has $(3y+q)/2<(3x+q)/2$; an even $y=2k>x$ satisfies $k<(3x+q)/2$ iff $m+1\le k\le (3x+q-1)/2$, giving $\lfloor (3x+q-1)/2\rfloor - m = x+(q-1)/2$ integers $k$. Summing over the $N$ odd integers in $[1,2N]$ yields $N^2+\frac{q-1}{2}N$.
+\end{proof}
+
+\begin{remark}[The Mirror Wall]\label{rem:mirror}
+In the classical Collatz problem, the two's-complement involution $r\mapsto 2^L-1-r$ exchanges $3x+1$ and $3x-1$ and maps the all-odd word $1^L$ to the fixed point $-1$. Separating $\Z_{>0}$ from the negative cycles $\{-1,-5,-17\}$ across that complement-invariant wall requires an archimedean positivity asymmetry at $n=0$.
+\end{remark}
+
+\section{Scene law and one-residue-per-necklace cycle reduction}
+
+Normalize $W_w\,T_w(x)=M_w x+B_w$ ($B_w=qC_w$) by $\chi(w):=W_w/M_w$ and $b(w):=B_w/M_w$.
+
+\begin{theorem}[proved here; exact]\label{thm:scene_cycle}
+\begin{enumerate}
+\item[(a)] \emph{Crossed cocycle and scene transport.} For any words $p,u,v,s$, $b(uv)=b(u)+\chi(u)b(v)$,
+\[ B_{uv}-B_{vu} = \mu_u B_v - \mu_v B_u = \mu_u\mu_v(\alpha_v-\alpha_u), \qquad B_{puvs}-B_{pvus} = W_p M_s\,(B_{uv}-B_{vu}), \]
+and $T_{puvs}(x)-T_{pvus}(x)=\frac{M_s}{W_s}\bigl(T_{uv}(x)-T_{vu}(x)\bigr)$ identically. For an adjacent trade $10\to 01$ with prefix $p$ and suffix $s$, $\Delta=B_{p01s}-B_{p10s}=q\,2^{|p|}3^{k(s)}$.
+\item[(b)] \emph{Unit phase law and cycle reduction.} For a contracting word $w$ ($W>M$) with $k\ge 1$ odd steps and cyclic shift $w'$ by one step $a_0\in\{1,3\}$, the residue $H_w:=qC_w\bmod \mu$ satisfies $H_{w'}\equiv 2^{-1}a_0 H_w\pmod \mu$. Hence a positive integer cycle running $w$ exists if and only if $H_w=0$ (starting at $qC_w/\mu$), and this condition depends only on the necklace of $w$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) Expanding $W_uW_v T_{uv}(x)=W_u(M_v x+B_v)\frac{M_u}{W_u}+B_u$ gives $B_{uv}=M_v B_u+W_u B_v$, which is $b(uv)=b(u)+\chi(u)b(v)$. Subtracting the $vu$ order yields $B_{uv}-B_{vu}=(W_u-M_u)B_v-(W_v-M_v)B_u=\mu_u B_v-\mu_v B_u$; applying $B_{ps}=M_s B_p+W_p B_s$ on both sides gives $B_{puvs}-B_{pvus}=W_p M_s(B_{uv}-B_{vu})$, and dividing by $W_p W_u W_v W_s$ gives the map identity. Substituting $B_{01}=3q$ and $B_{10}=2q$ gives $\Delta=q\,2^{|p|}3^{k(s)}$.
+
+(b) A positive cycle running $w$ is an integer fixed point $\alpha=qC_w/\mu>0$ of $T_w$; conversely, since the $2$-adic parity-vector map of $T_{3,q}$ is a bijection on $\Z_2$ and $\mu$ is odd, $\alpha\in\Z_2$ is the unique $2$-adic point running $w^\infty$, and $k\ge 1\implies C_w>0\implies \alpha>0$. One step of $T_{3,q}$ shifts $B_{w}$ by $2B_{w'}=a_0 B_w+\mu b_0$, giving $H_{w'}\equiv 2^{-1}a_0 H_w\pmod\mu$ with $2^{-1}a_0\in(\Z/\mu\Z)^\times$.
+\end{proof}
+
+\section{Machine verification}
+
+Four pure-Python standard-library scripts in \texttt{scripts/} check all theorems above in exact integer arithmetic, each with explicit failing twins:
+\begin{itemize}
+\item \path{scripts/verify_allscope_collatz.py} (Theorem~\ref{thm:scope}: $896$ exact $(w,q,r)$ cases, $22$ cycles, autonomous recurrence $t_{r+1}$);
+\item \path{scripts/verify_collatz_duality_and_order_exact.py} (Proposition~\ref{prop:5A}: duality on $[-200,200]$, $3400$ contracting/expanding square-settling cases across $a\in\{3,5,7,9\}$, $B=1$ anchor descent $k\le 15$, brute-force $\Inv^\downarrow$ for $x\le 200$, $q\in\{1,3,5,7\}$);
+\item \path{scripts/verify_scene_relations_exact.py} and \path{scripts/verify_exclusions_and_cycles_exact.py} (Theorem~\ref{thm:scene_cycle}: scene transport and $79{,}257$ contracting $(w,q)$ pairs finding all $86$ cycles for $L\le 14$, $q\in\{1,5,7\}$).
+\end{itemize}
+\end{document}
