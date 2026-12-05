@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exact checks for shipping_pack/stieltjes_jacobi_chain_identities.tex.
+"""Exact checks for tex/stieltjes_jacobi_chain_identities.tex.
 
 Everything here is rational arithmetic (fractions.Fraction and int); there is no floating point and no
 external library.  The objects are finite symmetric rational measures

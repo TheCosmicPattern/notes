@@ -102,10 +102,5 @@ and $T_{puvs}(x)-T_{pvus}(x)=\frac{M_s}{W_s}\bigl(T_{uv}(x)-T_{vu}(x)\bigr)$ ide
 
 \section{Machine verification}
 
-Four pure-Python standard-library scripts in \texttt{scripts/} check all theorems above in exact integer arithmetic, each with explicit failing twins:
-\begin{itemize}
-\item \path{scripts/verify_allscope_collatz.py} (Theorem~\ref{thm:scope}: $896$ exact $(w,q,r)$ cases, $22$ cycles, autonomous recurrence $t_{r+1}$);
-\item \path{scripts/verify_collatz_duality_and_order_exact.py} (Proposition~\ref{prop:5A}: duality on $[-200,200]$, $3400$ contracting/expanding square-settling cases across $a\in\{3,5,7,9\}$, $B=1$ anchor descent $k\le 15$, brute-force $\Inv^\downarrow$ for $x\le 200$, $q\in\{1,3,5,7\}$);
-\item \path{scripts/verify_scene_relations_exact.py} and \path{scripts/verify_exclusions_and_cycles_exact.py} (Theorem~\ref{thm:scene_cycle}: scene transport and $79{,}257$ contracting $(w,q)$ pairs finding all $86$ cycles for $L\le 14$, $q\in\{1,5,7\}$).
-\end{itemize}
+In this repository, \path{verify/verify_collatz_duality_and_order_exact.py} checks Proposition~\ref{prop:5A} in exact integer arithmetic with explicit failing twins (duality on $[-200,200]$, $3400$ contracting/expanding square-settling cases across $a\in\{3,5,7,9\}$, $B=1$ anchor descent $k\le 15$, brute-force $\Inv^\downarrow$ for $x\le 200$, $q\in\{1,3,5,7\}$). Extended companion checks for Theorem~\ref{thm:scope} ($896$ exact $(w,q,r)$ cases, $22$ cycles, autonomous recurrence $t_{r+1}$) and Theorem~\ref{thm:scene_cycle} (scene transport and $79{,}257$ contracting $(w,q)$ pairs finding all $86$ cycles for $L\le 14$, $q\in\{1,5,7\}$) accompany the full Collatz codebase.
 \end{document}

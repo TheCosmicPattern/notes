@@ -26,7 +26,9 @@ Theorem 8A (V_4 Projector Resolution & Joint-Image Compatibility Functionals):
        iff a = 1/2 (twin: real-axis point b = 0, a != 1/2 gives J_pair = 0);
        ambient surjectivity pi_eq(K) = {<, =, >} vs. critical-line restriction {=}.
 
-Every group has a failing twin. Standard library only, zero floats.
+Every group has a failing twin. Standard library only: exact Fraction/int arithmetic on
+OC1--OC9, OC10a, and the OC10c algebraic minor, plus complex/math floating-point checks
+for the analytic exponential/Toeplitz identities in OC10b--OC10c.
 """
 from fractions import Fraction as Fr
 import cmath
@@ -138,8 +140,7 @@ def check_oc3():
     g2 = {0: 0, 1: 0, 2: 1}  # preserves O_Y -> O_Z
     comp_pres = all(g2[f2[x]] in O_Z for x in O_X)
 
-    # Mixed chain twin: g(f(x)) with f(0)=1, f(1)=2, f(2)=0? Let's test h1(0)=1 (not in O_Y? Wait:
-    # Make f_mix preserve-only and g_mix reflect-only so g_mix o f_mix neither preserves nor reflects!)
+    # Mixed-chain twin: f_mix preserves-only and g_mix reflects-only, yet g_mix o f_mix neither preserves nor reflects:
     # X={0,1}, O_X={0}; Y={0,1,2}, O_Y={0,1}; Z={0,1}, O_Z={0}
     # f_mix: 0->1 (in O_Y, preserves!), 1->0 (in O_Y, fails reflection!).
     # g_mix: 0->0 (in O_Z, 0 in O_Y), 1->1 (not in O_Z, breaks preservation!), 2->1 (not in O_Z).

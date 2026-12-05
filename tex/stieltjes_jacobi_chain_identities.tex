@@ -357,7 +357,7 @@ remaining statements use a hypothesis.
 \textbf{(P)}\quad $h_n>0$ for every $n$ (equivalently: $h_0>0$ and every $b_n>0$).
 \end{quote}
 
-\begin{proposition}[what (P) is; the direction (P) $\Rightarrow$ real zeros uses Hamburger's theorem]\label{PRH}
+\begin{proposition}[what (P) is; proved here using the companion recognition theorem, Hamburger-free]\label{PRH}
 (P) holds if and only if every zero of\/ $\Xi$ is real, that is, if and only if the Riemann
 hypothesis holds. Under (P), $\cL$ is integration against a measure of the form (D) with
 $x_j=2\pi/\gamma_j$ and $w_j=m_jx_j^2/2$, where $0<\gamma_1<\gamma_2<\cdots$ are the distinct
@@ -444,18 +444,17 @@ $7\cdot10^{-4}$ of itself at $T=2,5,10$.
 
 \section*{Verification}
 {\raggedright
-Exact rational arithmetic, no floating point:
-\texttt{scripts/\allowbreak verify\_chain\_identities\_exact.py} checks
+Exact rational arithmetic, no floating point: in this repository,
+\texttt{verify/\allowbreak verify\_chain\_identities\_exact.py} checks
 Proposition~\ref{chain}, Remark~\ref{Sfrac}, Theorem~\ref{flux}, Corollary~\ref{pos},
 Theorems~\ref{sturm} and~\ref{atoms}, Propositions~\ref{step},~\ref{recip} and~\ref{nodes},
 Theorems~\ref{limit} and~\ref{cut}, Corollary~\ref{above}, Remark~\ref{coeff}, and the finite forms of
 parts (i), (iii), (iv), (v) of Theorem~\ref{Xi}, including the behaviour at a multiple atom, on
 finite symmetric rational measures (atoms such as $\pm\tfrac12,\pm\tfrac13,\pm\tfrac15,\dots$ with
 rational weights; on a finite measure the chain terminates and every limit is a finite sum):
-twenty-seven checks, each with a failing twin; \texttt{verify\_multiplicity\_seat\_exact.py} checks the multiplicity statements of Theorem~\ref{Xi}(iii) the same way. The limit statements in Theorems~\ref{atoms}, \ref{limit} and~\ref{Xi} and
+twenty-seven checks, each with a failing twin. The limit statements in Theorems~\ref{atoms}, \ref{limit} and~\ref{Xi} and
 Proposition~\ref{PRH} are analytic and are checked by reading. The numbers of Remark~\ref{meas} are
-printed by the multi-precision scripts \texttt{scripts/\allowbreak prct\_flux\_sexton.py},
-\texttt{prct\_flux\_whole.py}, \texttt{prct\_flux\_timing.py} and \texttt{prct\_flux\_trace.py}.
+illustrative multi-precision measurements and are not used in any proof.
 \par}
 
 \begin{thebibliography}{9}

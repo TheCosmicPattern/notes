@@ -162,10 +162,8 @@ bounded magnitude and a witness found by a search that halts.
 \end{remark}
 
 \section*{Verification}
-Exact rational arithmetic, no floating point: \path{scripts/verify_notes_exact.py}
-(Theorem~\ref{gram3} and its corollary; the cycle formula of Theorem~\ref{gramn} for $3\le n\le8$,
-also in \path{scripts/verify_sharpenings_exact.py}, S4, with its twin;
-Theorem~\ref{equi} for $4\le n\le8$; Theorem~\ref{update} on rational instances),
-\path{scripts/verify_exclusions_and_cycles_exact.py} (Theorem~\ref{indep}, $n=3,\dots,7$, with
-a failing twin), and \path{scripts/verify_obstruction_transfer_exact.py} (Theorem~\ref{T}).
+Exact rational arithmetic, no floating point: in this repository, \path{verify/verify_notes_exact.py}
+checks Theorem~\ref{gram3} and its corollary, the cycle formula of Theorem~\ref{gramn} for $3\le n\le8$,
+Theorem~\ref{equi} for $4\le n\le8$, Theorem~\ref{update} on rational instances, and Proposition~\ref{pauli};
+and \path{verify/verify_obstruction_transfer_exact.py} checks Theorem~\ref{T}, each with failing twins.
 \end{document}

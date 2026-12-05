@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exact checks behind shipping_pack/obstruction_persistence_and_gram_phase.tex.
+"""Exact checks behind tex/obstruction_persistence_and_gram_phase.tex.
 
 Rational arithmetic only (fractions.Fraction; Gaussian rationals for phases).
   G1  det of the 3x3 unit-diagonal Hermitian Gram form; minimum (1+r)^2 (1-2r)

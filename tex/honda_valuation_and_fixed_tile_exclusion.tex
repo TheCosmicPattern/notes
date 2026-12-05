@@ -182,12 +182,10 @@ Let $N_{\mathrm{jump}}(S):=\min\{N\ge1: B_S^{(N)}\not\succeq0\}$ ($<\infty$ for 
 \end{proof}
 
 \section*{Verification}
-Exact rational arithmetic, no floating point: \path{scripts/honda_height_h_exact.py}
-(Theorem~\ref{honda}, its support and both identities of the proof, over twelve pairs $(p,h)$),
-\path{scripts/verify_obstruction_transfer_exact.py} and \path{scripts/verify_transfer_direction_exact.py}
-(the indicator of Lemma~\ref{dS} for $k\le3000$ on four tiles; Theorems~\ref{T},~\ref{CN} on model instances, with failing twins),
-\path{scripts/verify_matrix_inverse_continuation_exact.py} (step (i) of Theorem~\ref{A}),
-\path{scripts/verify_sharpenings_exact.py} (the leading digit, and the constant $\kappa$ on the test divisor), and
-\path{scripts/verify_progression_mean.py} (Lemma~\ref{prog} measured at $N=400$, in floating point).
-Theorem~\ref{Rz} is a one-line contrapositive of Theorem~\ref{CN} (Hamburger-free); Lemma~\ref{prog} and steps (ii)--(iii) are analytic and are checked by reading.
+Exact rational arithmetic, no floating point: in this repository, \path{verify/honda_height_h_exact.py}
+checks Theorem~\ref{honda}, its support, and both identities of the proof over twelve pairs $(p,h)$, and
+\path{verify/verify_obstruction_transfer_exact.py} checks the indicator of Lemma~\ref{dS} for $k\le3000$
+on four tiles and Theorems~\ref{T} and~\ref{CN} on model instances, each with failing twins.
+Theorem~\ref{Rz} is a one-line contrapositive of Theorem~\ref{CN} (Hamburger-free); Lemma~\ref{prog} and
+steps (ii)--(iii) are analytic and are checked by reading.
 \end{document}
