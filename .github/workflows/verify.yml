@@ -19,7 +19,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
-        python-version: ["3.9", "3.12"]
+        python-version: ["3.11", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v5
@@ -30,6 +30,14 @@ jobs:
           make check
           bad=$(git ls-files | grep -E '(\.pyc|__pycache__|\.pdf$|^build/)' || true)
           if [ -n "$bad" ]; then echo "tracked build artifacts found: $bad"; exit 1; fi
+
+  python-39-oldest:
+    runs-on: ubuntu-latest
+    container: python:3.9
+    steps:
+      - uses: actions/checkout@v5
+      - name: Verify minimum supported Python 3.9 runtime
+        run: make check
 
   tex:
     runs-on: ubuntu-latest
