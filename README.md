@@ -35,6 +35,6 @@ Requires only `tectonic` (for PDF compilation) and Python 3 (standard library on
 
 Apache-2.0 ([`LICENSE`](LICENSE)). See [`NOTICE`](NOTICE), [`CITATION.cff`](CITATION.cff), [`AI_USE.md`](AI_USE.md), [`CONTRIBUTING.md`](CONTRIBUTING.md), and [`SECURITY.md`](SECURITY.md).
 
-## Open-Source & Iterative
+## Ongoing & Open
 
-*"The universe is open source now."* This repository is maintained like living open-source software — iterated continuously in the open as new tests, proofs, and refinements turn up, rather than waiting for a final static paper. You are welcome to use, fork, or build on anything here; if you do, linking back and feeding findings, counterexamples, or improvements back in helps make the shared work better for everyone.
+*"The universe is open source now."* These letters and scripts are working engineering notes—meant to be read alongside their exact Python verifiers and updated whenever a cleaner derivation or counterexample appears. If you build on a note or spot a gap, link back to the revision you read and share what you found.
