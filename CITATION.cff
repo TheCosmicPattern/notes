@@ -1,23 +1,23 @@
 cff-version: 1.2.0
 message: "If you use these standalone notes or exact verifiers, cite using the metadata below."
 type: software
-title: "Standalone Tier-II Mathematical Notes and Exact Rational Verifiers"
+title: "Applied Engineering Letters and Standalone Exact Verification Notes"
 abstract: >-
-  A collection of self-contained mathematical research notes in obstruction
-  calculus, Stieltjes-Jacobi chains, Honda formal-group valuations, affine
-  parity inversions, infinite-Fock bosonic-fermionic syndrome equivalence, and
-  cographic SLAM fault localization, each paired with standard-library exact
-  arithmetic verifiers and explicit failing twins.
+  Applied engineering letters and standalone verification notes covering affine
+  carrier-projection order inversions, infinite-Fock bosonic-fermionic syndrome
+  equivalence, cographic SLAM fault localization, rectangular BBP shrinkage,
+  and confluent Cauchy-Jacobi pole inversion, paired with standard-library
+  exact arithmetic verifiers and explicit failing twins.
 authors:
   - name: "TheCosmicPattern"
 license: "Apache-2.0"
 version: "0.1.0"
-date-released: "2026-12-04"
+date-released: "2026-12-06"
 repository-code: "https://github.com/TheCosmicPattern/notes"
 url: "https://github.com/TheCosmicPattern"
 keywords:
   - "exact arithmetic"
-  - "obstruction calculus"
   - "quantum error correction"
   - "slam"
-  - "number theory"
+  - "signal processing"
+  - "divided differences"

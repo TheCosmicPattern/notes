@@ -8,7 +8,7 @@ PDF_OUTS := $(patsubst tex/%.tex,build/%.pdf,$(TEX_SRCS))
 all: verify
 
 verify: pdf check
-	@echo "PASS  all Tier-II TeX builds and exact verifiers passed."
+	@echo "PASS  all applied TeX builds and exact verifiers passed."
 
 pdf: $(PDF_OUTS)
 
