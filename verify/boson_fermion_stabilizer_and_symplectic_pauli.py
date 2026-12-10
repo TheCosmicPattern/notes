@@ -1093,6 +1093,7 @@ def verify_higgs_yukawa_pin_repair_and_chiral_turyn_golay24() -> Dict[str, objec
 
     # [9,5,3] H_9 horizon parity-check matrix (4 x 9, columns 1..9 in F_2^4: 1..7 + col 8=0b1000 + col 9=0b1111):
     h9_cols = (1, 2, 3, 4, 5, 6, 7, 8, 15)
+    # Compute exact F_2^4 XOR syndrome:
     c953 = []
     for w9 in range(512):
         syn4 = 0

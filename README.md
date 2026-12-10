@@ -1,6 +1,6 @@
 # notes — Applied Engineering Letters & Standalone Verification Notes
 
-> **Status: public working release.** Each letter or note in this repository is a self-contained applied engineering or standalone verification note complementing [`dossiers`](https://github.com/TheCosmicPattern/dossiers) and [`exact-residuals`](https://github.com/TheCosmicPattern/exact-residuals), stating every hypothesis up front and accompanied by a zero-float, standard-library exact verifier (plus explicit failing twins where noted). Pure-theory foundations are hosted in `relational-distinction`.
+> **Status: public working release.** Each letter or note in this repository is a self-contained applied engineering or standalone verification note complementing [`dossiers`](https://github.com/TheCosmicPattern/dossiers) and [`exact-residuals`](https://github.com/TheCosmicPattern/exact-residuals), stating every hypothesis up front and accompanied by a zero-float, standard-library exact verifier (plus explicit failing twins where noted). Pure-theory foundations are in the monograph `relational-distinction`, a private pre-release.
 
 ## Verify All Notes
 
@@ -28,6 +28,20 @@ Requires only `tectonic` (for PDF compilation) and Python 3 (standard library on
 | **E3: Cographic Cut-Distance SLAM Fault Isolation** | [`tex/E3_Cographic_Holonomy_SLAM_Letter.tex`](tex/E3_Cographic_Holonomy_SLAM_Letter.tex) ([brief](notes/E3_SLAM_HOLONOMY_BRIEF.md)) | [`nonabelian_gauge_holonomy_and_cographic_faults.py`](verify/nonabelian_gauge_holonomy_and_cographic_faults.py) | **unconditional**: Syndrome-first projection isolates up to $\lfloor(\lambda(G)-1)/2\rfloor$ faults without $L^2$ smearing |
 | **B1: Rectangular BBP Shrinkage Drop-in** | [`notes/nordic_rectangular_bbp_shrink.m`](notes/nordic_rectangular_bbp_shrink.m) | [`notes/test_nordic_rectangular_bbp_shrink.m`](notes/test_nordic_rectangular_bbp_shrink.m) | **unconditional** (MATLAB/Octave drop-in for NORDIC MRI denoising) |
 | **B3: Confluent Cauchy–Jacobi & Cyclotomic Shunts** | [`notes/B3_SYMPY_CONFLUENT_AUDIT.md`](notes/B3_SYMPY_CONFLUENT_AUDIT.md) | [`coalescing_nodes_divided_differences.py`](verify/coalescing_nodes_divided_differences.py) | **unconditional**: Divided-difference Leibniz–Hankel pole inversion & cyclotomic gap classifiers |
+
+---
+
+## Files shared with other repositories
+
+Nine files here are the same bytes as a file in another public repository of this account. A shared file is one file, not a second check that happens to agree: each has one home, the other copy is copied from it byte for byte, and the release checks stop if the two ever part.
+
+| file here | the same bytes in | home |
+| :--- | :--- | :--- |
+| `tex/E2_Bose_Fermi_QEC_Letter.tex`, `tex/E3_Cographic_Holonomy_SLAM_Letter.tex` | [`dossiers`](https://github.com/TheCosmicPattern/dossiers) `shipping_pack/` | here: this repository's CI compiles them, and the PDFs in `dossiers` are built from them |
+| `verify/boson_fermion_stabilizer_and_symplectic_pauli.py`, `verify/nonabelian_gauge_holonomy_and_cographic_faults.py`, `verify/coalescing_nodes_divided_differences.py` | [`dossiers`](https://github.com/TheCosmicPattern/dossiers) `demonstrators/` | `dossiers`: copied from there |
+| `notes/nordic_rectangular_bbp_shrink.m`, `notes/test_nordic_rectangular_bbp_shrink.m` | [`dossiers`](https://github.com/TheCosmicPattern/dossiers) `shipping_pack/` | `dossiers`: copied from there |
+| `tex/D2_Carrier_Bias_Order_Note.tex` | [`collatz`](https://github.com/TheCosmicPattern/collatz) `shipping_pack/` | `collatz`: copied from there |
+| `verify/verify_two_sided_ladder.py` | [`collatz`](https://github.com/TheCosmicPattern/collatz) `explore/verification/` | `collatz`: copied from there |
 
 ---
 

@@ -723,8 +723,8 @@ def solve_functional_carry_endomap(
         prod_c = Fraction(1)
         for x in cyc:
             prod_c *= b_weights[x]
-        # For an L-cycle, permutation sign (-1)^(L-1) times (-1)^L off-diagonal entries gives -1
-        # for all L >= 1, so det(M_C) == prod_{x in C} b_x - 1.
+        # Row i has +b_i at col i and -1 at col tau(i). For any L-cycle, sign(tau) * (-1)^L
+        # = (-1)^(L-1) * (-1)^L = -1, so det(M_C) == prod_{x in C} b_x - 1 for all L >= 1.
         det_formula *= prod_c - Fraction(1)
 
     m_mat = [[Fraction(0) for _ in range(n)] for _ in range(n)]
