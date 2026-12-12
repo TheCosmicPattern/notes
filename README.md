@@ -48,7 +48,3 @@ Nine files here are the same bytes as a file in another public repository of thi
 ## Licence & Attribution
 
 Apache-2.0 ([`LICENSE`](LICENSE)). See [`NOTICE`](NOTICE), [`CITATION.cff`](CITATION.cff), [`AI_USE.md`](AI_USE.md), [`CONTRIBUTING.md`](CONTRIBUTING.md), and [`SECURITY.md`](SECURITY.md).
-
-## Ongoing & Open
-
-*"The universe is open source now."* These letters and scripts are working engineering notes—meant to be read alongside their exact Python verifiers and updated whenever a cleaner derivation or counterexample appears. If you build on a note or spot a gap, link back to the revision you read and share what you found.
