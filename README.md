@@ -1,11 +1,8 @@
 # notes — Applied Engineering Letters & Standalone Verification Notes
 
-**Why this exists:** Technical papers and engineering notes routinely drift from the code that supposedly backs them — assumptions get smoothed over in prose, edge cases disappear behind floating-point examples, and duplicated files get counted as independent confirmations. Conservation of claims means a derivation and its exact verifier must travel together byte-for-byte, with failing twins proving what breaks when a hypothesis is dropped.
+Five self-contained technical letters paired directly with zero-float, standard-library Python/Octave verifiers and failing twins so prose cannot drift from code: unrestricted pure-order halving uniqueness & virtual-lens collapse (`D2`), infinite-Fock thermal Bose–Fermi equivalence (`E2`), cographic cut-distance SLAM fault isolation with zero $L^2$ smear (`E3`), rectangular BBP shrinkage drop-in for NORDIC MRI (`B1`), and confluent Cauchy–Jacobi pole inversion at `0/0` coalescing nodes (`B3`).
 
-**Checkable in one command (`make check`, or `make verify` with `tectonic`):** five self-contained technical letters paired directly with zero-float, standard-library Python/Octave verifiers and failing twins:
-
-- **Five executable results:** unrestricted pure-order halving uniqueness and radix/modulus carrier collapse (`D2`), infinite-Fock thermal Bose–Fermi equivalence eliminating odd-cutoff bias (`E2`), cographic cut-distance SLAM fault isolation with zero $L^2$ smear (`E3`), rectangular BBP shrinkage drop-in for NORDIC MRI (`B1`), and confluent Cauchy–Jacobi pole inversion at `0/0` coalescing nodes (`B3`).
-- **No double-counted confirmations:** nine files here are byte-identical to their home in `dossiers` or `collatz` — tracked explicitly below as *one* shared file rather than two independent checks, with CI failing if bytes ever diverge.
+Nine files here are byte-identical to their home in [`dossiers`](https://github.com/TheCosmicPattern/dossiers) or [`collatz`](https://github.com/TheCosmicPattern/collatz) — tracked explicitly below as *one* shared file rather than double-counted checks, with CI failing if bytes ever diverge.
 
 > **Status: public working release.** Complements [`dossiers`](https://github.com/TheCosmicPattern/dossiers), [`collatz`](https://github.com/TheCosmicPattern/collatz), and [`exact-residuals`](https://github.com/TheCosmicPattern/exact-residuals); pure-theory foundations live in [`relational-distinction`](https://github.com/TheCosmicPattern/relational-distinction) and [`axioms`](https://github.com/TheCosmicPattern/axioms).
 
