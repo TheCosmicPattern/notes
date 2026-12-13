@@ -1,6 +1,8 @@
 # notes — Applied Engineering Letters & Standalone Verification Notes
 
-**What this repository brings, checkable in one command (`make check`, or `make verify` with `tectonic`):** five self-contained technical letters paired byte-for-byte with zero-float, standard-library Python/Octave verifiers and failing twins — so conceptual derivations cannot drift from runnable code.
+**Why this exists:** Technical papers and engineering notes routinely drift from the code that supposedly backs them — assumptions get smoothed over in prose, edge cases disappear behind floating-point examples, and duplicated files get counted as independent confirmations. Conservation of claims means a derivation and its exact verifier must travel together byte-for-byte, with failing twins proving what breaks when a hypothesis is dropped.
+
+**Checkable in one command (`make check`, or `make verify` with `tectonic`):** five self-contained technical letters paired directly with zero-float, standard-library Python/Octave verifiers and failing twins:
 
 - **Five executable results:** unrestricted pure-order halving uniqueness and radix/modulus carrier collapse (`D2`), infinite-Fock thermal Bose–Fermi equivalence eliminating odd-cutoff bias (`E2`), cographic cut-distance SLAM fault isolation with zero $L^2$ smear (`E3`), rectangular BBP shrinkage drop-in for NORDIC MRI (`B1`), and confluent Cauchy–Jacobi pole inversion at `0/0` coalescing nodes (`B3`).
 - **No double-counted confirmations:** nine files here are byte-identical to their home in `dossiers` or `collatz` — tracked explicitly below as *one* shared file rather than two independent checks, with CI failing if bytes ever diverge.
