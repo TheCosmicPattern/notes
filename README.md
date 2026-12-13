@@ -1,6 +1,11 @@
 # notes — Applied Engineering Letters & Standalone Verification Notes
 
-> **Status: public working release.** Each letter or note in this repository is a self-contained applied engineering or standalone verification note complementing `TheCosmicPattern/dossiers`, `TheCosmicPattern/collatz`, and `TheCosmicPattern/exact-residuals`, stating every hypothesis up front and accompanied by a zero-float, standard-library exact verifier (plus explicit failing twins where noted). Pure-theory foundations live in `TheCosmicPattern/relational-distinction` and `TheCosmicPattern/axioms`.
+**What this repository brings, checkable in one command (`make check`, or `make verify` with `tectonic`):** five self-contained technical letters paired byte-for-byte with zero-float, standard-library Python/Octave verifiers and failing twins — so conceptual derivations cannot drift from runnable code.
+
+- **Five executable results:** unrestricted pure-order halving uniqueness and radix/modulus carrier collapse (`D2`), infinite-Fock thermal Bose–Fermi equivalence eliminating odd-cutoff bias (`E2`), cographic cut-distance SLAM fault isolation with zero $L^2$ smear (`E3`), rectangular BBP shrinkage drop-in for NORDIC MRI (`B1`), and confluent Cauchy–Jacobi pole inversion at `0/0` coalescing nodes (`B3`).
+- **No double-counted confirmations:** nine files here are byte-identical to their home in `dossiers` or `collatz` — tracked explicitly below as *one* shared file rather than two independent checks, with CI failing if bytes ever diverge.
+
+> **Status: public working release.** Complements `TheCosmicPattern/dossiers`, `TheCosmicPattern/collatz`, and `TheCosmicPattern/exact-residuals`; pure-theory foundations live in `TheCosmicPattern/relational-distinction` and `TheCosmicPattern/axioms`.
 
 ## Verify All Notes
 
