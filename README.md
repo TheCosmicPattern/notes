@@ -7,7 +7,7 @@
 - **Five executable results:** unrestricted pure-order halving uniqueness and radix/modulus carrier collapse (`D2`), infinite-Fock thermal Bose–Fermi equivalence eliminating odd-cutoff bias (`E2`), cographic cut-distance SLAM fault isolation with zero $L^2$ smear (`E3`), rectangular BBP shrinkage drop-in for NORDIC MRI (`B1`), and confluent Cauchy–Jacobi pole inversion at `0/0` coalescing nodes (`B3`).
 - **No double-counted confirmations:** nine files here are byte-identical to their home in `dossiers` or `collatz` — tracked explicitly below as *one* shared file rather than two independent checks, with CI failing if bytes ever diverge.
 
-> **Status: public working release.** Complements `TheCosmicPattern/dossiers`, `TheCosmicPattern/collatz`, and `TheCosmicPattern/exact-residuals`; pure-theory foundations live in `TheCosmicPattern/relational-distinction` and `TheCosmicPattern/axioms`.
+> **Status: public working release.** Complements [`dossiers`](https://github.com/TheCosmicPattern/dossiers), [`collatz`](https://github.com/TheCosmicPattern/collatz), and [`exact-residuals`](https://github.com/TheCosmicPattern/exact-residuals); pure-theory foundations live in [`relational-distinction`](https://github.com/TheCosmicPattern/relational-distinction) and [`axioms`](https://github.com/TheCosmicPattern/axioms).
 
 ## Verify All Notes
 
