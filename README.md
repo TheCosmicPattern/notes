@@ -20,9 +20,11 @@ Alternatively run compilation or exact verification separately:
 ```bash
 make pdf      # compile tex/*.tex -> build/*.pdf via tectonic
 make check    # run all 4 standalone Python verifiers under python3 -B
+# Optional (requires GNU Octave or MATLAB for B1):
+octave --no-gui notes/test_nordic_rectangular_bbp_shrink.m
 ```
 
-Requires only `tectonic` (for PDF compilation) and Python 3 (standard library only — zero external packages).
+Requires only `tectonic` (for PDF compilation) and Python 3 (standard library only — zero external packages); GNU Octave or MATLAB is optional for the B1 drop-in test.
 
 ---
 
