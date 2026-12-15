@@ -1,6 +1,8 @@
 # notes — Applied Engineering Letters & Standalone Verification Notes
 
-Five self-contained technical letters paired directly with zero-float, standard-library Python/Octave verifiers and failing twins so prose cannot drift from code: unrestricted pure-order halving uniqueness & virtual-lens collapse (`D2`), infinite-Fock thermal Bose–Fermi equivalence (`E2`), cographic cut-distance SLAM fault isolation with zero $L^2$ smear (`E3`), rectangular BBP shrinkage drop-in for NORDIC MRI (`B1`), and confluent Cauchy–Jacobi pole inversion at `0/0` coalescing nodes (`B3`).
+**A bad loop-closure measurement need not smear into every estimated position: a graph with edge connectivity `λ` can identify and correct up to `floor((λ−1)/2)` additive edge faults exactly.** The E3 letter derives that bound and pairs it with a runnable witness. Neighboring letters retain the terms that remove odd Fock-cutoff bias, define rectangular SVD shrinkage, and recover rational poles when ordinary divided differences encounter `0/0`.
+
+Start with the [E3 brief](notes/E3_SLAM_HOLONOMY_BRIEF.md), then run `make check`. The graph claim uses the letter’s additive fault model and connectivity hypotheses; the other results retain their own assumptions in the [letter table](#inventory-of-applied-engineering-letters--standalone-notes). Five letters and notes (`D2`, `E2`, `E3`, `B1`, `B3`) connect those proofs to Python/Octave checks, including the pure-order halving characterization in `D2`.
 
 Nine files here are byte-identical to their home in [`dossiers`](https://github.com/TheCosmicPattern/dossiers) or [`collatz`](https://github.com/TheCosmicPattern/collatz) — tracked explicitly below as *one* shared file rather than double-counted checks, with CI failing if bytes ever diverge.
 
