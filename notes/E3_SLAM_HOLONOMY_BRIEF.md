@@ -1,15 +1,17 @@
 # Applied Robotics & Signal Processing Letter Brief (`E3-COGRAPHIC-HOLONOMY`): Cographic Cut-Distance Outlier Isolation & Non-Abelian `SO(3)` Loop-Holonomy Repair
 
 > **Target Venues:** *IEEE Signal Processing Letters (SPL)* (`4+1` pages, fast review) or *IEEE Robotics and Automation Letters (RA-L)* (`arXiv cs.RO / eess.SP`).
-> **Source Demonstrator:** [nonabelian_gauge_holonomy_and_cographic_faults.py](../verify/nonabelian_gauge_holonomy_and_cographic_faults.py) (`PASS` standalone, zero dependencies).
+> **Source Demonstrator:** [nonabelian_gauge_holonomy_and_cographic_faults.py](https://github.com/TheCosmicPattern/dossiers/blob/main/demonstrators/nonabelian_gauge_holonomy_and_cographic_faults.py) (`PASS` standalone, recorded run `91.0 ms`, zero dependencies).
+
+From the Dossiers root, run `python3 -B demonstrators/nonabelian_gauge_holonomy_and_cographic_faults.py`. In Notes, run `python3 -B verify/nonabelian_gauge_holonomy_and_cographic_faults.py`.
 
 ---
 
-## 1. Core Architectural Principle: Syndrome-First Before $L^2$ Solve
+## 1. Which relationships survive a faulty link?
 
-In pose-graph SLAM (`GTSAM`, `g2o`) and distributed sensor networks, solving normal equations $(B W B^\top)\phi = B W y$ *before* isolating sparse loop-closure or edge faults smears a localized outlier across the entire connected component.
+In pose-graph SLAM (`GTSAM`, `g2o`) and distributed sensor networks a least-squares solution of $(B W B^\top)\phi = B W y$ can spread a localized error across many vertices. An exact cycle constraint can still certify a particular displacement. In the diamond below the rise from 1 to 2 survives any one faulty link, even when neither height is certain.
 
-Projecting edge observations onto **fundamental cycle syndromes FIRST** ($s = C_{\mathrm{fund}} y = C_{\mathrm{fund}} e$ for abelian potentials; rooted chord holonomy $H_c = g_v^{-1} T_{u\to v} g_u$ for non-abelian $\mathrm{SO}(3)$ rotations) annihilates unknown node poses completely before fault decoding:
+For additive potentials the cycle sum $s = C_{\mathrm{fund}} y = C_{\mathrm{fund}} e$ cancels every potential. For rotations the rooted chord holonomy $H_c = g_v^{-1} T_{u\to v} g_u$ compares the chord with the tree transports. Consistent circuits have identity holonomy. Changing the common frame conjugates the loop discrepancy and preserves the identity test.
 1. **Exact Cut-Distance Guarantee (Abelian):** Over $\mathbb{Q}$, $d_{\min}(\ker_{\mathbb{Q}} C_{\mathrm{fund}}) = \lambda(G)$ (global edge-connectivity via Stoer–Wagner). Whenever $2|\operatorname{supp}(e)| < \lambda(G)$, sparse syndrome decoding recovers the exact fault vector with **zero $L^2$ smearing**:
    - $K_4$ ($\lambda = 3$, radius $1$): `6/6` single-edge faults recovered exact.
    - $K_6$ ($\lambda = 5$, radius $2$): simultaneous 2-edge rational faults recovered exact while $L^2$ Hodge pollutes `5/5` non-root nodes.
@@ -18,7 +20,34 @@ Projecting edge observations onto **fundamental cycle syndromes FIRST** ($s = C_
 
 ---
 
-## 2. Live Noisy 20-Node 3D Pose-Graph SLAM Stress Test (Closing Reviewer Trap #1)
+### A fault can be ambiguous while two heights are certain
+
+Ground vertex 0 at height zero. The readings along 0 → 1 → 3 are 3 and 7. Along 0 → 2 → 3 they are 7 and 8. The extra link from 1 to 2 reads 4. If exactly one measurement is wrong and the others are exact, the closed triangle 0 → 1 → 2 → 0 excludes a fault on any of its three edges. That certifies heights 3 and 7. It leaves two possible height vectors.
+
+| Faulty link | Correct rise on that link | Heights in vertex order |
+| --- | --- | --- |
+| 1 → 3 | 12 | (0, 3, 7, 15) |
+| 2 → 3 | 3 | (0, 3, 7, 10) |
+
+Both corrections clear every cycle. Their difference changes only vertex 3 and therefore only the two incident links. Those two links form a minimum cut. An independent reading from 1 to 3 distinguishes 12 from 7. [Exact Residuals](https://github.com/TheCosmicPattern/exact-residuals/blob/main/docs/PROOFS_AND_PLAYBOOKS.md#which-reading-would-settle-the-tie) allows each healthy reading to err by 1/5 and derives the strict 11/5 accuracy threshold for the new instrument.
+
+---
+
+### What remains certain when both heights change?
+
+Move the same +5 error to the first link. In edge order 01, 13, 02, 23, 12 the report is now **8, 7, 7, 3, 4**. Correcting 01 permits (0, 3, 7, 10). Correcting 02 permits (0, 8, 12, 15). No nonzero vertex has a fixed height. Yet the rise from 1 to 2 is **4** in both. In fact the routes through 0, through 3 and directly report $7-8=-1$, $7-3=4$ and $4$. A single faulty edge can disturb only one route. This also explains why the original heights could be certified on one report while only their difference is guaranteed across all such reports.
+
+**Why the guarantee is sharp.** Use any nontrivial group and freely varying poses. Remove known erasures. Each surviving link records $T_{uv}=g_v g_u^{-1}$ in this implementation. A reversed traversal uses the inverse and later transports multiply on the left. This convention matters for rotations.
+
+For another assignment $h_v=g_vk_v$, the edge readings agree precisely where $k_u=k_v$. If the transport from $a$ to $b$ changes, the boundary of the vertices with $k_v=k_a$ separates them. Conversely, right-multiplying the poses on one side of any separating cut by a common nonidentity element changes exactly the crossing readings and the required transport. Its minimum possible number of changes is therefore the minimum size of an $a$–$b$ cut.
+
+With at most $t$ arbitrary replacements, two explanations of a single report can disagree at no more than $2t$ links. Conversely divide any cut of at most $2t$ links into two parts of at most $t$ each. Use the readings from opposite assignments on the two parts. The resulting report fits both explanations. Thus every admissible report certifies the transport exactly when the cut size exceeds $2t$. In the diamond the three edge-disjoint routes attain the cut of size three around vertex 1. Every other vertex combination can be separated by isolating 0 or 3 with two edges.
+
+**When failures share a cause.** Suppose an incident permits arbitrary changes on a specified set of links. Include the empty set for no incident. The exact criterion is that after removing the union of any two allowed sets, $a$ and $b$ remain connected. A surviving route agrees in both explanations. A disconnect permits the cut construction above with disagreements assigned to the sets that cover them. The two sets concern rival explanations of one report. They need never fail simultaneously. Inferred links add no independent measurements.
+
+The [account atlas](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/ATLAS.md#what-can-be-certified-when-the-source-remains-unknown) compares this obstruction with marked erasures in a binary code. The fault assumptions below are different.
+
+## 2. Noisy 20-node pose graph
 
 To test real-world robustness beyond exact rational graphs, we constructed a **20-node 3D pose graph** (`30` edges: 20-node odometry ring + 10 cross loop-closures, `30/30` unique fundamental cut signatures) with **`1.0°` isotropic Gaussian rotation jitter on EVERY healthy edge** plus one random **`45°` corrupted edge** (randomly placed on either a tree edge or a loop-closure chord) across `100` trials:
 

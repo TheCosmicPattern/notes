@@ -388,6 +388,24 @@ def cographic_sparse_fault_decode(
     }
 
 
+def diamond_transport(readings, multiply, inverse):
+    """Transport 1 to 2 with at most one replaced edge, no erasures.
+
+    Edges 01,13,02,23,12 carry g_v * inverse(g_u). Later factors act
+    on the left. Each route uses a disjoint set of physical readings.
+    Return every route as well as the common value, even in a tie over
+    fault locations. None denotes missing evidence, never the identity.
+    """
+    a, b, c, d, e = readings
+    if any(x is None for x in (a, b, c, d, e)):
+        raise ValueError("all five readings required for this guarantee")
+    votes = (multiply(c, inverse(a)), multiply(inverse(d), b), e)
+    for value in votes:
+        if votes.count(value) >= 2:
+            return value, votes
+    raise ValueError("three different transports exclude the single-fault model")
+
+
 def verify_hodge_and_cographic_fault_decoding() -> Dict[str, object]:
     """Verify Stoer-Wagner cut distance d_min(ker C_fund) = lambda(G) and exact sparse fault repair."""
     # Check d_min(im_Z(B^T) \ {0}) == lambda(G) on K_4 (lambda=3), Diamond (lambda=2), K_5 (lambda=4):
@@ -464,6 +482,17 @@ def verify_hodge_and_cographic_fault_decoding() -> Dict[str, object]:
     ]
     assert calibrated == [phi_dia_true]
 
+    # Move the +5 fault to 01. Both heights now change together.
+    shifted = list(map(Fraction, (8, 7, 7, 3, 4)))
+    tied = cographic_sparse_fault_decode(4, diamond_edges, shifted, max_faults=1)
+    possibilities = sorted(tuple(p) for p in tied["candidate_potentials"])
+    assert possibilities == [(0, 3, 7, 10), (0, 8, 12, 15)]
+    assert tied["certified_exact_vertices"] == [0]
+    for readings, solutions in ((y_dia, cand_pots), (shifted, possibilities)):
+        value, votes = diamond_transport(readings, Fraction.__add__, Fraction.__neg__)
+        assert {p[2] - p[1] for p in solutions} == {value} == {4}
+    assert votes == (-1, 4, 4)
+
     return {
         "k4_lambda": 3,
         "k4_single_fault_edges_recovered": f"{k4_single_recovered}/6",
@@ -474,6 +503,11 @@ def verify_hodge_and_cographic_fault_decoding() -> Dict[str, object]:
         "diamond_l2_smeared_potentials": [str(v) for v in phi_dia_l2],
         "diamond_cographic_invariant_vertices": [0, 1, 2],
         "diamond_certified_phi_1_2": ["3", "7"],
+        "diamond_moved_fault": {
+            "potentials": [list(map(str, p)) for p in possibilities],
+            "transport_votes": list(map(str, votes)),
+            "rise_1_to_2": str(value),
+        },
     }
 
 
@@ -951,6 +985,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         f"1. Cographic Cut-Distance    : K4(lambda=3) {s1['k4_single_fault_edges_recovered']} 1-fault & "
         f"K6(lambda=5) 2-fault exact (0 L^2 smear); Diamond certifies phi_1,2={s1['diamond_certified_phi_1_2']} vs L^2 {s1['diamond_l2_smeared_potentials'][1:3]}"
     )
+    print("   Fault on 01 or 02:", s1["diamond_moved_fault"])
     print(
         f"2. Non-Abelian Gauge Repair  : SO(3,Q) C4 Gibbs sum={s2['c4_abelian_gibbs_loop_sum']} yet tr(H_c)={s2['c4_nonabelian_holonomy_trace']}; "
         f"Aff(1,Q) shift sum=0 yet H_c!=I; K4 matrix faults {s2['k4_nonabelian_matrix_faults_repaired']}"
