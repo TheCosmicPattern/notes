@@ -8,6 +8,8 @@ Nine files here are byte-identical to their home in [`dossiers`](https://github.
 
 > **Status: public working release.** Complements [`dossiers`](https://github.com/TheCosmicPattern/dossiers), [`collatz`](https://github.com/TheCosmicPattern/collatz), and [`exact-residuals`](https://github.com/TheCosmicPattern/exact-residuals); pure-theory foundations live in [`relational-distinction`](https://github.com/TheCosmicPattern/relational-distinction) and [`axioms`](https://github.com/TheCosmicPattern/axioms).
 
+**Workshop connection.** The cut-space and cycle-fault certificates retain the exact contribution a local reading hides. The analogous analytic route is proved separately in [signed trajectory return](https://github.com/TheCosmicPattern/navier-stokes/blob/main/docs/analysis/trajectory_return.md), where the reference's full residual certifies the larger Fourier systems only under its stated budget. [Shared atlas](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/ATLAS.md#when-the-missing-relation-becomes-the-next-calculation).
+
 ## Verify All Notes
 
 ```bash
