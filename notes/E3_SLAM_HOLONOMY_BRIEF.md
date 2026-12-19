@@ -47,6 +47,14 @@ With at most $t$ arbitrary replacements, two explanations of a single report can
 
 The [account atlas](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/ATLAS.md#what-can-be-certified-when-the-source-remains-unknown) compares this obstruction with marked erasures in a binary code. The fault assumptions below are different.
 
+### Design the additional reading for every admissible fault, not one observed tie
+
+The graph criterion also decides which new instrument makes every transport recoverable. Let the reliable side information consist of exact transports along specified extra links. In a rival explanation these edges cannot change, so their ends must have equal right-gauge shifts. For arbitrary allowed fault sets on the original graph, remove their pairwise union as before, **but retain every reliable link**. All transports between a,b are guaranteed iff a,b are joined in every such augmented remaining graph. Proof: propagate equality of the relative right-gauge shifts along the surviving and reliable edges. Conversely, on disconnected components choose different common right shifts; this changes the desired transport and only original edges in the allowed union, so the two reports can be made identical. Exact absolute pose anchors are reliable transports to an added fixed reference vertex; the same test covers either absolute or relative targets.
+
+In the actual five-link diamond, the only cuts with at most two edges are those isolating vertex 0 or vertex 3 (or their complements). An independent link **0→3** crosses both, whereas 1→3 crosses only the latter. Thus 0→3 is the unique new undirected endpoint pair capable by itself of certifying *all* transports against one arbitrary bad original link. If the additional link is itself subject to the same one-fault budget it still works: the graph becomes K4, whose minimum cut is three. This changes an actual design decision from resolving one observed ambiguity to guaranteeing the stated target on every admissible report.
+
+The exact side-reading principle is proved for general finite reporting scenes in [Face IV](https://github.com/TheCosmicPattern/axioms/blob/main/axioms/residual_closure.md#recompute-rival-explanations-before-closing-their-ambiguity). Here the non-Abelian group and actual link incidence supply the sharp construction; the binary linear code calculation in that source is not substituted for group transport.
+
 ## 2. Noisy 20-node pose graph
 
 To test real-world robustness beyond exact rational graphs, we constructed a **20-node 3D pose graph** (`30` edges: 20-node odometry ring + 10 cross loop-closures, `30/30` unique fundamental cut signatures) with **`1.0°` isotropic Gaussian rotation jitter on EVERY healthy edge** plus one random **`45°` corrupted edge** (randomly placed on either a tree edge or a loop-closure chord) across `100` trials:
