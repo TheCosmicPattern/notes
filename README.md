@@ -1,4 +1,6 @@
-# notes — Applied Engineering Letters & Standalone Verification Notes
+# Notes — mathematical and engineering letters
+
+Focused derivations with standalone verification, organized around a single engineering or mathematical question. Graph faults, SVD shrinkage, coalescing poles, Fock cutoffs, and halving each supply a different scene for the inquiry.
 
 **A bad loop-closure measurement need not smear into every estimated position: a graph with edge connectivity `λ` can identify and correct up to `floor((λ−1)/2)` additive edge faults exactly.** The E3 letter derives that bound and pairs it with a runnable witness. Neighboring letters retain the terms that remove odd Fock-cutoff bias, define rectangular SVD shrinkage, and recover rational poles when ordinary divided differences encounter `0/0`.
 
@@ -7,8 +9,6 @@ Start with the [E3 brief](notes/E3_SLAM_HOLONOMY_BRIEF.md), then run `make check
 Nine files here are byte-identical to their home in [`dossiers`](https://github.com/TheCosmicPattern/dossiers) or [`collatz`](https://github.com/TheCosmicPattern/collatz) — tracked explicitly below as *one* shared file rather than double-counted checks, with CI failing if bytes ever diverge.
 
 > **Status: public working release.** Complements [`dossiers`](https://github.com/TheCosmicPattern/dossiers), [`collatz`](https://github.com/TheCosmicPattern/collatz), and [`exact-residuals`](https://github.com/TheCosmicPattern/exact-residuals); pure-theory foundations live in [`relational-distinction`](https://github.com/TheCosmicPattern/relational-distinction) and [`axioms`](https://github.com/TheCosmicPattern/axioms).
-
-**Workshop connection.** The cut-space and cycle-fault certificates retain the exact contribution a local reading hides. The analogous analytic route is proved separately in [signed trajectory return](https://github.com/TheCosmicPattern/navier-stokes/blob/main/docs/analysis/trajectory_return.md), where the reference's full residual certifies the larger Fourier systems only under its stated budget. [Shared atlas](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/ATLAS.md#when-the-missing-relation-becomes-the-next-calculation).
 
 ## Verify All Notes
 
@@ -58,3 +58,5 @@ Nine files here are the same bytes as a file in another public repository of thi
 ## Licence & Attribution
 
 Apache-2.0 ([`LICENSE`](LICENSE)). See [`NOTICE`](NOTICE), [`CITATION.cff`](CITATION.cff), [`AI_USE.md`](AI_USE.md), [`CONTRIBUTING.md`](CONTRIBUTING.md), and [`SECURITY.md`](SECURITY.md).
+
+[Explore connected scenes](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/ATLAS.md#what-can-be-certified-when-the-source-remains-unknown) · [Workshop map](https://github.com/TheCosmicPattern/TheCosmicPattern).
