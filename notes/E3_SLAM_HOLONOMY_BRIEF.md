@@ -55,6 +55,12 @@ In the actual five-link diamond, the only cuts with at most two edges are those 
 
 The exact side-reading principle is proved for general finite reporting scenes in [Face IV](https://github.com/TheCosmicPattern/axioms/blob/main/axioms/residual_closure.md#recompute-rival-explanations-before-closing-their-ambiguity). Here the group and link incidence supply the sharp construction. By contrast, symmetric edge masses and vertex imbalances leave the [cycle-flow residual](https://github.com/TheCosmicPattern/dossiers/blob/main/PRESENTATION/PRES_06_FIVE_MASKED_BIASES_DECONVOLUTION_DOSSIER.md#when-is-the-discarded-direction-recoverable), with two chord readings needed on this diamond. That is flow reconstruction, not pose transport recovery.
 
+A third, genuinely different scene is [cyclic carry transport](https://github.com/TheCosmicPattern/dossiers/blob/main/NUMERALS/NUM_11_REPTEND_CARRY_AND_RADIX_DILATION_DOSSIER.md#which-carries-can-be-recovered-from-a-closed-sequence). Suppose the vertices instead carry residues modulo $M$ and each edge prescribes a reversible affine transport. Along a rooted tree each value becomes $A_vx+C_v$ for the initial residue $x$, with $A_v$ a unit. Every chord therefore imposes one scalar return $(P_i-1)x=R_i$. When there is a common solution, the number of compatible assignments is exactly
+
+$\gcd(M,P_1-1,\ldots,P_h-1).$
+
+Indeed the tree determines every vertex from x, and the differences of common solutions are the intersection of the kernels of those multiplications. By Bézout, this intersection is the kernel of multiplication by the stated gcd. Nonexistence remains possible even when each chord separately admits a root. For example modulo 12 the transports $x\mapsto 5x+4$ and $x\mapsto 5x$ each admit four fixed points, but no common fixed point. The first transport is not identity, yet it permits a closed carry at four initial states. A freely acting pose group instead admits a fixed point only for identity transport. This comparison identifies when the identity-holonomy test is appropriate and when one must ask which states survive the return.
+
 ## 2. Noisy 20-node pose graph
 
 To test real-world robustness beyond exact rational graphs, we constructed a **20-node 3D pose graph** (`30` edges: 20-node odometry ring + 10 cross loop-closures, `30/30` unique fundamental cut signatures) with **`1.0°` isotropic Gaussian rotation jitter on EVERY healthy edge** plus one random **`45°` corrupted edge** (randomly placed on either a tree edge or a loop-closure chord) across `100` trials:
