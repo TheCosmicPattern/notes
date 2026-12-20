@@ -154,6 +154,15 @@ If each port also has an independently variable additive error in $[-\eta,\eta]$
 \]
 Indeed the three difference errors range independently over $[-2\eta,2\eta]$. For requested errors $u=\delta\Re a,v=\delta\Im a$, their values at $0,\pi,\pi/2$ must be $m+2Bu,m-2Bu,m+2Bv$ for some common $m$. Such a translation fits the interval exactly when the three offsets span at most $4\eta$, giving the two inequalities. This describes the stated estimator using differences alone.
 
+\paragraph{What do the two measured ports add?}
+For a proposed field and gain, subtract the predicted port intensity (including gain) from the corresponding measured port at each phase. Call the residual $r_{j,\pm}$. Exactly the following interval of fixed baselines fits port $\pm$:
+\[
+ [\,\max_j r_{j,\pm}-\eta,\ \min_j r_{j,\pm}+\eta\,].
+\]
+Both intervals must be nonempty. Any baseline in each intersection leaves a permitted error at every shot, which proves sufficiency.
+
+For example take $B=1$ and $\eta=1/8$. If each port reads $(5/8,3/8,3/8)$ over the three phases, all measured differences vanish. From the first shot to either other shot, both measured ports fall by the full $2\eta$. Hence neither ideal port can rise. Their ideal changes are opposite multiples of the same quadrature change, with strictly positive gains. Both changes must vanish. Thus $\Re a=\Im a=-\Re a$, forcing $a=0$ at every admitted gain. The zero field realizes these readings, for example with unit gains and zero baselines. If each port instead reads $(1/2,1/2,1/2)$, all three differences still vanish. Now $a=1/8$, unit gains and baselines $-1/128$ fit as well as the zero field. The sums distinguish what the differences alone leave possible.
+
 \begin{proposition}[Contragredient Symplectic $256 = 136 + 120$ Pauli Split]\label{prop:pauli_split}
 On the $4$-qubit Hilbert space $(\mathbb{C}^2)^{\otimes 4}$, the $256$ Hermitian phase-corrected Pauli operators $P(x, \alpha) = i^{x \cdot \alpha \bmod 2} X^x Z^\alpha$ ($x, \alpha \in \mathbb{F}_2^4$) partition under the contragredient action $(x, \alpha) \mapsto (M x, (M^{-1})^\top \alpha)$ of every $M \in \mathrm{GL}_4(\mathbb{F}_2)$ (including the order-$6$ three-generation permutation matrix) into two invariant parity sectors determined by the canonical inner product $x \cdot \alpha \bmod 2$:
 \begin{itemize}

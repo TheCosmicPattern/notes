@@ -856,6 +856,29 @@ def construct_xg_operator(f_vec: QVec, w_vec: QVec, g_mat: QMat) -> Tuple[QMat, 
     return x_g, s_tr, n_prod
 
 
+def homodyne_baseline_ranges(
+    signal: QComplex, imbalance: Fraction, shots: Sequence[Tuple[QComplex, Tuple[Fraction, Fraction]]],
+    error: Fraction,
+) -> Optional[Tuple[Tuple[Fraction, Fraction], ...]]:
+    """Closed intervals of fixed port offsets compatible with all supplied shots.
+
+    Each shot contains a complex oscillator (real, imaginary) and the measured
+    (+, -) ports. Each reading may have its own additive error of at most error.
+    Return None when either port has no common offset.
+    """
+    if abs(imbalance) >= 1 or error < 0:
+        raise ValueError("Require positive gains and a nonnegative error bound")
+    residuals = [[], []]
+    for oscillator, ports in shots:
+        for port, sign in enumerate((1, -1)):
+            intensity = Fraction(_qc_norm2(_qc_add(signal, oscillator, sign=sign)), 2)
+            residuals[port].append(ports[port] - (1 + sign * imbalance) * intensity)
+    if not residuals[0]:
+        raise ValueError("At least one shot is needed to bound the port offsets")
+    intervals = tuple((max(values) - error, min(values) + error) for values in residuals)
+    return intervals if all(low <= high for low, high in intervals) else None
+
+
 def signal_from_three_differences(
     d_zero: Fraction, d_quarter: Fraction, d_half: Fraction, lo_magnitude: Fraction
 ) -> QComplex:
@@ -1007,6 +1030,19 @@ def verify_spin1_homodyne_and_coherence_loops() -> Dict[str, object]:
     # Maximal error in the real quadrature leaves less freedom in the imaginary one.
     assert signal_from_three_differences(2, 2, -2, Fraction(1)) == (1, 1)
     assert signal_from_three_differences(-2, 2, -2, Fraction(1)) == (0, 2)
+    eta = Fraction(1, 8)
+    half = Fraction(1, 2)
+    phases = [(Fraction(1), 0), (0, Fraction(1)), (Fraction(-1), 0)]
+    flat = list(zip(phases, [(half, half)] * 3))
+    saturated = [(phase, (value, value)) for phase, value in
+                 zip(phases, (half + eta, half - eta, half - eta))]
+    zero = (Fraction(0), Fraction(0))
+    assert homodyne_baseline_ranges(zero, 0, saturated, eta) == ((0, 0), (0, 0))
+    shifted = (eta, Fraction(0))
+    baseline = -eta**2 / 2
+    assert homodyne_baseline_ranges(shifted, 0, flat, eta) == ((baseline, baseline),) * 2
+    for drift in (Fraction(-7, 8), 0, Fraction(7, 8)):
+        assert homodyne_baseline_ranges(shifted, drift, saturated, eta) is None
     # Exact Pythagorean unitary U = (1/5) * [[3, 4i], [4i, 3]] (U * U^dagger == I_2):
     u_net: List[List[QComplex]] = [
         [(Fraction(3, 5), Fraction(0)), (Fraction(0), Fraction(4, 5))],
