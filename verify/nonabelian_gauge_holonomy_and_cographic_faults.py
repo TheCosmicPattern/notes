@@ -948,11 +948,44 @@ def verify_endomap_operator_cube_and_tamari_pentagon() -> Dict[str, object]:
     }
 
 
+def verify_joint_circuit_cost() -> int:
+    """Two actual closed circuits sharing an observed edge; no sparse-error assumption."""
+    identity = qmat_identity(3)
+    rotations = [identity, [[Fraction(-1), 0, 0], [0, -1, 0], [0, 0, 1]],
+                 cayley_so3_rational(Fraction(1), Fraction(0), Fraction(0)),
+                 cayley_so3_rational(Fraction(0), Fraction(1), Fraction(0)),
+                 cayley_so3_rational(Fraction(0), Fraction(0), Fraction(1))]
+    rotations += [qmat_transpose(m) for m in rotations[2:]]
+    def distance2(a, b):
+        return sum((a[i][j]-b[i][j])**2 for i in range(3) for j in range(3))
+    count = 0
+    for a in rotations:
+        for b in rotations:
+            for c in rotations:
+                observed = [a, b, c, qmat_transpose(b), qmat_transpose(c)]
+                h1 = qmat_mul(qmat_mul(a, b), c)
+                h2 = qmat_mul(qmat_mul(a, observed[3]), observed[4])
+                d1, d2 = distance2(h1, identity), distance2(h2, identity)
+                for w0, alpha in ((1, 1), (2, 1), (3, 2)):
+                    weights = (w0, 1, 1, 1, 1)
+                    cost = sum(w*distance2(m, identity) for w,m in zip(weights, observed))
+                    denominator = Fraction((1+alpha)**2, w0)+2+2*alpha**2
+                    residual = denominator*cost-d1-alpha**2*d2
+                    if residual < 0 or residual**2 < 4*alpha**2*d1*d2:
+                        raise AssertionError("joint circuit cost")
+                    count += 1
+    half_turn = rotations[1]
+    if distance2(half_turn, identity) != 8 or Fraction(32, 8) <= Fraction(8, 3):
+        raise AssertionError("shared-edge witness")
+    return count
+
+
 def run_all_verifications() -> Dict[str, object]:
     t0 = time.perf_counter()
     s1 = verify_hodge_and_cographic_fault_decoding()
     s2 = verify_nonabelian_gauge_holonomy_and_fault_decoder()
     s3 = verify_endomap_operator_cube_and_tamari_pentagon()
+    circuit_checks = verify_joint_circuit_cost()
     elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
     return {
         "demonstrator": "nonabelian_gauge_holonomy_and_cographic_faults",
@@ -960,6 +993,7 @@ def run_all_verifications() -> Dict[str, object]:
         "section_1_hodge_and_cographic_faults": s1,
         "section_2_nonabelian_holonomy_and_tree_repair": s2,
         "section_3_endomap_operator_cube_and_tamari": s3,
+        "joint_circuit_cost_checks": circuit_checks,
     }
 
 
@@ -994,6 +1028,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         f"3. Endomap, 2^k-1 & Tamari   : det(M)=7 & 56 (unit-cycle obs={s3['singular_unit_cycle_obstruction']}); "
         f"7 Fano masks ({s3['distinct_3stage_orderings']}/6 distinct orders); 2-jet exact; Tamari C_3={s3['tamari_c3_distinct_vertices']} sum=0"
     )
+    print(f"   Joint circuit cost: {report['joint_circuit_cost_checks']} exact checks.")
     print("-" * 84)
     print(f"[PASS] Verified in {report['elapsed_ms']} ms.")
     return 0
