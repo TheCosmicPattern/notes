@@ -511,6 +511,26 @@ def verify_hodge_and_cographic_fault_decoding() -> Dict[str, object]:
     )
     assert partial_rise == 4 and partial_routes == (None, 4, 4)
 
+    # Both explanations fit the observed links with exactly one fault.
+    disputed = (3, 7, None, 3, 5)
+    rival_rises = []
+    for heights, faulty in (((0, 3, 7, 10), (1, 2)), ((0, 3, 8, 10), (2, 3))):
+        disagreements = [(u, v) for (u, v), observed in zip(diamond_edges, disputed)
+                         if observed is not None and heights[v] - heights[u] != observed]
+        assert disagreements == [faulty]
+        rival_rises.append(heights[2] - heights[1])
+    assert rival_rises == [4, 5]
+    for readings, reason in (
+        (disputed, "remaining routes do not certify one transport"),
+        ((3, 7, 0, 3, 5), "three different transports exclude the single-fault model"),
+    ):
+        try:
+            diamond_transport(readings, int.__add__, int.__neg__, allow_erasures=True)
+        except ValueError as error:
+            assert str(error) == reason
+        else:
+            raise AssertionError(f"certified an unsupported rise for {readings}")
+
     return {
         "k4_lambda": 3,
         "k4_single_fault_edges_recovered": f"{k4_single_recovered}/6",
@@ -519,6 +539,7 @@ def verify_hodge_and_cographic_fault_decoding() -> Dict[str, object]:
         "k6_l2_smeared_nonroot_nodes": smeared_l2_nodes,
         "diamond_lambda": 2,
         "diamond_with_02_unread": {"routes": partial_routes, "rise_1_to_2": partial_rise},
+        "diamond_rival_rises": rival_rises,
         "diamond_l2_smeared_potentials": [str(v) for v in phi_dia_l2],
         "diamond_cographic_invariant_vertices": [0, 1, 2],
         "diamond_certified_phi_1_2": ["3", "7"],
@@ -1069,6 +1090,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     )
     print("   Fault on 01 or 02:", s1["diamond_moved_fault"])
     print("   With link 02 unread:", s1["diamond_with_02_unread"])
+    print("   Direct link reads 5: possible rises", s1["diamond_rival_rises"],
+          "with 02 unread; with 02 measured at zero, no single fault fits.")
     print(
         f"2. Non-Abelian Gauge Repair  : SO(3,Q) C4 Gibbs sum={s2['c4_abelian_gibbs_loop_sum']} yet tr(H_c)={s2['c4_nonabelian_holonomy_trace']}; "
         f"Aff(1,Q) shift sum=0 yet H_c!=I; K4 matrix faults {s2['k4_nonabelian_matrix_faults_repaired']}"

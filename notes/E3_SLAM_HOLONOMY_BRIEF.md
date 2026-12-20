@@ -39,7 +39,15 @@ Allow each healthy reading to err by at most 1/5. If the direct link is faulty, 
 
 Move the same +5 error to the first link. In edge order 01, 13, 02, 23, 12 the report is now **8, 7, 7, 3, 4**. Correcting 01 permits (0, 3, 7, 10). Correcting 02 permits (0, 8, 12, 15). No nonzero vertex has a fixed height. Yet the rise from 1 to 2 is **4** in both. In fact the routes through 0, through 3 and directly report $7-8=-1$, $7-3=4$ and $4$. A single faulty edge can disturb only one route. This also explains why the original heights could be certified on one report while only their difference is guaranteed across all such reports.
 
-Now leave 02 unread. For the report **3, 7, —, 3, 4**, the two complete routes give $7-3=4$ and $4$. At most one observed link can be wrong, so the routes cannot both be wrong. Their agreement certifies the rise. Change only the last reading to 5. Heights $(0,3,7,10)$ fit with a faulty direct link. Heights $(0,3,8,10)$ also fit, with a faulty 23. The same missing link now leaves rises 4 and 5 possible. To inspect an incomplete report, pass `allow_erasures=True` to `diamond_transport`. Its route values keep the gap at the route through 0.
+Leave link 02 unread. The other links still supply two edge-disjoint routes from 1 to 2. With at most one faulty reading, at least one route must give the true rise. The standalone program above checks all three reports below.
+
+| Readings on 01, 13, 02, 23, 12 | Rises via 0, via 3, directly | Compatible rise from 1 to 2 |
+|---|---|---|
+| 3, 7, —, 3, 4 | —, 4, 4 | 4 |
+| 3, 7, —, 3, 5 | —, 4, 5 | 4 or 5 |
+| 3, 7, 0, 3, 5 | −3, 4, 5 | None |
+
+In the middle row, heights $(0,3,7,10)$ fit with only the direct link faulty. Heights $(0,3,8,10)$ fit with only link 23 faulty. In the last row, measuring zero on 02 supplies a third route, with rise $0-3=-3$. Whichever rise is proposed, at least two routes disagree with it. A single bad link cannot account for both disagreements. In `diamond_transport`, pass `None` for an unread link and `allow_erasures=True` to leave its route value unobserved.
 
 **Why the guarantee is sharp.** Use any nontrivial group and freely varying poses. Remove known erasures. Each surviving link records $T_{uv}=g_v g_u^{-1}$ in this implementation. A reversed traversal uses the inverse and later transports multiply on the left. This convention matters for rotations.
 
