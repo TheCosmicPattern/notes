@@ -974,9 +974,32 @@ def verify_joint_circuit_cost() -> int:
                     if residual < 0 or residual**2 < 4*alpha**2*d1*d2:
                         raise AssertionError("joint circuit cost")
                     count += 1
-    half_turn = rotations[1]
-    if distance2(half_turn, identity) != 8 or Fraction(32, 8) <= Fraction(8, 3):
-        raise AssertionError("shared-edge witness")
+    # A single measured half-turn lies on both triangles. Identify the
+    # shared edge by its index. Equal matrix entries can be distinct edges.
+    measured = [rotations[1], identity, identity, identity, identity]
+    left, right = (0, 1, 2), (0, 3, 4)
+
+    def half_turn_bound(weighted_words):
+        loads = [0] * len(measured)
+        total_weight = 0
+        for weight, word in weighted_words:
+            product = identity
+            for edge in word:
+                product = qmat_mul(product, measured[edge])
+                loads[edge] += weight
+            if distance2(product, identity) != 8:
+                raise AssertionError("expected half-turn on each measured circuit")
+            total_weight += weight
+        return Fraction(8 * total_weight**2, sum(load**2 for load in loads))
+
+    once = ((3, left), (1, right))
+    twice = (*once, (1, right))
+    if (half_turn_bound(((1, left),)) != Fraction(8, 3)
+            or half_turn_bound(((1, left), (1, right))) != 4
+            or half_turn_bound(once) != Fraction(32, 9)
+            or half_turn_bound(twice) != Fraction(200, 51)
+            or half_turn_bound(twice) != half_turn_bound(((3, left), (2, right)))):
+        raise AssertionError("weighted circuit occurrences or their shared edge changed")
     return count
 
 
