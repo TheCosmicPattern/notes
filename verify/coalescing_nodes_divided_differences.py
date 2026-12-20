@@ -167,9 +167,20 @@ def build_confluent_table_from_jets(
     nodes: Sequence[Union[int, Fraction]],
     jet_readings: Mapping[Fraction, Sequence[Fraction]],
 ) -> Tuple[QVec, QMat]:
-    """Assemble exact confluent divided-difference table T[i][j] = D_{j-i} R(X_i..X_j)
-    from black-box local Taylor-jet readings jet_readings[z][k] = R^(k)(z) / factorial(k)
-    without ever dividing by zero on repeated/coalesced nodes.
+    """Return the grouped nodes and their upper-triangular divided differences.
+
+    Equal nodes are adjacent in the returned order. Distinct nodes keep their
+    order of first appearance. Entry T[i][j] uses grouped[i:j+1]. For k+1
+    equal nodes it uses the Taylor coefficient R^(k)(z)/k! from jet_readings.
+
+    With R(x) = x**3 the first difference on [1, 2] is 7. In the returned
+    table the first interval is [1, 1], so its first difference is R'(1) = 3.
+
+    >>> xs, table = build_confluent_table_from_jets([1, 2, 1], {1: [1, 3], 2: [8]})
+    >>> list(map(int, xs))
+    [1, 1, 2]
+    >>> table[0][1], table[1][2], table[0][2]
+    (Fraction(3, 1), Fraction(7, 1), Fraction(4, 1))
     """
     grouped: List[Fraction] = []
     seen_order: List[Fraction] = []
