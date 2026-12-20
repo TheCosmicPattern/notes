@@ -486,6 +486,8 @@ def positive_stieltjes_support(jet_readings):
             partial = _blackbox_rational_jet([0]*r+[1], cofactors[x], -x, len(ys))
             value += sum(partial[len(ys)-1-k]*(-1)**k*y for k,y in enumerate(ys))
         moments.append(value)
+    if any(s < 0 for s in moments):
+        raise ValueError("Negative power moment on nonnegative Stieltjes support")
     h = (N+1)//2
     # First zero positive Gram pivot gives the minimum-degree monic polynomial.
     for k in range(h):
