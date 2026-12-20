@@ -64,6 +64,7 @@ jobs:
             texlive-fonts-recommended texlive-latex-extra
       - name: Compile all papers twice, reject unresolved references and report box warnings
         run: |
+          make check-tex-sources
           mkdir -p build
           for f in tex/*.tex; do
             echo "== Compiling $f =="

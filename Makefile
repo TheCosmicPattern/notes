@@ -2,16 +2,21 @@ PYTHON   ?= python3
 OCTAVE   ?= octave-cli
 TECTONIC ?= tectonic
 TEX_SRCS := $(wildcard tex/*.tex)
+LETTER_SRCS := tex/D2_Carrier_Bias_Order_Note.tex \
+              tex/E2_Bose_Fermi_QEC_Letter.tex \
+              tex/E3_Cographic_Holonomy_SLAM_Letter.tex
 PDF_OUTS := $(patsubst tex/%.tex,build/%.pdf,$(TEX_SRCS))
 
-.PHONY: all verify pdf check check-octave clean
+.PHONY: all verify pdf check-tex-sources check check-octave clean
 
 all: verify
 
 verify: pdf check check-octave
 	@echo "PASS  TeX builds, Python verifiers and the Octave shrinkage test passed."
 
-pdf: $(PDF_OUTS)
+pdf: check-tex-sources $(PDF_OUTS)
+
+check-tex-sources: $(LETTER_SRCS)
 
 build/%.pdf: tex/%.tex
 	@mkdir -p build
