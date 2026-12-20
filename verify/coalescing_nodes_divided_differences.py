@@ -356,6 +356,87 @@ def _blackbox_rational_jet(
     return jet
 
 
+
+def rational_interpolate_bounded_jets(jet_readings, p_bound, q_bound):
+    """Return the reduced QQ numerator and denominator from actual Taylor jets.
+    Degree bounds, not assumed exact degrees. Enough observations for uniqueness
+    are required; no rational fit is returned before validating the reduced pair.
+    """
+    if p_bound < 0 or q_bound < 0:
+        raise ValueError("Nonnegative polynomial degree bounds required")
+    jets = {Fraction(z): tuple(Fraction(y) for y in ys) for z, ys in jet_readings.items()}
+    if not all(jets.values()) or sum(map(len, jets.values())) < p_bound+q_bound+1:
+        raise ValueError("Insufficient consecutive Taylor coefficients for the supplied bounds")
+
+    def monomial_jet(i, j, z):
+        return Fraction(math.comb(i, j))*z**(i-j) if i >= j else Fraction(0)
+
+    rows = []
+    for z, ys in jets.items():
+        for k in range(len(ys)):
+            rows.append([monomial_jet(i,k,z) for i in range(p_bound+1)] +
+                        [-sum((monomial_jet(i,j,z)*ys[k-j] for j in range(k+1)), Fraction(0))
+                         for i in range(q_bound+1)])
+    cols = p_bound+q_bound+2
+    pivots = []
+    for col in range(cols):
+        row = next((i for i in range(len(pivots),len(rows)) if rows[i][col]), None)
+        if row is None:
+            continue
+        j = len(pivots)
+        rows[j], rows[row] = rows[row], rows[j]
+        d = rows[j][col]
+        rows[j] = [v/d for v in rows[j]]
+        for i in range(len(rows)):
+            if i != j and rows[i][col]:
+                d = rows[i][col]
+                rows[i] = [a-d*b for a,b in zip(rows[i],rows[j])]
+        pivots.append(col)
+    free = next((j for j in range(cols) if j not in pivots), None)
+    if free is None:
+        raise ValueError("Incompatible jet readings for the supplied degree bounds")
+    pair = [Fraction(0)]*cols
+    pair[free] = Fraction(1)
+    for i, col in enumerate(pivots):
+        pair[col] = -rows[i][free]
+
+    def trim(v):
+        v = list(v)
+        while len(v)>1 and not v[-1]:
+            v.pop()
+        return v
+
+    def divmod_q(a,b):
+        a,b = trim(a),trim(b)
+        if not any(b):
+            raise ZeroDivisionError("Zero polynomial divisor")
+        quo = [Fraction(0)]*(len(a)-len(b)+1 if len(a)>=len(b) else 1)
+        while any(a) and len(a)>=len(b):
+            j = len(a)-len(b)
+            d = a[-1]/b[-1]
+            quo[j] = d
+            for i, v in enumerate(b):
+                a[i+j] -= d*v
+            a = trim(a)
+        return trim(quo),a
+
+    P,Q = trim(pair[:p_bound+1]),trim(pair[p_bound+1:])
+    if not any(Q):
+        raise ValueError("No nonzero denominator")
+    a,b = P,Q
+    while any(b):
+        a,b = b, divmod_q(a,b)[1]
+    P,pr = divmod_q(P,a)
+    Q,qr = divmod_q(Q,a)
+    if any(pr) or any(qr):
+        raise RuntimeError("Polynomial cancellation failed")
+    d = Q[-1]
+    P,Q = [v/d for v in P],[v/d for v in Q]
+    for z,ys in jets.items():
+        if not eval_poly(Q,z) or tuple(_blackbox_rational_jet(P,Q,z,len(ys))) != ys:
+            raise ValueError("Reduced rational expression does not match the supplied jets")
+    return P,Q
+
 def attained_contact_displacement(
     contacts: Sequence[Tuple[str, str, Sequence[int], Tuple[Sequence[Sequence[int]], Sequence[int]], Sequence[int]]],
     before_id: str,
@@ -494,6 +575,23 @@ def verify_section1_confluent_pole_inversion_and_em9a() -> Dict[str, Any]:
     assert inv_2["recovered_P_coeffs"] == [Fraction(c) for c in true_p2]
     assert inv_2["recovered_Q_coeffs"] == [Fraction(c) for c in true_q2]
     assert inv_2["recovered_poles"] == [(Fraction(3), 2)]
+
+
+    # Degree bounds deliberately exceed the true degrees; mix ordinary and repeated nodes.
+    for true_p,true_q in (([1,2],[2,3,1]),([3,-1,2],[9,-6,1]),([0],[1]),([2,1],[1])):
+        jets = {z:_blackbox_rational_jet(true_p,true_q,z,n)
+                for z,n in ((Fraction(0),3),(Fraction(1,2),2),(Fraction(2),3))}
+        got_p,got_q = rational_interpolate_bounded_jets(jets,3,4)
+        if got_p != [Fraction(x,true_q[-1]) for x in true_p] or got_q != [Fraction(x,true_q[-1]) for x in true_q]:
+            raise RuntimeError("Bounded rational jet recovery failed")
+    # An apparent solution P=x, Q=x at a sample zero cannot hide a conflicting value.
+    try:
+        rational_interpolate_bounded_jets({Fraction(0):(Fraction(2),),Fraction(1):(Fraction(1),),
+                                           Fraction(2):(Fraction(1),)},1,1)
+    except ValueError:
+        pass
+    else:
+        raise RuntimeError("Removable apparent fit hid a conflicting jet")
 
     # 1c. State-Coupled Contact Displacement across 27 2D contacts + endogenous counterexamples
     coupled_27 = 0

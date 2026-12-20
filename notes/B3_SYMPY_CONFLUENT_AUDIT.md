@@ -17,6 +17,16 @@
 
 ---
 
+### When the degrees themselves have not been discerned
+
+For degree bounds $p,q\ge0$, the observed Taylor coefficients $y_{z,k}=R^{(k)}(z)/k!$ at each actual node $z$ with multiplicity $m_z$ give homogeneous **linear** equations in candidate $P,Q$:
+ 
+$$D_kP(z)=\sum_{\ell=0}^k D_\ell Q(z)y_{z,k-\ell},\qquad 0\le k<m_z.$$
+
+Here $D_kP(z)$ is the Taylor coefficient of the polynomial at $z$, not a divided difference with repeated denominators. Suppose $\sum_z m_z\ge p+q+1$ and a genuine $P_*/Q_*$ of degrees at most $p,q$ is defined at every node. For any nonzero solution the polynomial $PQ_*-P_*Q$ vanishes at every node with at least its observed multiplicity, while its degree is at most $p+q$. It is zero identically. A nonzero solution cannot have $Q=0$, since then $P$ alone has more zeros than its degree. Thus the homogeneous solution space may be multidimensional but **every** nonzero solution represents the same rational function after cancelling common factors. It need not have degree exactly $q$. Return that reduced expression and validate that it is defined and matches every jet; if no nonzero solution or validation fails, the record is incompatible with the bounds. This proves uniqueness and sufficiency of the validation without assuming that the unreduced denominator has no zeros at the sampled nodes.
+
+A direct exact implementation, \`rational_interpolate_bounded_jets\` in [the existing demonstrator](../verify/coalescing_nodes_divided_differences.py), uses rectangular rational row reduction, polynomial cancellation, and a final independent jet check. A true degree-(1,2) law can be recovered with degree bounds (3,4) from mixed distinct and repeated nodes even though the monic fixed-degree system has redundant polynomial factors. Polynomials, constants and zero fall under the same calculation. This extends the fixed-degree confluent proposal rather than claiming that a failure of its square system is itself a pole. No upstream pull request is made without the existing review gate.
+
 ## 2. Minimal PR Plan (Zero Jargon, Classical Citations Only)
 
 1. **PR-1 (`sympy/sympy` `sympy.polys.polyfuncs`):** Add `divided_difference_poly(f, nodes)` using `complete_homogeneous_h` (citing Carl de Boor, *Surveys in Approximation Theory* 2005) — ~25 lines, exact over `ZZ`/`QQ`, zero `0/0` division when nodes coalesce.
