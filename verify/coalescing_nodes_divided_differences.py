@@ -11,7 +11,8 @@ truncated moment estimators fail:
      - Given ONLY black-box Hermite/coalescing jet readings of an unknown rational R(x) = P(x)/Q(x)
        away from its poles, high-order divided-difference rows r = p+1..p+q satisfy the Leibniz-Hankel
        annihilation system sum_{s=0}^q D_s Q(X_0..X_s) D_{r-s} R(X_s..X_r) = 0, inverting the unknown
-       monic denominator Q(x), exact pole locations/multiplicities, and numerator P(x) over Q with 0 error.
+       monic denominator Q(x) and numerator P(x) exactly. The pole list names the rational roots
+       of the reduced denominator with their multiplicities. Other poles remain specified by Q.
      - State-coupled contact displacement (Delta z = M dx + dM(x+dx) + dj, Delta y = R dz + dR(z+dz))
        recovers exact transitions on endogenous detector R(x) = x (y = x^2 across 0 -> 1 and two-bin
        exposure (1,) -> (2,), (0,)) where frozen-kernel divided differences return 0 (100% blind).
@@ -282,6 +283,10 @@ def invert_rational_poles_from_confluent_jet(
     purely from black-box confluent jet readings at p + q + 1 nodes (distinct, Hermite, or
     fully coalesced) by solving the Leibniz-Hankel divided-difference annihilation system:
         sum_{s=0}^q D_s Q(X_0..X_s) * D_{r-s} R(X_s..X_r) == 0   for r = p + 1, ..., p + q.
+
+    For a reduced input, recovered_poles lists the rational poles with their
+    multiplicities. For instance, 1/(x**2 - 2) has two real poles. Neither
+    is rational, so the list is empty and recovered_Q_coeffs is [-2, 0, 1].
     """
     if len(nodes) != num_deg_p + den_deg_q + 1:
         raise ValueError("Require exactly p + q + 1 node readings")
