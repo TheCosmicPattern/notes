@@ -1225,7 +1225,9 @@ def invert_beta_exponents_from_censored_windows(
     """Invert unknown Beta/Gamma exponents (a, b) from two censored sub-windows using ONLY
     (u_k, v_k, w(u_k), w(v_k), Z0_k, Z1_k) via Stein boundary-flux jumps
         Delta_k = v_k*(1 - v_k)*w(v_k) - u_k*(1 - u_k)*w(u_k) == Z0_k * a - Z1_k * (a + b),
-    and contrast against naive truncated Method-of-Moments (which ignores Delta_k).
+    The windows must have different conditional means. When the first window
+    also supplies Z2, report the ordinary moment estimate for comparison.
+    Without Z2 the comparison is None; the boundary calculation is unchanged.
     """
     deltas: QVec = []
     mat: QMat = []
@@ -1239,16 +1241,17 @@ def invert_beta_exponents_from_censored_windows(
     b_rec = s_rec - a_rec
 
     # Contrast: naive truncated Method-of-Moments on win1 ignoring boundary censoring
-    m1 = win1["Z1"] / win1["Z0"]
-    m2 = win1["Z2"] / win1["Z0"]
-    var_trunc = m2 - m1 * m1
-    s_naive = (m1 * (1 - m1)) / var_trunc - 1
-    a_naive = m1 * s_naive
-    b_naive = (1 - m1) * s_naive
+    comparison = None
+    if "Z2" in win1:
+        m1 = win1["Z1"] / win1["Z0"]
+        m2 = win1["Z2"] / win1["Z0"]
+        var_trunc = m2 - m1 * m1
+        s_naive = (m1 * (1 - m1)) / var_trunc - 1
+        comparison = (m1 * s_naive, (1 - m1) * s_naive)
     return {
         "recovered_ab": (a_rec, b_rec),
         "boundary_jumps": tuple(deltas),
-        "naive_truncated_mom_ab": (a_naive, b_naive),
+        "naive_truncated_mom_ab": comparison,
     }
 
 
@@ -1266,6 +1269,11 @@ def verify_section4_censored_beta_inversion() -> Dict[str, Any]:
         w2 = exact_censored_beta_window_obs(Fraction(a_i), b_i, Fraction(2, 5), Fraction(4, 5), 1, Fraction(13, 7))
         inv = invert_beta_exponents_from_censored_windows(w1, w2)
         assert inv["recovered_ab"] == (Fraction(a_i), Fraction(b_i))
+        boundary_only = [{k: v for k, v in w.items() if k != "Z2"} for w in (w1, w2)]
+        six = invert_beta_exponents_from_censored_windows(*boundary_only)
+        if (six["recovered_ab"] != (a_i, b_i) or six["boundary_jumps"] != inv["boundary_jumps"]
+                or six["naive_truncated_mom_ab"] is not None):
+            raise RuntimeError("Boundary recovery depended on an optional second moment")
         na, nb = inv["naive_truncated_mom_ab"]
         err_l1 = float(abs(na - a_i) + abs(nb - b_i))
         assert err_l1 > 10.0  # Truncated MoM without boundary jumps misses by > 10.0
