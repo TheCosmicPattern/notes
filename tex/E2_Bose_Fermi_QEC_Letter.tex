@@ -136,6 +136,9 @@ In balanced homodyne detection with signal field $a$, local oscillator $\alpha e
 \begin{equation}
 D_{\mathrm{true}} \;=\; \frac{D_{\mathrm{meas}} - \varepsilon S_{\mathrm{meas}}}{1 - \varepsilon^2}, \qquad S_{\mathrm{true}} \;=\; \frac{S_{\mathrm{meas}} - \varepsilon D_{\mathrm{meas}}}{1 - \varepsilon^2}.
 \end{equation}
+For unknown gain imbalance, hold the signal, gains and oscillator magnitude $B>0$ fixed across phase settings. Then $S_{\mathrm{true}}=|a|^2+B^2$ stays fixed, so $\Delta S_{\mathrm{meas}}=\varepsilon\,\Delta D_{\mathrm{meas}}$. Any two distinct measured differences identify $\varepsilon$. At phases $0,\pi/2$ the differences can agree: with $B=1$, both $(a,\varepsilon)=(0,1/4)$ and $((1+i)/2,-1/2)$ give $(D_{\mathrm{meas}},S_{\mathrm{meas}})=(1/4,1)$ at both phases.
+
+An additional measurement at $\pi$ suffices for every signal in this model. The three true differences are $2B\Re a,2B\Im a,-2B\Re a$. Their measured counterparts share the same additive offset. If all three agree, $a=0$, so $S_{\mathrm{meas}}=B^2>0$ and $\varepsilon=D_{\mathrm{meas}}/S_{\mathrm{meas}}$. Otherwise the ratio of changes applies. In the two examples above, the third readings are respectively $(1/4,1)$ and $(-7/4,2)$.
 \end{proposition}
 
 \begin{proposition}[Contragredient Symplectic $256 = 136 + 120$ Pauli Split]\label{prop:pauli_split}

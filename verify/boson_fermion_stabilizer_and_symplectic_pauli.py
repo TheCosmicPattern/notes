@@ -43,7 +43,7 @@ exact integer and Gaussian-rational arithmetic (standard library only):
      - Under detector gain imbalance (1 + eps, 1 - eps), D_meas = D_theta + eps*(|A|^2 + B^2) biases
        quadrature reconstruction, whereas retaining the discarded port sum S_meas = (|A|^2 + B^2) + eps*D_theta
        cancels gain drift in situ on every shot via D_theta = (D_meas - eps*S_meas)/(1 - eps^2) (and
-       self-calibrates unknown eps across two phases with 0 Gaussian-rational error).
+       calibrates unknown eps across two phases when their measured differences differ).
      - Sparse coherence loop residual Gamma_{ij}*Gamma_{jk} - Gamma_{jj}*Gamma_{ik} == 0 locks complex
        amplitudes up to per-component U(1) gauge and catches rank-2 incoherent thermal contamination
        invisible to 2-port pairwise visibility checks |Gamma_{ij}|^2 <= Gamma_{ii}*Gamma_{jj}.
@@ -860,12 +860,15 @@ def homodyne_port_sum_self_calibration(
     sig_a: QComplex,
     lo_b: Fraction,
     eps_imbalance: Fraction,
+    *,
+    measure_opposite_phase: bool = False,
 ) -> Dict[str, object]:
     """Analytical balanced homodyne gain-imbalance cancellation via discarded port sum:
     Under detector gain drift (1 + eps, 1 - eps):
       D_meas(theta) = D_theta + eps*(|A|^2 + B^2),   S_meas(theta) = (|A|^2 + B^2) + eps*D_theta.
     Inverts D_theta = (D_meas - eps*S_meas)/(1 - eps^2) on every shot AND self-calibrates unknown
-    eps = (S_meas(0) - S_meas(pi/2)) / (D_meas(0) - D_meas(pi/2)) across two phases with 0 error.
+    eps = delta S_meas / delta D_meas when the two phases have different measured differences.
+    Equal differences leave this estimate unavailable. An optional shot at pi resolves that case.
     """
     if lo_b <= 0 or abs(eps_imbalance) >= 1:
         raise ValueError("Require B > 0 and |eps| < 1")
@@ -891,13 +894,27 @@ def homodyne_port_sum_self_calibration(
     a_single_shot: QComplex = (d0_corr / (2 * lo_b), d90_corr / (2 * lo_b))
 
     # Blind self-calibration of UNKNOWN eps from port-sum difference across theta = 0 and pi/2:
-    eps_blind = (s_m0 - s_m90) / (d_m0 - d_m90)
-    d0_blind = (d_m0 - eps_blind * s_m0) / (1 - eps_blind * eps_blind)
-    d90_blind = (d_m90 - eps_blind * s_m90) / (1 - eps_blind * eps_blind)
-    a_blind: QComplex = (d0_blind / (2 * lo_b), d90_blind / (2 * lo_b))
+    readings = [(d_m0, s_m0), (d_m90, s_m90)]
+    if measure_opposite_phase:
+        readings.append(balanced_ports((-lo_b, Fraction(0))))
+    eps_blind = None
+    for difference, total in readings[1:]:
+        if difference != d_m0:
+            eps_blind = (total - s_m0) / (difference - d_m0)
+            break
+    else:
+        if measure_opposite_phase:
+            # At 0, pi/2 and pi, equal quadratures imply Re A = Im A = 0.
+            # The positive oscillator intensity remains in the port sum.
+            eps_blind = d_m0 / s_m0
+    a_blind = None
+    if eps_blind is not None:
+        scale = 2 * lo_b * (1 - eps_blind * eps_blind)
+        a_blind = ((d_m0 - eps_blind * s_m0) / scale, (d_m90 - eps_blind * s_m90) / scale)
 
     return {
         "naive_complex_bias": bias_naive,
+        "phase_readings": readings,
         "recovered_A_single_shot": a_single_shot,
         "blind_calibrated_eps": eps_blind,
         "recovered_A_blind": a_blind,
@@ -951,6 +968,19 @@ def verify_spin1_homodyne_and_coherence_loops() -> Dict[str, object]:
     assert eig_prod_fixed_g == Fraction(-227, 4)
 
     # 4b. Balanced-Detector Port-Sum Self-Calibration & Unitary U^dagger A Return
+    # Same two complete readings, different gains and signals.
+    for component, drift, opposite in [
+        (Fraction(0), Fraction(1, 4), (Fraction(1, 4), Fraction(1))),
+        (Fraction(1, 2), Fraction(-1, 2), (Fraction(-7, 4), Fraction(2))),
+    ]:
+        signal = (component, component)
+        two = homodyne_port_sum_self_calibration(signal, Fraction(1), drift)
+        assert two["phase_readings"] == [(Fraction(1, 4), Fraction(1))] * 2
+        assert two["recovered_A_single_shot"] == signal
+        assert two["blind_calibrated_eps"] is None and two["recovered_A_blind"] is None
+        three = homodyne_port_sum_self_calibration(signal, Fraction(1), drift, measure_opposite_phase=True)
+        assert three["phase_readings"] == [*two["phase_readings"], opposite]
+        assert three["blind_calibrated_eps"] == drift and three["recovered_A_blind"] == signal
     # Exact Pythagorean unitary U = (1/5) * [[3, 4i], [4i, 3]] (U * U^dagger == I_2):
     u_net: List[List[QComplex]] = [
         [(Fraction(3, 5), Fraction(0)), (Fraction(0), Fraction(4, 5))],
