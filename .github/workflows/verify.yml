@@ -67,8 +67,13 @@ jobs:
           mkdir -p build
           for f in tex/*.tex; do
             echo "== Compiling $f =="
-            pdflatex -interaction=nonstopmode -halt-on-error -output-directory=build "$f" > /dev/null
-            pdflatex -interaction=nonstopmode -halt-on-error -output-directory=build "$f" > build/last.log
+            for pass in 1 2; do
+              pdflatex -file-line-error -interaction=nonstopmode -halt-on-error -output-directory=build "$f" > build/last.log 2>&1 || {
+                echo "TeX failed on pass $pass for $f"
+                tail -n 60 build/last.log
+                exit 1
+              }
+            done
             if grep -q "There were undefined references" build/last.log; then
               echo "Undefined TeX reference in $f"
               cat build/last.log
