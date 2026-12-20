@@ -13,7 +13,7 @@ Nine files here are byte-identical to their home in [`dossiers`](https://github.
 ## Verify All Notes
 
 ```bash
-make verify   # compile all 3 LaTeX letters with tectonic and run all 4 exact Python verifiers
+make verify   # build the three letters and run the Python and Octave checks
 ```
 
 Alternatively run compilation or exact verification separately:
@@ -21,11 +21,10 @@ Alternatively run compilation or exact verification separately:
 ```bash
 make pdf      # compile tex/*.tex -> build/*.pdf via tectonic
 make check    # run all 4 standalone Python verifiers under python3 -B
-# Optional (requires GNU Octave or MATLAB for B1):
-octave --no-gui notes/test_nordic_rectangular_bbp_shrink.m
+make check-octave  # test the B1 shrinker above, at and below the threshold
 ```
 
-Requires only `tectonic` (for PDF compilation) and Python 3 (standard library only — zero external packages); GNU Octave or MATLAB is optional for the B1 drop-in test.
+The full run uses Tectonic, Python 3 (standard library) and GNU Octave. With MATLAB, add the `notes` directory to the path and call `test_nordic_rectangular_bbp_shrink()` to run the same numerical checks.
 
 ---
 
