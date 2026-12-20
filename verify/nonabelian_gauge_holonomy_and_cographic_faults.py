@@ -388,27 +388,33 @@ def cographic_sparse_fault_decode(
     }
 
 
-def diamond_transport(readings, multiply, inverse):
-    """Transport 1 to 2 with at most one replaced edge, no erasures.
+def diamond_transport(readings, multiply, inverse, *, allow_erasures=False):
+    """Certify transport 1 to 2 with at most one replaced observed edge.
 
     Edges 01,13,02,23,12 carry g_v * inverse(g_u). Later factors act
     on the left. Each route uses a disjoint set of physical readings.
     Return every route as well as the common value, even in a tie over
-    fault locations. None denotes missing evidence, never the identity.
+    fault locations. By default require a complete report. With
+    allow_erasures=True, an incomplete route has value None. Two agreeing
+    complete routes still certify the transport, since at least one is healthy.
     """
     a, b, c, d, e = readings
-    if any(x is None for x in (a, b, c, d, e)):
+    if not allow_erasures and any(x is None for x in (a, b, c, d, e)):
         raise ValueError("all five readings required for this guarantee")
-    votes = (multiply(c, inverse(a)), multiply(inverse(d), b), e)
+    via_zero = None if a is None or c is None else multiply(c, inverse(a))
+    via_three = None if b is None or d is None else multiply(inverse(d), b)
+    votes = (via_zero, via_three, e)
     for value in votes:
-        if votes.count(value) >= 2:
+        if value is not None and votes.count(value) >= 2:
             return value, votes
+    if any(value is None for value in votes):
+        raise ValueError("remaining routes do not certify one transport")
     raise ValueError("three different transports exclude the single-fault model")
 
 
 def verify_hodge_and_cographic_fault_decoding() -> Dict[str, object]:
     """Verify Stoer-Wagner cut distance d_min(ker C_fund) = lambda(G) and exact sparse fault repair."""
-    # Check d_min(im_Z(B^T) \ {0}) == lambda(G) on K_4 (lambda=3), Diamond (lambda=2), K_5 (lambda=4):
+    # Check the minimum support against edge connectivity on K4, the diamond and K6.
     k4_edges = [(u, v) for u in range(4) for v in range(u + 1, 4)]
     diamond_edges = [(0, 1), (1, 3), (0, 2), (2, 3), (1, 2)]
     k6_edges = [(u, v) for u in range(6) for v in range(u + 1, 6)]
@@ -493,6 +499,12 @@ def verify_hodge_and_cographic_fault_decoding() -> Dict[str, object]:
         assert {p[2] - p[1] for p in solutions} == {value} == {4}
     assert votes == (-1, 4, 4)
 
+    incomplete = (3, 7, None, 3, 4)
+    partial_rise, partial_routes = diamond_transport(
+        incomplete, int.__add__, int.__neg__, allow_erasures=True
+    )
+    assert partial_rise == 4 and partial_routes == (None, 4, 4)
+
     return {
         "k4_lambda": 3,
         "k4_single_fault_edges_recovered": f"{k4_single_recovered}/6",
@@ -500,6 +512,7 @@ def verify_hodge_and_cographic_fault_decoding() -> Dict[str, object]:
         "k6_two_fault_exact_recovery": True,
         "k6_l2_smeared_nonroot_nodes": smeared_l2_nodes,
         "diamond_lambda": 2,
+        "diamond_with_02_unread": {"routes": partial_routes, "rise_1_to_2": partial_rise},
         "diamond_l2_smeared_potentials": [str(v) for v in phi_dia_l2],
         "diamond_cographic_invariant_vertices": [0, 1, 2],
         "diamond_certified_phi_1_2": ["3", "7"],
@@ -1043,6 +1056,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         f"K6(lambda=5) 2-fault exact (0 L^2 smear); Diamond certifies phi_1,2={s1['diamond_certified_phi_1_2']} vs L^2 {s1['diamond_l2_smeared_potentials'][1:3]}"
     )
     print("   Fault on 01 or 02:", s1["diamond_moved_fault"])
+    print("   With link 02 unread:", s1["diamond_with_02_unread"])
     print(
         f"2. Non-Abelian Gauge Repair  : SO(3,Q) C4 Gibbs sum={s2['c4_abelian_gibbs_loop_sum']} yet tr(H_c)={s2['c4_nonabelian_holonomy_trace']}; "
         f"Aff(1,Q) shift sum=0 yet H_c!=I; K4 matrix faults {s2['k4_nonabelian_matrix_faults_repaired']}"
