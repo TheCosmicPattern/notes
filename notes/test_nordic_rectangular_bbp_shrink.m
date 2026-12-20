@@ -21,6 +21,17 @@ function test_nordic_rectangular_bbp_shrink()
     % Exact square-matrix bias removed: lambda_minus^2 * (y^2 - lambda_plus^2) / y^2 = 1 * (50 - 49) / 50 = 0.02
     assert(abs(info.max_square_bias_removed_sq - 0.02) < 1e-12, 'Square bias diagnostic mismatch');
 
+    % Changing the unit of amplitude scales the result by the same factor
+    % and the squared bias by its square, with the same surviving entries.
+    for scale = [1e-100, 1e100]
+        [rescaled, scaled_info] = nordic_rectangular_bbp_shrink(scale * s, 16, 9, scale);
+        assert(max(abs(rescaled / scale - [expected_eta, 0, 0])) < 1e-12);
+        assert(scaled_info.kept_count == 1);
+        assert(abs(scaled_info.max_square_bias_removed_sq / scale^2 - 0.02) < 1e-12);
+    end
+    noise_free = [realmin; 1; realmax];
+    assert(isequal(nordic_rectangular_bbp_shrink(noise_free, 16, 9, 0), noise_free));
+
     % Aspect-ratio invariance check at 512 x 48
     [~, info_vaso] = nordic_rectangular_bbp_shrink([80.0, 10.0], 512, 48, 1.0);
     expected_ratio = sqrt(48 / 512);

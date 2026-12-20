@@ -5,9 +5,9 @@ function [s_shrunk, diag_info] = nordic_rectangular_bbp_shrink(s, M, N, sigma)
 %   [s_shrunk, diag_info] = nordic_rectangular_bbp_shrink(s, M, N, sigma)
 %
 %   Replaces hard Marchenko-Pastur cutoff `s(s < lambda_plus) = 0` (which
-%   leaves surviving singular values noise-inflated above lambda_plus and
-%   introduces a discontinuous jump linked to single-voxel regression-to-zero
-%   slope bias on 7T VASO data) and removes the square-matrix (M == N) bias
+%   keeps the observed amplitude above the threshold). Minimizing asymptotic
+%   Frobenius loss does not guarantee unbiased single-voxel regression slopes.
+%   The rectangular formula removes the square-matrix (M == N) bias
 %   `+lambda_minus^2 * (y^2 - lambda_plus^2) / y^2`.
 %
 %   Exact Rectangular BBP / Gavish-Donoho Identity:
@@ -23,10 +23,19 @@ function [s_shrunk, diag_info] = nordic_rectangular_bbp_shrink(s, M, N, sigma)
 %                 = sqrt((y^2 - lambda_plus^2) * (y^2 - lambda_minus^2)) / y
 %                 for y > lambda_plus, and 0 for y <= lambda_plus.
 %
+%   For a single true amplitude theta and positive unit-direction overlap c,
+%   the loss at amplitude a is (a-theta*c)^2 + theta^2*(1-c^2).
+%   At a=theta*c, truth on estimate has slope 1 but estimate on truth
+%   has slope c^2. Unit slope in the latter regression requires theta/c.
+%   Neither slope is defined when its predictor is identically zero.
+%
 %   Inputs:
 %     s     : vector of observed singular values of the M x N Casorati patch
 %     M, N  : patch dimensions (e.g., M = voxels in local 3D patch, N = frames)
-%     sigma : estimated noise standard deviation (g-factor normalized if applicable)
+%     sigma : noise RMS per centered matrix entry. For equal independent
+%             real and imaginary noise of SD s0, complex RMS is sqrt(2)*s0.
+%             The formula assumes white noise. Magnitude processing and
+%             spatial correlation require a separate noise assessment.
 %
 %   Outputs:
 %     s_shrunk  : shrunk singular values (same size as s), continuous at lambda_plus
@@ -41,7 +50,8 @@ function [s_shrunk, diag_info] = nordic_rectangular_bbp_shrink(s, M, N, sigma)
 %
 %   References:
 %     - Moeller et al. (2021), NeuroImage 226, 117539 (NORDIC)
-%     - Knudsen et al. (2023), NeuroImage 277, 120235 (7T VASO slope bias)
+%     - Knudsen et al. (2025), NORDIC denoising on VASO data,
+%       Frontiers in Neuroscience, doi:10.3389/fnins.2024.1499762
 %     - Gavish & Donoho (2017), IEEE Trans. Info. Theory 63(4), 2137-2152 (Eq. 7)
 %     - Benaych-Georges & Nadakuditi (2012), J. Multivariate Anal. 111, 120-135
 %
@@ -70,23 +80,21 @@ function [s_shrunk, diag_info] = nordic_rectangular_bbp_shrink(s, M, N, sigma)
     lambda_plus  = double(sigma) * (rootM + rootN);
     lambda_minus = double(sigma) * abs(rootM - rootN);
 
-    lp2 = lambda_plus^2;
-    lm2 = lambda_minus^2;
-
     s_dbl = double(s);
     s_shrunk = zeros(size(s_dbl));
     above = s_dbl > lambda_plus;
 
     if any(above)
         y = s_dbl(above);
-        y2 = y .^ 2;
-        % Exact Frobenius-optimal rectangular shrinker (continuous at y = lambda_plus):
-        disc = max(0.0, (y2 - lp2) .* (y2 - lm2));
-        s_shrunk(above) = sqrt(disc) ./ y;
+        % Factor each 1-(edge/y)^2 before multiplying. Subtract the
+        % edge before division to retain small gaps at the threshold.
+        upper_factor = ((y - lambda_plus) ./ y) .* (1 + lambda_plus ./ y);
+        lower_factor = ((y - lambda_minus) ./ y) .* (1 + lambda_minus ./ y);
+        s_shrunk(above) = y .* sqrt(min(1, upper_factor .* lower_factor));
 
         % Diagnostic: exact squared bias that a square-matrix (lambda_minus = 0)
         % approximation would add on these surviving spikes:
-        sq_bias_terms = (lm2 .* (y2 - lp2)) ./ y2;
+        sq_bias_terms = (lambda_minus .* sqrt(upper_factor)) .^ 2;
         max_sq_bias = max(sq_bias_terms);
     else
         max_sq_bias = 0.0;
