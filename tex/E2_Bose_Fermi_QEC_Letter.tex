@@ -23,10 +23,10 @@
 \begin{document}
 
 \begin{abstract}
-Evaluating binary parity stabilizer syndromes $H n \bmod 2$ across $n$ bosonic modes by direct Fock-space truncation at $n_j < N_{\max}$ requires $O(N_{\max}^n)$ operations and introduces truncation errors whenever $N_{\max}$ is finite. We prove three unconditional results for independent thermal (geometric) bosonic product states $\rho = \bigotimes_{j=1}^n (1 - x_j) x_j^{\hat{n}_j}$ ($x_j = e^{-\beta \omega_j} \in [0, 1)$):
-(1) under the single-mode parity projection $n_j \mapsto n_j \bmod 2$, the infinite-dimensional bosonic occupation sum collapses to the exact Fermi--Dirac Bernoulli probability $p_j = x_j / (1 + x_j)$, making the infinite-Fock bosonic syndrome distribution $\Pr_{\mathrm{Bose}}(H n \equiv s \pmod 2)$ identically equal to the finite-dimensional fermionic syndrome distribution $\Pr_{\mathrm{Fermi}}(H \varepsilon \equiv s \pmod 2)$ for every binary parity-check matrix $H \in \mathbb{F}_2^{r \times n}$, evaluated in $O(2^r n)$ exact arithmetic ($8{,}317\times$ faster than $N_{\max}=6$ tensor-product summation on the Steane $[[7,1,3]]$ code);
-(2) under a finite Fock cutoff $N_{\max}$, even cutoffs $N_{\max} = 2M$ cancel the truncation factor $(1 - x_j^{2M})$ identically ($p_j(2M) = p_j(\infty)$), whereas every odd cutoff $N_{\max} = 2M + 1$ breaks the terminal parity pair $(2M, 2M+1)$ and injects a strict downward odd-parity bias $p_j(2M+1) < p_j(\infty)$; and
-(3) retaining two normally discarded optical readout residuals---the modulo-$L$ photon-counter quotient remainder ($P(R{=}1)/P(R{=}0) = x_j$) and the balanced-homodyne port sum $S_{\mathrm{meas}} = I_+ + I_-$ alongside $D_{\mathrm{meas}} = I_+ - I_-$---recovers exact mode temperature under counter overflow and eliminates detector gain imbalance $\varepsilon$ via $D_\theta = (D_{\mathrm{meas}} - \varepsilon S_{\mathrm{meas}})/(1 - \varepsilon^2)$.
+Direct enumeration of $n$ photon occupations with $D$ states per mode uses $D^n$ tuples. For independent thermal modes of fugacity $0\le x_j<1$, the measured photon-number parities have a simpler exact distribution.
+The probability of odd occupation is $p_j=x_j/(1+x_j)$, the Fermi--Dirac occupation probability at the same fugacity. Every binary check matrix $H$ therefore gives the same syndrome distribution on these parities as on independent Bernoulli variables with probabilities $p_j$.
+A cutoff retaining $D=2M$ states keeps every even--odd pair complete and preserves this distribution exactly. With $D=2M+1$, the extra even state reduces the odd probability in each mode with positive fugacity. A vacuum mode remains even at either cutoff.
+For a thermal mode a modulo-$L$ counter with $L\ge2$ retains the fugacity in the ratio of its first two bin probabilities. In balanced homodyne detection the measured sum and difference of the gain-weighted port currents determine the true difference when the gain imbalance is known.
 Finally, we record the order-$6$ contragredient symplectic invariant partitioning the $256$ four-qubit Hermitian Pauli operators into $136$ symmetric two-boson and $120$ antisymmetric two-fermion operators.
 \end{abstract}
 
@@ -40,10 +40,10 @@ s_a \;\equiv\; \sum_{j=1}^n H_{a,j} \hat{n}_j \pmod 2, \qquad H \in \mathbb{F}_2
 \end{equation}
 serve as fundamental syndrome observables for photon-loss and excitation errors. When simulating multi-mode thermal noise backgrounds in numerical packages by truncating each mode's Fock space to $\{0, 1, \dots, N_{\max}-1\}$, the joint Hilbert space scales as $N_{\max}^n$ (reaching $6^7 = 279{,}936$ states on a $7$-mode Steane block already at $N_{\max} = 6$), and practitioners routinely choose small cutoffs such as $N_{\max} \in \{5, 6, 7\}$ (corresponding to maximum photon numbers $n_{\max} \in \{4, 5, 6\}$).
 
-The purpose of this Letter is to show that for independent thermal (geometric) bosonic product states, Fock-space truncation is both computationally unnecessary and---whenever $N_{\max}$ is odd---a source of systematic parity bias. Throughout, we state the exact domain boundary upfront:
+The following reduction computes the thermal parity distribution without an occupation cutoff. An odd cutoff changes the syndrome in this product model when it truncates a positive-fugacity mode with a nonzero column of $H$. A zero column leaves that mode unobserved. The measurement assumptions are:
 \begin{itemize}
 \item \textbf{Where the reduction holds identically:} Any tensor product of diagonal geometric/thermal occupation distributions $\rho = \bigotimes_{j=1}^n (1 - x_j) x_j^{\hat{n}_j}$ with fugacities $x_j \in [0, 1)$ (mean occupation $\bar{n}_j = x_j / (1 - x_j)$) measured by binary parity checks $H n \bmod 2$.
-\item \textbf{Where full Fock coherence is required:} Coherent superpositions, squeezed states, or cat/GKP logical channels where off-diagonal matrix elements $\langle n | \rho | n' \rangle$ ($n \neq n'$) couple across parity sectors before readout.
+\item \textbf{Which coherences matter:} A number-parity measurement reads the diagonal occupation probabilities. For other states these probabilities can differ from the independent geometric law. Dynamics or other measurements that couple parity sectors can also depend on off-diagonal matrix elements.
 \end{itemize}
 
 \section{Infinite-Fock Bose--Fermi Stabilizer Syndrome Equivalence}
@@ -62,7 +62,7 @@ For every binary parity-check matrix $H \in \mathbb{F}_2^{r \times n}$, every fu
 \begin{equation}\label{eq:syndrome_equiv}
 \Pr_{\mathrm{Bose}}\bigl(H n \equiv s \pmod 2\bigr) \;=\; \Pr_{\mathrm{Fermi}}\bigl(H \varepsilon \equiv s \pmod 2\bigr) \;=\; \frac{1}{2^r}\sum_{u \in \mathbb{F}_2^r} (-1)^{u \cdot s} \prod_{j=1}^n \left(\frac{1 - x_j}{1 + x_j}\right)^{(u^\top H)_j},
 \end{equation}
-where $(u^\top H)_j \in \{0, 1\}$ is computed modulo $2$. In particular, the exact infinite-Fock syndrome distribution is evaluated with zero truncation error in $O(2^r n)$ arithmetic operations.
+where $(u^\top H)_j$ is evaluated modulo two. There are $2^r$ character products, each with at most $n$ factors. Once the binary masks are known, forming the products costs $O(n2^r)$ arithmetic operations. A Walsh--Hadamard transform of the products gives all syndrome probabilities in a further $O(r2^r)$ additions and subtractions.
 \end{theorem}
 
 \begin{proof}
@@ -101,33 +101,33 @@ Equations \eqref{eq:even_cutoff} and \eqref{eq:odd_cutoff} follow directly from 
 
 \begin{table}[ht]
 \centering
-\caption{Exact $O(2^r n)$ Bose--Fermi reduction vs.\ truncated $N_{\max}^n$ Fock-space summation on the $7$-mode Steane $[[7,1,3]]$ parity-check matrix ($r = 3$, $2^r = 8$ dual words). Every even cutoff $N_{\max} = 2M$ achieves $L^1$ syndrome error $0$, whereas every odd cutoff $N_{\max} = 2M+1$ injects systematic parity bias.}
+\caption{Photon-number parity on the seven-mode Steane example ($r=3$). Direct enumeration visits the listed occupation tuples. The last row uses eight character products on seven modes. The three error columns compare the resulting syndrome distribution with its infinite thermal law.}
 \label{tab:steane_fock}
 \small
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lrrrrr@{}}
 \toprule
-Method / Cutoff & States ($N_{\max}^7$) & Runtime & $L^1$ ($\bar{n}{=}0.5$) & $L^1$ ($\bar{n}{=}1.0$) & $L^1$ ($\bar{n}{=}2.0$) \\
+Method / Cutoff & Tuples or products & Runtime & $L^1$ ($\bar{n}{=}0.5$) & $L^1$ ($\bar{n}{=}1.0$) & $L^1$ ($\bar{n}{=}2.0$) \\
 \midrule
 Truncated $N_{\max} = 4$ (even) & $16{,}384$ & $12.4\text{ ms}$ & $0.000000$ & $0.000000$ & $0.000000$ \\
 Truncated $N_{\max} = 5$ (odd, $n \le 4$) & $78{,}125$ & $59.8\text{ ms}$ & $0.003661$ & $0.006139$ & $0.005279$ \\
 Truncated $N_{\max} = 6$ (even) & $279{,}936$ & $215.0\text{ ms}$ & $0.000000$ & $0.000000$ & $0.000000$ \\
 Truncated $N_{\max} = 7$ (odd, $n \le 6$) & $823{,}543$ & $631.4\text{ ms}$ & $0.000401$ & $0.001393$ & $0.001674$ \\
-\textbf{Exact \eqref{eq:syndrome_equiv} ($N_{\max} = \infty$)} & \textbf{$2^3 \times 7 = 56$ ops} & \textbf{$0.0259\text{ ms}$} & \textbf{$0.000000$} & \textbf{$0.000000$} & \textbf{$0.000000$} \\
+\textbf{Exact \eqref{eq:syndrome_equiv} ($N_{\max} = \infty$)} & \textbf{8 products} & \textbf{$0.0259\text{ ms}$} & \textbf{$0.000000$} & \textbf{$0.000000$} & \textbf{$0.000000$} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:steane_fock} illustrates Theorem~\ref{thm:cutoff_bias} on the $7$-mode Steane $[[7,1,3]]$ stabilizer code ($r = 3$ checks): choosing $n_{\max} = 4$ ($N_{\max} = 5$) or $n_{\max} = 6$ ($N_{\max} = 7$) produces a thousand-fold runtime penalty \emph{and} nonzero syndrome bias, whereas \eqref{eq:syndrome_equiv} evaluates $N_{\max} \to \infty$ exactly in $25.9\,\mu\mathrm{s}$ ($8{,}317\times$ faster than $N_{\max}=6$).
+At cutoffs five and seven, direct enumeration changes the measured parity distribution in all three examples in Table~\ref{tab:steane_fock}. At six states it gives the same probabilities as the infinite sum. The reported times for six states and for the exact calculation were $215.0$ ms and $25.9\,\mu$s, respectively, a ratio of about $8.3\times10^3$ at the printed precision.
 
 \section{Wrapped Photon-Remainder Thermometry, Homodyne Gain Self-Calibration, and Contragredient Symplectic Split}
 
 The same split-exact principle---retaining the complementary coordinate normally discarded by a physical readout---yields three further exact relations:
 
 \begin{proposition}[Wrapped Photon-Remainder Thermometry]\label{prop:thermometry}
-Suppose a modulo-$L$ ($L \ge 2$) photon counter records only the wrapped remainder $R = n_j \bmod L \in \{0, 1, \dots, L-1\}$ and discards the overflow quotient $Q = \lfloor n_j / L \rfloor$. For a thermal state \eqref{eq:bose_geom}, the remainder distribution is $\Pr(R = r) = (1 - x_j)x_j^r / (1 - x_j^L)$, so the ratio of any two adjacent remainder bins recovers the exact fugacity and mode temperature independently of $L$:
+Suppose a modulo-$L$ counter ($L\ge2$) records $R=n_j\bmod L$ and discards the quotient. Summing the geometric weights gives $\Pr(R=r)=(1-x_j)x_j^r/(1-x_j^L)$. Every adjacent-bin ratio with a positive denominator gives $x_j$. The first denominator is positive even in the vacuum. For known mode energy $\omega_j>0$, the fugacity specifies the temperature under the thermal model.
 \begin{equation}
-\frac{\Pr(R = r + 1)}{\Pr(R = r)} \;=\; x_j \;=\; e^{-\beta \omega_j}, \qquad 0 \le r \le L - 2.
+\frac{\Pr(R = r + 1)}{\Pr(R = r)} = x_j = e^{-\beta \omega_j}, \qquad 0\le r\le L-2,\quad \Pr(R=r)>0.
 \end{equation}
 \end{proposition}
 
