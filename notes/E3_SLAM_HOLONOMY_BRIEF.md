@@ -47,7 +47,9 @@ Leave link 02 unread. The other links still supply two edge-disjoint routes from
 | 3, 7, —, 3, 5 | —, 4, 5 | 4 or 5 |
 | 3, 7, 0, 3, 5 | −3, 4, 5 | None |
 
-In the middle row, heights $(0,3,7,10)$ fit with only the direct link faulty. Heights $(0,3,8,10)$ fit with only link 23 faulty. In the last row, measuring zero on 02 supplies a third route, with rise $0-3=-3$. Whichever rise is proposed, at least two routes disagree with it. A single bad link cannot account for both disagreements. In `diamond_transport`, pass `None` for an unread link and `allow_erasures=True` to leave its route value unobserved.
+In the middle row the triangle on vertices 1, 2 and 3 fails to close. Its faulty side must be 12, 23 or 13. In that order the compatible heights are $(0,3,7,10)$, $(0,3,8,10)$ and $(0,3,8,11)$. Each remaining set of healthy links connects all four vertices, fixing the heights once vertex 0 is grounded. A rise of 4 identifies the faulty link. A rise of 5 still leaves two different repairs.
+
+In the last row a measured zero on 02 supplies a third route, with rise $0-3=-3$. Whichever rise is proposed, at least two routes disagree with it. A single bad link cannot account for both disagreements. In `diamond_transport`, pass `None` for an unread link and `allow_erasures=True` to leave its route value unobserved.
 
 **Why the guarantee is sharp.** Use any nontrivial group and freely varying poses. Remove known erasures. Each surviving link records $T_{uv}=g_v g_u^{-1}$ in this implementation. A reversed traversal uses the inverse and later transports multiply on the left. This convention matters for rotations.
 
