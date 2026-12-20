@@ -43,18 +43,18 @@ noncommutative operator calculus using standard-library arithmetic (`fractions.F
        curved 2-jet acceleration `a = J^(-1)(b - K[J^(-1) w, J^(-1) w])`, and Tamari `C_3 = 5`
        pentagon coherence around a non-associative binary product.
 
-Evaluation Order (Stage Precedence):
-  - Project noisy or corrupted edge transports onto fundamental cycle syndromes (`s = C_fund * y`
-    or `H_c = g_v^(-1) T_c g_u`) FIRST to annihilate unknown vertex gauge potentials `phi` / `g_u`,
-    isolate and subtract sparse edge faults NEXT, and integrate clean tree potentials LAST. Solving
-    normal equations `(B W B^T) phi = B W y` before sparse syndrome decoding smears a localized edge
-    fault across every node in the connected component.
+What can the sensors establish? In the additive examples, every potential
+assignment has zero sum around a cycle. An observed nonzero sum restricts
+the possible faulty edges. Integrating each compatible correction gives
+grounded heights. Least squares can distribute the discrepancy across
+several fitted heights. The height fixed as the reference stays fixed.
 
-Minimal Interface (Calibration & Connectivity Port Budget):
-  - Cographic fault decoding requires `lambda(G) >= 2t + 1` edge-disjoint paths to correct `t`
-    unknown edge faults with `0` vertex reference probes (`K_4` `lambda = 3` -> `t = 1`; `K_6`
-    `lambda = 5` -> `t = 2`). When `lambda(G) = 2t` (e.g. `lambda = 2` on the diamond graph for
-    `t = 1`), `1` direct edge calibration probe across the tied cut resolves the lone ambiguous node.
+With exact healthy links, edge connectivity of at least 2t+1 guarantees a
+unique repair for every report with at most t bad edges. A particular report
+can still fix a height difference outside that guarantee. On the diamond,
+two repairs of (3,7,7,8,4) agree on the rise from 1 to 2 and disagree on
+the height of vertex 3. An independent exact measurement on link 13 settles
+this tie. Other reports can leave different heights unknown.
 """
 
 from __future__ import annotations
@@ -70,6 +70,11 @@ from typing import Dict, List, Optional, Sequence, Set, Tuple
 
 QMat = List[List[Fraction]]
 QVec = List[Fraction]
+
+
+def _require_verification_assertions() -> None:
+    if not __debug__:
+        raise RuntimeError("Verification requires Python assertions; run without -O or PYTHONOPTIMIZE.")
 
 
 # =============================================================================
@@ -414,6 +419,7 @@ def diamond_transport(readings, multiply, inverse, *, allow_erasures=False):
 
 def verify_hodge_and_cographic_fault_decoding() -> Dict[str, object]:
     """Verify Stoer-Wagner cut distance d_min(ker C_fund) = lambda(G) and exact sparse fault repair."""
+    _require_verification_assertions()
     # Check the minimum support against edge connectivity on K4, the diamond and K6.
     k4_edges = [(u, v) for u in range(4) for v in range(u + 1, 4)]
     diamond_edges = [(0, 1), (1, 3), (0, 2), (2, 3), (1, 2)]
@@ -633,6 +639,7 @@ def decode_nonabelian_single_edge_fault(
 
 def verify_nonabelian_gauge_holonomy_and_fault_decoder() -> Dict[str, object]:
     """Verify rational Cayley SO(3, Q), abelian-blind loop curvature, and 6/6 K_4 matrix fault repair."""
+    _require_verification_assertions()
     i3 = qmat_identity(3)
     sample_gibbs = [
         (Fraction(1), Fraction(0), Fraction(0)),
@@ -822,6 +829,7 @@ def eval_prod(vals: Sequence[Fraction]) -> Fraction:
 
 def verify_endomap_operator_cube_and_tamari_pentagon() -> Dict[str, object]:
     """Verify functional-carry det law, 2^k-1 noncommutative operator cube, 2-jet, and Tamari C_3 = 5."""
+    _require_verification_assertions()
     # 3A. Functional-carry endomap: 3-cycle [2,2,2] (det = 8 - 1 = 7) + transient tail:
     res_cyc3 = solve_functional_carry_endomap(
         [Fraction(2), Fraction(2), Fraction(2)],
@@ -1040,6 +1048,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument("--json", action="store_true", help="Emit JSON verification report.")
     args = parser.parse_args(argv)
 
+    try:
+        _require_verification_assertions()
+    except RuntimeError as error:
+        parser.exit(1, f"{error}\n")
     report = run_all_verifications()
     if args.json:
         print(json.dumps(report, indent=2))
