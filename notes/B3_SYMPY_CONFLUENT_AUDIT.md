@@ -27,6 +27,20 @@ Here $D_kP(z)$ is the Taylor coefficient of the polynomial at $z$, not a divided
 
 A direct exact implementation, \`rational_interpolate_bounded_jets\` in [the existing demonstrator](../verify/coalescing_nodes_divided_differences.py), uses rectangular rational row reduction, polynomial cancellation, and a final independent jet check. A true degree-(1,2) law can be recovered with degree bounds (3,4) from mixed distinct and repeated nodes even though the monic fixed-degree system has redundant polynomial factors. Polynomials, constants and zero fall under the same calculation. This extends the fixed-degree confluent proposal rather than claiming that a failure of its square system is itself a pole. No upstream pull request is made without the existing review gate.
 
+### Positive support without a supplied pole count
+
+A positive Stieltjes scene $R(x)=\int (x+\lambda)^{-1}d\mu(\lambda)$ on $\lambda\ge0$ permits unknown, even infinite support. Read consecutive Taylor jets $y_{i,k}=R^{(k)}(x_i)/k!$ at arbitrary positive nodes $x_i$, with multiplicities $n_i$ and $N=\sum_i n_i$. Let $Q(\lambda)=\prod_i(\lambda+x_i)^{n_i}$ and $Q_i=Q/(\lambda+x_i)^{n_i}$. The first $N$ polynomial moments of $d\rho=d\mu/Q$ are
+
+$$s_r=\sum_i\sum_{k=0}^{n_i-1}(-1)^k y_{i,k}\,
+D_{n_i-1-k}\left(\lambda^r/Q_i(\lambda)\right)\big|_{\lambda=-x_i},
+\qquad 0\le r<N.$$
+
+The partial fraction expansion of $\lambda^r/Q$ has these local Taylor coefficients: subtract all the principal parts and the remaining proper rational function has no poles, hence is zero. The original normalized derivatives equal $(-1)^k\int(\lambda+x_i)^{-k-1}d\mu$, by differentiation under the integral (positive nodes bound each derivative by a constant times the finite original integral). Substitution proves the formula even at repeated nodes. It reduces to the [arbitrary distinct-node identity](https://github.com/TheCosmicPattern/axioms/blob/main/axioms/residual_closure.md#an-unknown-positive-stieltjes-support-can-be-read-from-arbitrary-sampling-locations).
+
+For $h=\lfloor(N+1)/2\rfloor$, the matrix $(s_{i+j})_{i,j<h}$ has rank equal to the support size whenever deficient, because its kernel consists of polynomials vanishing on the actual positive support. The first zero Gram pivot gives the minimum-degree monic annihilating polynomial. For rational roots, solve the Vandermonde moment equations for weights of $\rho$, multiply by $Q(\lambda)$ to obtain weights of $\mu$, and check every original derivative. A positive finite fit of fewer than $h$ atoms is unique among **all** positive measures, without a competitor support bound. A full-rank moment matrix by itself does not establish feasibility. An annihilator with nonrational roots requires real-root/weight validation before a positive support can be claimed.
+
+The existing demonstrator's \`positive_stieltjes_support\` implements precisely this with rational arithmetic and actual mixed or repeated observations. It also corrects the rational-root extractor so that a root at zero cannot hide other nonzero rational roots. The classical [rational moment problem](https://lirias.kuleuven.be/1946219) supplies context; the present return is an exact, implementable certificate in the actual confluent reading scene.
+
 ## 2. Minimal PR Plan (Zero Jargon, Classical Citations Only)
 
 1. **PR-1 (`sympy/sympy` `sympy.polys.polyfuncs`):** Add `divided_difference_poly(f, nodes)` using `complete_homogeneous_h` (citing Carl de Boor, *Surveys in Approximation Theory* 2005) — ~25 lines, exact over `ZZ`/`QQ`, zero `0/0` division when nodes coalesce.
