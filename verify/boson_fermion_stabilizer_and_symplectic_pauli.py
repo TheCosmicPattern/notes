@@ -382,6 +382,18 @@ def verify_infinite_fock_bose_fermi_syndrome_equivalence() -> Dict[str, object]:
         probs_fermi = [zf / fermi_total_z for zf in z_fermi]
         assert probs_bose == probs_fermi and sum(probs_bose) == Fraction(1)
 
+
+        # Recover exact grouped attenuation directly from normalized syndrome masses.
+        chars = [sum(((-1 if _parity(a & s) else 1) * p
+                      for s, p in enumerate(probs_bose)), Fraction(0))
+                 for a in range(1 << r_bits)]
+        assert all(c > 0 for c in chars)
+        for h in range(1, 1 << r_bits):
+            group = math.prod((1-q)/(1+q) for label, q in zip(col_labels, qs) if label == h)
+            numerator = math.prod(chars[a] for a in range(1 << r_bits) if _parity(a & h))
+            denominator = math.prod(chars[a] for a in range(1 << r_bits) if not _parity(a & h))
+            assert numerator == denominator * group ** (1 << (r_bits-1))
+
         # Scope guard witness: mean total occupation differs strictly whenever any q_i > 0:
         mean_n_bose = sum((q / (1 - q) for q in qs), Fraction(0))
         mean_eps_fermi = sum((q / (1 + q) for q in qs), Fraction(0))
@@ -414,6 +426,27 @@ def verify_infinite_fock_bose_fermi_syndrome_equivalence() -> Dict[str, object]:
 
     p743_probs = res_743["probs"]
     assert isinstance(p743_probs, list)
+
+
+    # Distinct physical modes can share a nonzero syndrome column; zero columns are unread.
+    qs_shared = (Fraction(1, 3), Fraction(1, 2), Fraction(1, 5), Fraction(1, 4), Fraction(3, 7))
+    labels = (2, 1, 3, 2, 0)
+    shared = check_code_instance(labels, 2, qs_shared)
+    rival = check_code_instance(labels, 2, (Fraction(0), Fraction(1, 2), Fraction(1, 5),
+                                             Fraction(7, 13), Fraction(0)))
+    assert shared["probs"] == rival["probs"]
+    chars = [sum(((-1 if _parity(a & s) else 1)*p for s, p in enumerate(shared["probs"])),
+                 Fraction(0)) for a in range(4)]
+    assert chars == [1, Fraction(2, 9), Fraction(1, 5), Fraction(1, 10)]
+    # Compare truncated with full character products: only hot, odd-cut, read modes can change them.
+    for cuts in ((2, 2, 2, 2, 3), (2, 3, 2, 2, 2), (3, 3, 2, 2, 3)):
+        factors = []
+        for q, cutoff in zip(qs_shared, cuts):
+            norm = sum((q**j for j in range(cutoff)), Fraction(0))
+            factors.append(sum(((-1)**j*q**j for j in range(cutoff)), Fraction(0))/norm)
+        truncated = [math.prod(f for f, h in zip(factors, labels) if _parity(a & h)) for a in range(4)]
+        assert (truncated != chars) == any(q > 0 and cutoff % 2 and h
+                                          for q, cutoff, h in zip(qs_shared, cuts, labels))
 
     # Wrapped Modulo-L Photon-Remainder Thermometry & Quantum-Efficiency Thinning Inverse
     wrapped_thermometry_checks = 0
