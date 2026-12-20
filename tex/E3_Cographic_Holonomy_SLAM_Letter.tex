@@ -22,10 +22,10 @@
 \begin{document}
 
 \begin{abstract}
-In distributed sensor networks and 3D pose-graph Simultaneous Localization and Mapping (SLAM), solving the $L^2$ normal equations $(B W B^\top)\phi = B W y$ before isolating sparse edge corruptions smears a single faulty loop-closure measurement across every node of the connected component. We establish a syndrome-first fault-isolation architecture by projecting edge observations onto the fundamental cycle space---the orthogonal complement of the node-potential cut space---prior to state estimation:
+A faulty relative measurement can shift several estimated poses in a sensor network. Which poses can still be trusted? We compare the measurements around closed paths and establish the following results for pose-graph simultaneous localization and mapping (SLAM):
 (1) for abelian edge differences $y = B^\top \phi + e$, the fundamental cycle syndrome $s = C_{\mathrm{fund}} y = C_{\mathrm{fund}} e$ annihilates all node potentials identically, and the minimum Hamming distance of the rational syndrome kernel $\ker_{\mathbb{Q}}(C_{\mathrm{fund}}) = \operatorname{im}_{\mathbb{Q}}(B^\top)$ equals the global edge connectivity $\lambda(G)$ (computable via Stoer--Wagner min-cut), guaranteeing unique recovery of any fault pattern with $2|\operatorname{supp}(e)| < \lambda(G)$ with zero $L^2$ smearing;
 (2) for non-abelian 3D rotations $T_e \in \mathrm{SO}(3)$, evaluating rooted fundamental-cycle holonomies $H_c = g_v^{-1} T_{u\to v} g_u$ along a spanning tree $T$ gives every tree and chord edge a unique fundamental cut signature whenever $\lambda(G) \ge 3$, enabling exact single-fault localization and float-free rational Cayley $\mathrm{SO}(3,\mathbb{Q})$ recovery via alternate-tree switching $T_{\mathrm{alt}} = (T \setminus \{e^*\}) \cup \{c_{\mathrm{wit}}\}$; and
-(3) in a $20$-node, $30$-edge 3D pose-graph SLAM benchmark under $1.0^\circ$ isotropic Gaussian rotation noise on all $30$ edges plus a $45^\circ$ corrupted edge on any tree or chord edge, cographic cut-signature decoding achieves $100/100$ ($100\%$) exact outlier isolation and reduces mean worst-case node orientation error by $11.6\times$ ($19.02^\circ \to 1.64^\circ$) relative to $L^2$ Gauss--Newton.
+(3) a separate simulation report describes $100$ noisy trials on a $20$-node pose graph. The reported errors and the records needed to reproduce them are given below.
 \end{abstract}
 
 \maketitle
@@ -36,9 +36,9 @@ Let $G = (V, E)$ be a connected directed graph with $|V| = n$ vertices, $|E| = m
 \begin{equation}\label{eq:abelian_obs}
 y \;=\; B^\top \phi + e + \eta \;\in\; \mathbb{R}^m,
 \end{equation}
-where $\phi \in \mathbb{R}^n$ are unknown node potentials, $e \in \mathbb{R}^m$ is a sparse vector of gross edge faults, and $\eta$ is small background sensor noise. Standard least-squares estimation projects $y$ directly onto the cut space $\operatorname{im}(B^\top)$ via the Moore--Penrose pseudoinverse $\hat{\phi}_{L^2} = (B B^\top)^\dagger B y$. Because the projection matrix $P_{\mathrm{cut}} = B^\top (B B^\top)^\dagger B$ is dense across every cycle of $G$, a single nonzero fault $e_{k} \neq 0$ biases $\hat{\phi}_{L^2}$ at every vertex in the $2$-connected component containing $k$.
+Here $\phi$ contains the node potentials, $e$ the sparse gross errors, and $\eta$ the background noise. For equal weights, the least-squares estimate with mean-zero gauge is $\hat{\phi}=(B B^\top)^\dagger B y$. Errors can spread beyond the measured difference. On a triangle with all true heights zero, add one unit to the reading from vertex 0 to vertex 1. Least squares gives heights $(-1/3,1/3,0)$: two estimates shift and the third stays exact.
 
-To prevent this smearing, the order of operations must be reversed: one must first project $y$ onto the \emph{excluded orthogonal complement} of the cut space---the cycle space $\ker(B)$---where the unknown node potentials $\phi$ vanish identically.
+Summing the directed readings around a closed path cancels the true height differences. This leaves a test of the measurements before assigning an error to any particular edge.
 
 \section{Cographic Cut-Distance Guarantee and Boundary Cut-Coset Certification}
 
@@ -55,7 +55,7 @@ Let $G = (V, E)$ be a connected graph with global edge connectivity $\lambda(G)$
 d_{\min}\bigl(\ker_{\mathbb{Q}} C_{\mathrm{fund}}\bigr) \;:=\; \min\bigl\{\|\xi\|_0 : \xi \in \ker_{\mathbb{Q}}(C_{\mathrm{fund}}) \setminus \{0\}\bigr\} \;=\; \lambda(G).
 \end{equation}
 \item Consequently, for any noiseless fault vector $e \in \mathbb{Q}^m$ ($\eta = 0$) satisfying $2\|e\|_0 < \lambda(G)$, $e$ is the unique vector of Hamming weight $\le \lfloor(\lambda(G)-1)/2\rfloor$ satisfying $C_{\mathrm{fund}} e = s := C_{\mathrm{fund}} y$. Subtracting $e$ before solving $B^\top \phi = y - e$ recovers $\phi$ (up to the global gauge $\mathbf{1}_n$) with zero $L^2$ smearing.
-\item \textbf{Boundary Cut-Coset Certification ($2\|e\|_0 = \lambda(G)$):} When $\|e\|_0 = \lambda(G)/2$ (for example, a single-edge fault on a graph with a $2$-edge cut $\delta(S) = \{e_1, e_2\}$, $\lambda(G) = 2$), the syndrome coset $\{e' : C_{\mathrm{fund}} e' = s,\, \|e'\|_0 = 1\}$ has support contained strictly inside $\delta(S)$. Every vertex pair $(i, j)$ not separated by $\delta(S)$ has identical potential difference $\phi_j - \phi_i$ across all minimal syndrome solutions, certifying unaffected subnetwork potentials exactly even when the fault's edge within $\delta(S)$ is tied.
+\item \textbf{Boundary certification.} At $2t=\lambda(G)$, distinct explanations of one syndrome with at most $t$ faults each have disjoint supports of size $t$. Their union is a minimum cut. A potential difference is certified exactly when none of the cuts from competing explanations separates its vertices.
 \end{enumerate}
 \end{theorem}
 
@@ -63,9 +63,13 @@ d_{\min}\bigl(\ker_{\mathbb{Q}} C_{\mathrm{fund}}\bigr) \;:=\; \min\bigl\{\|\xi\
 By \eqref{eq:exact_cographic}, $\operatorname{rank}(B^\top) = n - 1$ and $\operatorname{rank}(C_{\mathrm{fund}}) = m - n + 1$, so $C_{\mathrm{fund}} B^\top = 0$ implies $\ker_{\mathbb{Q}}(C_{\mathrm{fund}}) = \operatorname{im}_{\mathbb{Q}}(B^\top)$. For any non-empty proper vertex subset $S \subsetneq V$, the indicator vector $\mathbf{1}_S \in \mathbb{Q}^n$ produces the signed cut vector $B^\top \mathbf{1}_S$ of Hamming weight $|\delta(S)| \ge \lambda(G)$, so $d_{\min}(\operatorname{im}_{\mathbb{Q}} B^\top) \le \lambda(G)$. Conversely, for any non-zero $\xi = B^\top \phi \in \operatorname{im}_{\mathbb{Q}}(B^\top)$, since $\phi$ is not constant on $V$, choosing any threshold $\tau$ separating $\min_v \phi_v$ from $\max_v \phi_v$ defines a non-empty cut $S_\tau = \{v \in V : \phi_v \le \tau\}$ such that $\xi_e = \phi_v - \phi_u \neq 0$ on every edge $e \in \delta(S_\tau)$; hence $\|\xi\|_0 \ge |\delta(S_\tau)| \ge \lambda(G)$, proving \eqref{eq:dmin_cut}. Standard minimum-distance coset decoding then yields claims (2) and (3).
 \end{proof}
 
+Indeed, the difference of two such fault vectors is a nonzero gradient with support at most $2t$. Equality forces disjointness. Every nontrivial threshold cut of its potential lies in this support and therefore equals it. Three distinct potential levels would give distinct cuts in a connected graph. Thus the change is a single nonzero step across the cut. Different competitors may induce different cuts. On an oriented triangle, a unit cycle discrepancy admits a unit fault on any one of the three edges. Choosing just one cut would certify a spurious difference.
+
+Beyond that bound even noisy least squares can tie exactly. With a free relative translation across a cut of size three, deleting any two crossing observations leaves the third exactly satisfiable by that translation. The minimized internal residual is identical for all three choices. Reporting only the first numerical minimizer obscures this ambiguity.
+
 \section{Non-Abelian $\mathrm{SO}(3,\mathbb{Q})$ Loop-Holonomy Isolation and Noisy 3D SLAM Benchmark}
 
-In 3D pose-graph SLAM, each directed edge $e = (u \to v) \in E$ carries a relative rotation measurement $T_e^{\mathrm{obs}} \in \mathrm{SO}(3)$ modeling $g_v g_u^{-1}$. Because $\mathrm{SO}(3)$ is non-abelian, we parameterize exact rational rotations without floating-point drift via the bijective Cayley map on skew-symmetric matrices $[v]_\times$ ($v \in \mathbb{Q}^3$):
+In a 3D pose graph, an edge $u\to v$ measures the relative rotation $g_v g_u^{-1}$. The exact examples use rational rotation matrices. Apart from half-turns these have Cayley coordinates $v\in\mathbb{Q}^3$, with $[v]_\times$ the skew-symmetric matrix for the cross product. A half-turn such as $\operatorname{diag}(1,-1,-1)$ is a valid rotation even though its inverse coordinate has zero denominator $1+\operatorname{tr}R$. Matrix multiplication still represents its action. On the Cayley chart the matrix is
 \begin{equation}\label{eq:cayley_so3}
 R(v) \;=\; (I_3 - [v]_\times)^{-1}(I_3 + [v]_\times) \;=\; \frac{(1 - \|v\|^2)I_3 + 2[v]_\times + 2 v v^\top}{1 + \|v\|^2} \;\in\; \mathrm{SO}(3, \mathbb{Q}).
 \end{equation}
@@ -90,7 +94,7 @@ For two distinct chords $c_1, c_2 \in E \setminus T$, $|\Sigma_T(c_i)| = 1$ give
 
 \begin{table}[ht]
 \centering
-\caption{Exact cographic and $\mathrm{SO}(3,\mathbb{Q})$ verification across $K_4$ ($\lambda=3$), $K_6$ ($\lambda=5$), the diamond graph ($\lambda=2$ boundary tie), and a $20$-node, $30$-edge 3D pose-graph SLAM stress test ($100$ trials with $1.0^\circ$ isotropic Gaussian jitter on all $30$ edges plus one $45^\circ$ corrupted edge on any tree or chord edge).}
+\caption{Exact examples with rational measurements. Each row states what can be recovered for the indicated faults. In the diamond, two heights agree across all compatible repairs.}
 \label{tab:slam_results}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
@@ -102,12 +106,13 @@ Abelian $K_4$ ($4$n, $6$e) & $3$ & $6/6$ $1$-edge faults & Smears $3/3$ nodes & 
 Abelian $K_6$ ($6$n, $15$e) & $5$ & $2$-edge rational fault & Pollutes $5/5$ nodes & \textbf{Exact $2$-fault recovery} \\
 Diamond ($4$n, $5$e) & $2$ & $1$-edge on $2$-cut & Smears $\phi_{1,2}{\to}(\frac{29}{8},\frac{51}{8})$ & \textbf{Certifies $\phi_{1,2}=(3,7)$} \\
 Cayley $\mathrm{SO}(3,\mathbb{Q})$ $K_4$ & $3$ & $6/6$ tree/chord & Nonlinear $L^2$ smears & \textbf{$6/6$ exact matrix repair} \\
-\textbf{$20$-Node SLAM ($30$e)} & $3$ & \textbf{$1^\circ$ jitter + $45^\circ$} & \textbf{$19.02^\circ$ max err} & \textbf{$100/100$ ($1.64^\circ$)} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:slam_results} summarizes both the exact rational benchmarks and the $100$-trial noisy 3D pose-graph SLAM evaluation (where active holonomy chords are thresholded at $\tau = 3\sqrt{L_{\max}}\,\sigma$ above the $1.0^\circ$ per-edge Gaussian noise floor and matched by Hamming distance to the $30$ unique cut signatures $\Sigma_T(e)$ before pruning $e^*$ and running Gauss--Newton on the clean subgraph).
+\paragraph{Noisy rotations on a larger graph.} The original simulation report used a $20$-node ring with ten additional links. It describes $1^\circ$ Gaussian rotation jitter and one $45^\circ$ outlier per trial, placed on a tree edge or a chord. The reported method thresholded cycle angles at $3\sqrt{L_{\max}}\,\sigma$, compared the active cycles with the thirty edge signatures, removed the selected edge and fitted the remaining rotations by Gauss--Newton.
+
+The report records $100$ correct edge identifications in $100$ trials. Its error statistic takes the largest vertex orientation error in each trial, then averages those maxima: $19.02^\circ$ for ordinary Gauss--Newton and $1.64^\circ$ after edge removal. Their ratio rounds to $11.6$. The published materials give these aggregate figures. Independent reproduction requires the trial inputs or their generator, the fitting configuration and the trial-level outputs. The exact examples in Table~\ref{tab:slam_results} exercise a different experiment.
 
 \begin{thebibliography}{9}
 \bibitem{Stoer1997} M.~Stoer and F.~Wagner, \emph{A simple min-cut algorithm}, J.\ ACM \textbf{44}(4), 585--591 (1997).

@@ -16,7 +16,7 @@ For additive potentials the cycle sum $s = C_{\mathrm{fund}} y = C_{\mathrm{fund
    - $K_4$ ($\lambda = 3$, radius $1$): `6/6` single-edge faults recovered exact.
    - $K_6$ ($\lambda = 5$, radius $2$): simultaneous 2-edge rational faults recovered exact while $L^2$ Hodge pollutes `5/5` non-root nodes.
    - Diamond ($\lambda = 2$, boundary tie): even when single-fault localization ties across a 2-edge cut, cographic cut-coset intersection certifies unaffected subnetwork potentials ($\phi_1 = 3, \phi_2 = 7$) bit-exact while $L^2$ smears them to `29/8` and `51/8`.
-2. **Non-Abelian $\mathrm{SO}(3)$ Alternate-Spanning-Tree Repair:** On any graph with $\lambda(G) \ge 3$, every edge (both tree edges and chords) has a **unique fundamental cut signature** (the set of chords whose fundamental cycle contains that edge). Matching active non-identity holonomy chords $\{c : \angle H_c > \tau\}$ against the cut-signature table isolates the corrupted edge $e^*$; swapping $e^*$ out for a witness chord forms an uncorrupted alternate spanning tree $F_{\mathrm{alt}} = (T \setminus \{e^*\}) \cup \{c_{\mathrm{wit}}\}$ that reconstructs $T_{e^*}^{\mathrm{true}}$ and exact $\Delta = T_{e^*}^{\mathrm{obs}} (T_{e^*}^{\mathrm{true}})^{-1}$ (`6/6` exact on $K_4$ via float-free rational Cayley $\mathrm{SO}(3, \mathbb{Q})$).
+2. **Which rotation measurement is wrong?** Consider one faulty edge, with all other rotations exact. Each chord closes a loop through the spanning tree. The loops with $H_c\ne I$ are exactly those that traverse the faulty edge. When $\lambda(G)\ge3$, each edge belongs to a different set of these loops, so this set identifies the fault. If the edge is a chord, the original tree is already healthy. If it is a tree edge, replace it with a chord from one of the affected loops. Rotations along the healthy tree give the true reading and the multiplicative error $\Delta=T_{e^*}^{\mathrm{obs}}(T_{e^*}^{\mathrm{true}})^{-1}$. On $K_4$, the verifier recovers the exact matrix on all six possible faulty edges.
 
 ---
 
@@ -63,11 +63,13 @@ For reversible affine pair relations on a connected residue graph, one may elimi
 
 ## 2. Noisy 20-node pose graph
 
-To test real-world robustness beyond exact rational graphs, we constructed a **20-node 3D pose graph** (`30` edges: 20-node odometry ring + 10 cross loop-closures, `30/30` unique fundamental cut signatures) with **`1.0°` isotropic Gaussian rotation jitter on EVERY healthy edge** plus one random **`45°` corrupted edge** (randomly placed on either a tree edge or a loop-closure chord) across `100` trials:
+The original simulation report describes a ring of 20 poses with ten additional links. All 30 links had distinct cycle signatures. Across 100 trials, the report describes 1° isotropic Gaussian rotation jitter and one randomly placed 45° outlier on a tree edge or a chord. The table gives its reported aggregate results.
 
 | Metric (`100` Noisy 3D Trials, `1°` Healthy Jitter + `45°` Outlier) | Standard $L^2$ Gauss–Newton | Cographic Loop-Holonomy Isolation + Pruned GN |
 | :--- | :---: | :---: |
 | **Exact Outlier Edge Isolation Rate** | N/A (smears globally) | **`100 / 100` (`100.0%`)** |
 | **Mean Worst-Case Pose Error across 20 Nodes** | `19.02°` | **`1.64°` (`11.6×` reduction)** |
 
-*Honest scope guard:* Single-outlier cut-signature isolation requires $\lambda(G) \ge 3$ and outlier magnitude well above the $\sqrt{L}\,\sigma$ healthy-cycle noise floor (e.g., $\theta_{\mathrm{out}} > 3\sqrt{L_{\max}}\sigma$). Multi-outlier SLAM graphs combine cographic cut-signature pruning with `PCM` / Graduated Non-Convexity.
+For each trial the error is the largest orientation error among its 20 poses. The table reports the mean of those 100 maxima. Dividing the two printed means gives 11.6 to one decimal place. Reproducing either mean requires the trial inputs or generator, the fit settings and the individual trial outputs. The accompanying rational verifier checks the small graphs above.
+
+The reported isolation rule uses a cycle-angle threshold of $3\sqrt{L_{\max}}\,\sigma$. With noisy measurements, the exact single-fault theorem alone gives no success probability for that threshold. Several outliers would require a separate evaluation, for example with pairwise consistency maximization or graduated non-convexity.
