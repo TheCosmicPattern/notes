@@ -32,6 +32,18 @@ function test_nordic_rectangular_bbp_shrink()
     noise_free = [realmin; 1; realmax];
     assert(isequal(nordic_rectangular_bbp_shrink(noise_free, 16, 9, 0), noise_free));
 
+    % A missing measurement must not be reported as a measured value below threshold.
+    [empty_values, empty_info] = nordic_rectangular_bbp_shrink([], 16, 9, 1);
+    assert(isempty(empty_values) && isequal(empty_info.kept_count, 0));
+    [~, integer_dims] = nordic_rectangular_bbp_shrink(s, uint16(16), uint16(9), 1);
+    assert(isequal(integer_dims.aspect_ratio, 9 / 16));
+    assert_rejected({[8, NaN], 16, 9, 1}, 'InvalidSingularValues');
+    assert_rejected({Inf, 16, 9, 1}, 'InvalidSingularValues');
+    assert_rejected({ones(2), 16, 9, 1}, 'InvalidSingularValues');
+    assert_rejected({8, Inf, 9, 1}, 'InvalidDimensions');
+    assert_rejected({8, 16, '9', 1}, 'InvalidDimensions');
+    assert_rejected({8, 16, 9, NaN}, 'InvalidSigma');
+
     % Aspect-ratio invariance check at 512 x 48
     [~, info_vaso] = nordic_rectangular_bbp_shrink([80.0, 10.0], 512, 48, 1.0);
     expected_ratio = sqrt(48 / 512);
@@ -39,4 +51,14 @@ function test_nordic_rectangular_bbp_shrink()
 
     fprintf('test_nordic_rectangular_bbp_shrink: PASS (eta=%.6f, sq_bias=%.4f)\n', ...
             s_shrunk(1), info.max_square_bias_removed_sq);
+end
+
+function assert_rejected(inputs, reason)
+    try
+        nordic_rectangular_bbp_shrink(inputs{:});
+    catch err
+        assert(strcmp(err.identifier, ['nordic_rectangular_bbp_shrink:', reason]));
+        return
+    end
+    error('Expected rejection: %s', reason);
 end
