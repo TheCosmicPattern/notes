@@ -450,6 +450,19 @@ def verify_infinite_fock_bose_fermi_syndrome_equivalence() -> Dict[str, object]:
 
     # Wrapped Modulo-L Photon-Remainder Thermometry & Quantum-Efficiency Thinning Inverse
     wrapped_thermometry_checks = 0
+    # Different moduli at two unknown energies with known separation.
+    # Build both distributions from their geometric masses. A common
+    # change of the energy levels changes each ratio but cancels in theirs.
+    for unit_weight in (Fraction(1, 2), Fraction(1, 3)):
+        for energy in (1, 2, 4):
+            for spacing in (1, 3):
+                ratios = []
+                for level, modulus in ((energy, 3), (energy + spacing, 5)):
+                    weights = [unit_weight ** (level * r) for r in range(modulus)]
+                    total = sum(weights)
+                    first, second = weights[0] / total, weights[1] / total
+                    ratios.append(second / first)
+                assert ratios[1] / ratios[0] == unit_weight ** spacing
     for q_src in (Fraction(0), Fraction(1, 7), Fraction(2, 3), Fraction(9, 10)):
         for l_wrap in range(1, 8):
             h_l_q = sum((q_src ** r_rem for r_rem in range(l_wrap)), Fraction(0))
