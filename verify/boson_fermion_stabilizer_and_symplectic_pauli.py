@@ -856,6 +856,18 @@ def construct_xg_operator(f_vec: QVec, w_vec: QVec, g_mat: QMat) -> Tuple[QMat, 
     return x_g, s_tr, n_prod
 
 
+def signal_from_three_differences(
+    d_zero: Fraction, d_quarter: Fraction, d_half: Fraction, lo_magnitude: Fraction
+) -> QComplex:
+    """Recover the field from differences at 0, pi/2 and pi with fixed port offsets."""
+    if lo_magnitude <= 0:
+        raise ValueError("The oscillator magnitude must be positive")
+    return (
+        (d_zero - d_half) / (4 * lo_magnitude),
+        (2 * d_quarter - d_zero - d_half) / (4 * lo_magnitude),
+    )
+
+
 def homodyne_port_sum_self_calibration(
     sig_a: QComplex,
     lo_b: Fraction,
@@ -981,6 +993,20 @@ def verify_spin1_homodyne_and_coherence_loops() -> Dict[str, object]:
         three = homodyne_port_sum_self_calibration(signal, Fraction(1), drift, measure_opposite_phase=True)
         assert three["phase_readings"] == [*two["phase_readings"], opposite]
         assert three["blind_calibrated_eps"] == drift and three["recovered_A_blind"] == signal
+    # Compute the ports from the field independently of the reconstruction.
+    oscillator = Fraction(2)
+    phases = [(oscillator, 0), (0, oscillator), (-oscillator, 0)]
+    for real, imag in [(0, 0), (1, 1), (-2, 3), (1, -1)]:
+        differences = []
+        for bx, by in phases:
+            plus = Fraction(5, 8) * ((real + bx)**2 + (imag + by)**2) + Fraction(3, 5)
+            minus = Fraction(3, 8) * ((real - bx)**2 + (imag - by)**2) - Fraction(1, 8)
+            differences.append(plus - minus)
+        assert signal_from_three_differences(*differences, oscillator) == (real, imag)
+    # Errors in the two ports can change by one unit each between shots.
+    # Maximal error in the real quadrature leaves less freedom in the imaginary one.
+    assert signal_from_three_differences(2, 2, -2, Fraction(1)) == (1, 1)
+    assert signal_from_three_differences(-2, 2, -2, Fraction(1)) == (0, 2)
     # Exact Pythagorean unitary U = (1/5) * [[3, 4i], [4i, 3]] (U * U^dagger == I_2):
     u_net: List[List[QComplex]] = [
         [(Fraction(3, 5), Fraction(0)), (Fraction(0), Fraction(4, 5))],

@@ -141,6 +141,19 @@ For unknown gain imbalance, hold the signal, gains and oscillator magnitude $B>0
 An additional measurement at $\pi$ suffices for every signal in this model. The three true differences are $2B\Re a,2B\Im a,-2B\Re a$. Their measured counterparts share the same additive offset. If all three agree, $a=0$, so $S_{\mathrm{meas}}=B^2>0$ and $\varepsilon=D_{\mathrm{meas}}/S_{\mathrm{meas}}$. Otherwise the ratio of changes applies. In the two examples above, the third readings are respectively $(1/4,1)$ and $(-7/4,2)$.
 \end{proposition}
 
+\paragraph{What if each port has an unknown baseline?}
+Add a constant $b_+$ and $b_-$ to the respective measured ports. Write $D_0,D_q,D_h$ for the measured differences at $0,\pi/2,\pi$. Each contains the same term $\varepsilon(|a|^2+B^2)+b_+-b_-$. Thus the field itself is available even without a gain estimate:
+\[
+ \Re a=(D_0-D_h)/(4B),\qquad \Im a=(2D_q-D_0-D_h)/(4B).
+\]
+For a nonzero field some phase differences disagree, and the slope of measured sum against difference still gives the gain imbalance. At zero field and $B=1$, both ports read $(5/8,3/8)$ for imbalance $1/4$ with zero baselines or $-1/4$ with baselines $(1/4,-1/4)$. Repeating phases cannot distinguish these gains. Changing the known oscillator intensity while keeping the baselines fixed can: the change in measured difference is $\varepsilon$ times the change in $B^2$.
+
+If each port also has an independently variable additive error in $[-\eta,\eta]$ at each shot, the exact joint error region for the displayed field estimate is
+\[
+ |{\delta\Re a}|\le\eta/B,\qquad |{\delta\Re a}|+|{\delta\Im a}|\le 2\eta/B .
+\]
+Indeed the three difference errors range independently over $[-2\eta,2\eta]$. For requested errors $u=\delta\Re a,v=\delta\Im a$, their values at $0,\pi,\pi/2$ must be $m+2Bu,m-2Bu,m+2Bv$ for some common $m$. Such a translation fits the interval exactly when the three offsets span at most $4\eta$, giving the two inequalities. This describes the stated estimator using differences alone.
+
 \begin{proposition}[Contragredient Symplectic $256 = 136 + 120$ Pauli Split]\label{prop:pauli_split}
 On the $4$-qubit Hilbert space $(\mathbb{C}^2)^{\otimes 4}$, the $256$ Hermitian phase-corrected Pauli operators $P(x, \alpha) = i^{x \cdot \alpha \bmod 2} X^x Z^\alpha$ ($x, \alpha \in \mathbb{F}_2^4$) partition under the contragredient action $(x, \alpha) \mapsto (M x, (M^{-1})^\top \alpha)$ of every $M \in \mathrm{GL}_4(\mathbb{F}_2)$ (including the order-$6$ three-generation permutation matrix) into two invariant parity sectors determined by the canonical inner product $x \cdot \alpha \bmod 2$:
 \begin{itemize}
