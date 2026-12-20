@@ -38,9 +38,7 @@ For seven modes and three parity checks, a cutoff of six states admits 279,936 o
 
 For the stated independent geometric modes, write $h_j$ for the actual column of $H$, $d_j=(1-x_j)/(1+x_j)\in(0,1]$, and let $\chi(a)=\sum_s(-1)^{a\cdot s}\Pr(s)$. Independence gives $\chi(a)=\prod_{j:a\cdot h_j=1}d_j>0$. For each nonzero column value $h$, the whole syndrome distribution recovers exactly the group attenuation $D_h=\prod_{j:h_j=h}d_j$:
 
-$$D_h^{\,2^{r-1}}=
-\frac{\prod_{a:a\cdot h=1}\chi(a)}
-     {\prod_{a:a\cdot h=0}\chi(a)}.$$
+$$D_h^{\,2^{r-1}}=\frac{\prod_{a:a\cdot h=1}\chi(a)}{\prod_{a:a\cdot h=0}\chi(a)}.$$
 
 Indeed the exponent of a factor $d_j$ on the right is $\sum_{a:a\cdot h_j=1}(2\mathbf1_{a\cdot h=1}-1)$, equal to $2^{r-1}$ if $h_j=h$, zero otherwise (distinct nonzero linear forms take their four joint values equally often). The positive root is unique. If each nonzero column occurs once, each such $x_j=(1-D_h)/(1+D_h)$ is determined. For a repeated column with $D_h<1$, different assignments of fugacities give the same product. At $D_h=1$ every factor must be one, so every mode in that group is cold. Zero columns are invisible to the syndrome. Conversely equality of every $D_h$ gives equality of the complete distribution by the character formula. The reconstruction is exact even though no individual Fock quotient was measured. If a common inverse temperature and fixed known positive frequencies are actually supplied as the admissible thermodynamic family, $d_j=\tanh(\beta\omega_j/2)$ and every nonempty group product increases strictly with finite $\beta>0$ from zero to one. One attained nontrivial group product then determines that shared inverse temperature; all other groups must agree. The freely varying fugacity witnesses below concern independent admissible fugacities (or unspecified mode frequencies), not arbitrary choices at a fixed known spectrum and common temperature.
 
