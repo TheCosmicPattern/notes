@@ -29,7 +29,8 @@ jobs:
       - name: Run standalone exact Python verifiers & bytecode check
         run: |
           make check
-          bad=$(git ls-files | grep -E '(\.pyc|__pycache__|\.pdf$|^build/)' || true)
+          git ls-files --error-unmatch -- .github/workflows/verify.yml > /dev/null
+          bad=$(git ls-files -- '*.pyc*' '*__pycache__*' '*.pdf' 'build/**')
           if [ -n "$bad" ]; then echo "tracked build artifacts found: $bad"; exit 1; fi
 
   python-39-oldest:
