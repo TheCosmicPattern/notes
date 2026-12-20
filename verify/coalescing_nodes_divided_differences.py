@@ -454,8 +454,9 @@ def positive_stieltjes_support(jet_readings):
     Each x>0 supplies consecutive normalized derivatives R^(j)(x)/j!.
     Deficient positive moment rank forces finite support even against infinite
     positive competitors. Return an unconditional uniqueness certificate only
-    after positive rational locations/masses reproduce every supplied jet.
-    Otherwise the polynomial or rank bound is conditional on a positive measure.
+    after the attained Gram kernel and shifted positivity establish feasibility.
+    Rational atoms are explicit; algebraic atoms use their moment polynomial
+    and Gram form. Full rank alone remains conditional.
     """
     jets = {Fraction(x): tuple(Fraction(v) for v in ys)
             for x, ys in jet_readings.items()}
@@ -501,10 +502,20 @@ def positive_stieltjes_support(jet_readings):
         if any(sum(poly[j]*moments[i+j] for j in range(k+1))
                for i in range(N-k)):
             raise ValueError("A zero square conflicts with further supplied moments")
+        # Exact shifted Gram positivity certifies nonnegative algebraic roots.
+        gram = [[moments[i+j] for j in range(k)] for i in range(k)]
+        shifted = [[moments[i+j+1] for j in range(k)] for i in range(k)]
+        while shifted:
+            pivot = shifted[0][0]
+            if pivot < 0 or (pivot == 0 and any(shifted[0])):
+                raise ValueError("Shifted moment matrix is not positive semidefinite")
+            shifted = [[shifted[i][j] - (shifted[i][0]*shifted[0][j]/pivot if pivot else 0)
+                        for j in range(1,len(shifted))] for i in range(1,len(shifted))]
         roots = _extract_rational_roots_monic_int_or_q(poly)
         if sum(mult for _, mult in roots) != k:
-            return {"status": "requires-real-root-validation", "moments": moments,
-                    "conditional_support_size": k, "annihilator": poly}
+            return {"status": "unique-positive-algebraic-measure", "moments": moments,
+                    "support_size": k, "annihilator": poly, "gram": gram,
+                    "sample_multiplicities": {x:len(ys) for x,ys in jets.items()}}
         if any(x < 0 or mult != 1 for x, mult in roots):
             raise ValueError("The support polynomial does not have distinct nonnegative roots")
         locations = [x for x, _ in roots]
@@ -692,6 +703,20 @@ def verify_section1_confluent_pole_inversion_and_em9a() -> Dict[str, Any]:
             if ans["status"] != "unique-positive-measure" or ans["atoms"] != list(atoms):
                 raise RuntimeError("Stieltjes support or weight recovery failed")
             stieltjes_cases += 1
+    # Irrational locations 2 +/- sqrt(2), discerned without numerical roots.
+    alg = positive_stieltjes_support({1:(386,-90,22,-6,2)})
+    if (alg["status"] != "unique-positive-algebraic-measure"
+            or alg["support_size"] != 2 or alg["annihilator"] != [2,-4,1]
+            or alg["gram"] != [[2,4],[4,12]]):
+        raise RuntimeError("Algebraic positive support was not certified exactly")
+    stieltjes_cases += 1
+    # Unit transformed masses at -1 and 2; alternating input signs, but invalid shifted Gram.
+    try:
+        positive_stieltjes_support({2:(257,-65,17,-5,2)})
+    except ValueError:
+        pass
+    else:
+        raise RuntimeError("Negative location hidden by positive derivative signs")
     if _extract_rational_roots_monic_int_or_q([Fraction(0),Fraction(-2),Fraction(1)]) != [
         (Fraction(0),1),(Fraction(2),1)
     ]:
