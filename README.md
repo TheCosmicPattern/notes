@@ -6,9 +6,7 @@ Focused derivations with standalone verification, organized around a single engi
 
 Start with the [E3 brief](notes/E3_SLAM_HOLONOMY_BRIEF.md), then run `make check`. The graph result extends to [arbitrary group-valued link faults](https://github.com/TheCosmicPattern/exact-residuals/blob/main/docs/PROOFS_AND_PLAYBOOKS.md) when relative states and coherent measurements use that group's actual composition law. The additive letter uses its stated fault model and connectivity hypotheses; the other results retain their own assumptions in the [letter table](#inventory-of-applied-engineering-letters--standalone-notes). Five letters and notes (`D2`, `E2`, `E3`, `B1`, `B3`) connect those proofs to Python/Octave checks, including the pure-order halving characterization in `D2`.
 
-Nine files here are byte-identical to their home in [`dossiers`](https://github.com/TheCosmicPattern/dossiers) or [`collatz`](https://github.com/TheCosmicPattern/collatz) — tracked explicitly below as *one* shared file rather than double-counted checks, with the [cross-repository evidence check](https://github.com/TheCosmicPattern/TheCosmicPattern/actions/workflows/atlas.yml) comparing the actual public branches together.
-
-> **Status: public working release.** Complements [`dossiers`](https://github.com/TheCosmicPattern/dossiers), [`collatz`](https://github.com/TheCosmicPattern/collatz), and [`exact-residuals`](https://github.com/TheCosmicPattern/exact-residuals); pure-theory foundations live in [`relational-distinction`](https://github.com/TheCosmicPattern/relational-distinction) and [`axioms`](https://github.com/TheCosmicPattern/axioms).
+The [nine shared release files](#files-shared-with-other-repositories) have distinct publication paths but are not independent mathematical evidence. Foundations and wider investigations are in the [Atlas](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/ATLAS.md).
 
 ## Verify All Notes
 
@@ -42,7 +40,7 @@ The full run uses Tectonic, Python 3 (standard library) and GNU Octave. With MAT
 
 ## Files shared with other repositories
 
-Nine files here are the same bytes as a file in another public repository of this account. A shared file is one file, not a second check that happens to agree: each has one home, the other copy is copied from it byte for byte, and the release checks stop if the two ever part.
+Nine files here have byte-identical copies in other repositories. The release needs the local paths; the mathematics needs only one maintained source per item. The table identifies that source. The [cross-repository evidence check](https://github.com/TheCosmicPattern/TheCosmicPattern/actions/workflows/atlas.yml) compares the actual public branches rather than counting agreement between copies as independent verification.
 
 | file here | the same bytes in | home |
 | :--- | :--- | :--- |
