@@ -186,8 +186,10 @@ def verify_symplectic_pauli_boson_fermion_isometry() -> Dict[str, object]:
             # Conjugate-transpose (Hermitian) entry has i^(-ph[c ^ x] mod 4).
             for c in range(16):
                 r = c ^ x
-                # P^dagger == P <=> (-ph[r]) mod 4 == ph[c]  ( ensures P^2 == I_16 too )
+                # The adjoint conjugates the entry at the exchanged indices.
                 assert ((-ph[r]) & 3) == ph[c]
+                # Applying the monomial matrix twice returns to column c with unit phase.
+                assert (r ^ x) == c and ((ph[c] + ph[r]) & 3) == 0
                 # P^T == (-1)^b_par P <=> ph[r] == (ph[c] + 2 * b_par) mod 4
                 assert ph[r] == ((ph[c] + 2 * b_par) & 3)
 
