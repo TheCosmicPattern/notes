@@ -472,11 +472,19 @@ def verify_hodge_and_cographic_fault_decoding() -> Dict[str, object]:
     phi_k4_true = [Fraction(0), Fraction(5, 2), Fraction(-7, 3), Fraction(11, 4)]
     y_k4_clean = [phi_k4_true[v] - phi_k4_true[u] for (u, v) in k4_edges]
     k4_single_recovered = 0
+    k4_changed_heights = []
     for fault_edge in range(len(k4_edges)):
         y_corrupt = list(y_k4_clean)
         y_corrupt[fault_edge] += Fraction(19, 5)
         phi_l2, _, _ = l2_hodge_grounded_potential(4, k4_edges, y_corrupt)
-        assert phi_l2 != phi_k4_true  # L^2 Hodge smears fault onto vertex potentials
+        # The K4 Laplacian acts as four times the identity on mean-zero errors.
+        # Subtract the error at vertex 0 to compare in the fitted gauge.
+        u, v = k4_edges[fault_edge]
+        errors = [Fraction(19, 20) * (int(k == v) - int(k == u)) for k in range(4)]
+        expected = [error - errors[0] for error in errors]
+        observed = [fit - true for fit, true in zip(phi_l2, phi_k4_true)]
+        assert observed == expected
+        k4_changed_heights.append([k for k, error in enumerate(observed) if error])
         dec = cographic_sparse_fault_decode(4, k4_edges, y_corrupt)
         assert dec["status"] == "unique"
         assert dec["potential"] == phi_k4_true
@@ -574,6 +582,7 @@ def verify_hodge_and_cographic_fault_decoding() -> Dict[str, object]:
     return {
         "k4_lambda": 3,
         "k4_single_fault_edges_recovered": f"{k4_single_recovered}/6",
+        "k4_l2_changed_vertices_in_edge_order": k4_changed_heights,
         "k6_lambda": 5,
         "k6_two_fault_exact_recovery": True,
         "k6_l2_smeared_nonroot_nodes": smeared_l2_nodes,
