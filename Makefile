@@ -30,7 +30,11 @@ check: $(PUBLISHED_VERIFIERS)
 	@set -e; \
 	for s in verify/*.py; do \
 	  echo "=== Running $$s ==="; \
-	  $(PYTHON) -B "$$s"; \
+	  case "$$s" in \
+	    verify/boson_fermion_stabilizer_and_symplectic_pauli.py) \
+	      $(PYTHON) -B "$$s" --check-steane-table tex/E2_Bose_Fermi_QEC_Letter.tex ;; \
+	    *) $(PYTHON) -B "$$s" ;; \
+	  esac; \
 	done
 
 check-octave:
