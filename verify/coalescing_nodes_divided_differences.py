@@ -1225,8 +1225,11 @@ def invert_beta_exponents_from_censored_windows(
     """Invert unknown Beta/Gamma exponents (a, b) from two censored sub-windows using ONLY
     (u_k, v_k, w(u_k), w(v_k), Z0_k, Z1_k) via Stein boundary-flux jumps
         Delta_k = v_k*(1 - v_k)*w(v_k) - u_k*(1 - u_k)*w(u_k) == Z0_k * a - Z1_k * (a + b),
-    The windows must have different conditional means. When the first window
-    also supplies Z2, report the ordinary moment estimate for comparison.
+    Dividing each equation by its positive mass gives
+    Delta_k/Z0_k = a - (a+b)*(Z1_k/Z0_k). Each window may use its own
+    positive scale consistently for densities and moments. Equal means
+    give either one shared equation or inconsistent normalized jumps.
+    When the first window also supplies Z2, report the ordinary moment estimate.
     Without Z2 the comparison is None; the boundary calculation is unchanged.
     """
     deltas: QVec = []
@@ -1237,6 +1240,11 @@ def invert_beta_exponents_from_censored_windows(
         deltas.append(delta_k)
         mat.append([wk["Z0"], -wk["Z1"]])
 
+    mass1, mass2 = win1["Z0"], win2["Z0"]
+    if mass1 and mass2 and win1["Z1"] * mass2 == win2["Z1"] * mass1:
+        if deltas[0] * mass2 != deltas[1] * mass1:
+            raise ValueError("Equal window means have incompatible normalized boundary jumps")
+        raise ValueError("Equal window means and jumps leave only one independent equation")
     a_rec, s_rec = solve_linear_q(mat, deltas)
     b_rec = s_rec - a_rec
 
@@ -1263,10 +1271,10 @@ def verify_section4_censored_beta_inversion() -> Dict[str, Any]:
     cases_tested = 0
     sample_naive_err = 0.0
 
-    # Integer exponents (a, b) with arbitrary unknown normalizing scale C = 13/7
+    # Each observation window uses its own internally consistent density scale.
     for a_i, b_i in ((2, 5), (3, 4), (5, 2), (4, 6)):
         w1 = exact_censored_beta_window_obs(Fraction(a_i), b_i, Fraction(1, 5), Fraction(3, 5), 1, Fraction(13, 7))
-        w2 = exact_censored_beta_window_obs(Fraction(a_i), b_i, Fraction(2, 5), Fraction(4, 5), 1, Fraction(13, 7))
+        w2 = exact_censored_beta_window_obs(Fraction(a_i), b_i, Fraction(2, 5), Fraction(4, 5), 1, Fraction(19, 11))
         inv = invert_beta_exponents_from_censored_windows(w1, w2)
         assert inv["recovered_ab"] == (Fraction(a_i), Fraction(b_i))
         boundary_only = [{k: v for k, v in w.items() if k != "Z2"} for w in (w1, w2)]
@@ -1294,6 +1302,20 @@ def verify_section4_censored_beta_inversion() -> Dict[str, Any]:
         assert inv_f["recovered_ab"] == (a_frac, Fraction(b_i))
         cases_tested += 1
 
+    # Distinct windows of a uniform density can have the same conditional mean.
+    left = exact_censored_beta_window_obs(Fraction(1), 1, Fraction(1, 4), Fraction(3, 4), 1, Fraction(3))
+    right = exact_censored_beta_window_obs(Fraction(1), 1, Fraction(1, 3), Fraction(2, 3), 1, Fraction(5))
+    for second, reason in (
+        (right, "one independent equation"),
+        (dict(right, w_v=right["w_v"] + 1), "incompatible normalized boundary jumps"),
+    ):
+        try:
+            invert_beta_exponents_from_censored_windows(left, second)
+        except ValueError as exc:
+            if reason not in str(exc):
+                raise
+        else:
+            raise RuntimeError("Equal window means yielded a unique exponent pair")
     return {
         "censored_beta_laws_inverted_exact": cases_tested,
         "fractional_gamma_exponents_recovered": ["(3/2, 3)", "(5/2, 2)", "(4/3, 3)"],
