@@ -33,6 +33,8 @@ Both corrections clear every cycle. Their difference changes only vertex 3 and i
 
 Allow each healthy reading to err by at most 1/5. If the direct link is faulty, the route through vertex 2 gives a rise between 11.6 and 12.4. If the other link is faulty, the direct reading gives 6.8 to 7.2. The nearest ends are 4.4 apart. An independent instrument with error below 2.2 can always tell which range applies. At error 2.2, a reading of 9.4 fits both. A reading of 7 ± 2 fits only the second range and identifies link 2 → 3. [Run the example and check the bounds](https://github.com/TheCosmicPattern/exact-residuals/blob/main/docs/PROOFS_AND_PLAYBOOKS.md#which-reading-would-settle-the-tie).
 
+At tolerance 5/4 there are three possible faulty links. For any single rise, two compatible assignments give the same value. A fresh joint measurement of vertices 1, 2 and 3 separates them: its readings are 5/8 for link 1 → 3, −5/8 for 2 → 3 and zero for 1 → 2. Zero identifies the third link because the other two discrepancies fall within tolerance while the triangle still fails to close. [Joint measurement and exact error limit](https://github.com/TheCosmicPattern/exact-residuals/blob/d8a4cfd/docs/PROOFS_AND_PLAYBOOKS.md#which-reading-would-settle-the-tie).
+
 ---
 
 ### What remains certain when both heights change?
