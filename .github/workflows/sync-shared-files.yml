@@ -1,0 +1,47 @@
+name: Sync shared files from dossiers and collatz
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '20 7 * * *'
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+      - name: Sync authoritative files from dossiers and collatz
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 -B tools/sync_shared_files.py --apply
+          if python3 -O tools/sync_shared_files.py --check; then echo "sync_shared_files ran under -O"; exit 1; fi
+      - name: Verify all Python checks pass before opening PR
+        run: make check
+      - name: Open or update sync PR if upstream changed
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if git diff --quiet; then
+            echo "All 7 upstream mirrored files already match main."
+            exit 0
+          fi
+          git config user.name "TheCosmicPattern"
+          git config user.email "TheCosmicPattern@users.noreply.github.com"
+          git checkout -B chore/sync-shared-files
+          git add -A
+          git commit -m "Sync authoritative mirrored files from dossiers and collatz"
+          git push --force-with-lease origin chore/sync-shared-files
+          if ! gh pr list --head chore/sync-shared-files --state open --json number --jq '.[0].number' | grep -q '[0-9]'; then
+            gh pr create --base main --head chore/sync-shared-files \
+              --title "Sync authoritative shared files from dossiers / collatz" \
+              --body "Automated byte-exact sync of authoritative mirrored files verified by \`make check\`."
+          fi
