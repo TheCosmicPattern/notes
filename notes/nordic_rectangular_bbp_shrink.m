@@ -27,7 +27,12 @@ function [s_shrunk, diag_info] = nordic_rectangular_bbp_shrink(s, M, N, sigma)
 %   the loss at amplitude a is (a-theta*c)^2 + theta^2*(1-c^2).
 %   At a=theta*c, truth on estimate has slope 1 but estimate on truth
 %   has slope c^2. Unit slope in the latter regression requires theta/c.
-%   Neither slope is defined when its predictor is identically zero.
+%   In the 16-by-9 example below, the model has theta = 4 and
+%   c^2 = 49/800 at y = sqrt(50). Shrinking y to 7/sqrt(50)
+%   lowers squared loss from 52 to 751/50 and lowers the component
+%   along the truth, relative to theta, from 7/16 to 49/800.
+%   These through-origin slopes require a nonzero predictor. Measuring
+%   either slope on data also requires a reference signal.
 %
 %   Inputs:
 %     s     : vector of observed singular values of the M x N Casorati patch
@@ -45,6 +50,7 @@ function [s_shrunk, diag_info] = nordic_rectangular_bbp_shrink(s, M, N, sigma)
 %   Compatible with both MATLAB and GNU Octave.
 %
 %   Example:
+%     >> eta = nordic_rectangular_bbp_shrink(sqrt(50), 16, 9, 1);
 %     >> s = [80, 38, 25, 10];
 %     >> [s_shrunk, info] = nordic_rectangular_bbp_shrink(s, 512, 48, 1.0);
 %

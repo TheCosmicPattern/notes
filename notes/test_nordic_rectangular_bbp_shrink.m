@@ -18,6 +18,18 @@ function test_nordic_rectangular_bbp_shrink()
     assert(abs(s_shrunk(1) - expected_eta) < 1e-12, 'Rectangular BBP shrinkage mismatch');
     assert(s_shrunk(2) == 0.0 && s_shrunk(3) == 0.0, 'Expected continuous zero at/below lambda_plus');
 
+    % Embed the two unit singular directions in their common active plane.
+    % Compute loss and gain from the matrices, including both directions.
+    truth = [4, 0; 0, 0];
+    direction = [sqrt(7/32); sqrt(25/32)] * [sqrt(7/25), sqrt(18/25)];
+    hard = s(1) * direction;
+    shrunk = s_shrunk(1) * direction;
+    assert(abs(norm(hard - truth, 'fro')^2 - 52) < 1e-12);
+    assert(abs(norm(shrunk - truth, 'fro')^2 - 751/50) < 1e-12);
+    assert(abs(dot(hard(:), truth(:)) / dot(truth(:), truth(:)) - 7/16) < 1e-12);
+    assert(abs(dot(shrunk(:), truth(:)) / dot(truth(:), truth(:)) - 49/800) < 1e-12);
+    assert(abs(dot(truth(:), shrunk(:)) / dot(shrunk(:), shrunk(:)) - 1) < 1e-12);
+
     % At the adjacent floating-point inputs, the relative error matters even
     % though the surviving amplitude is small. For y = 7 + h, y^2 - 49
     % equals h*(14+h) and y^2 - 1 equals 48 + h*(14+h).
