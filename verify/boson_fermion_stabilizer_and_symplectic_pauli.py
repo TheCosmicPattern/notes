@@ -83,6 +83,8 @@ from fractions import Fraction
 from itertools import combinations
 import json
 import math
+from pathlib import Path
+import re
 import sys
 import time
 from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Set, Tuple
@@ -448,6 +450,31 @@ def verify_infinite_fock_bose_fermi_syndrome_equivalence() -> Dict[str, object]:
         assert (truncated != chars) == any(q > 0 and cutoff % 2 and h
                                           for q, cutoff, h in zip(qs_shared, cuts, labels))
 
+    # Table 1, with a common fugacity at all seven nonzero three-bit columns.
+    # Accumulate syndrome mass from the occupations retained in each mode.
+    cutoff_errors = {}
+    fugacities = (Fraction(1, 3), Fraction(1, 2), Fraction(2, 3))
+    infinite_laws = {q: check_code_instance(tuple(range(1, 8)), 3, (q,) * 7)["probs"]
+                     for q in fugacities}
+    for states in (4, 5, 6, 7):
+        row = []
+        for q in fugacities:
+            weights = [q**k for k in range(states)]
+            mass = sum(weights)
+            even = sum(weights[::2]) / mass
+            odd = sum(weights[1::2]) / mass
+            distribution = [Fraction(1)] + [Fraction(0)] * 7
+            for column in range(1, 8):
+                distribution = [even * distribution[s] + odd * distribution[s ^ column]
+                                for s in range(8)]
+            # Each nontrivial character has four participating modes.
+            fourth = (even - odd)**4
+            assert distribution == [(1 + 7*fourth)/8] + [(1 - fourth)/8] * 7
+            error = sum(abs(p - target) for p, target in zip(distribution, infinite_laws[q]))
+            assert error == Fraction(7, 4) * abs(fourth - ((1-q)/(1+q))**4)
+            row.append(f"{float(error):.6f}")
+        cutoff_errors[states] = row
+
     # Wrapped Modulo-L Photon-Remainder Thermometry & Quantum-Efficiency Thinning Inverse
     wrapped_thermometry_checks = 0
     # Different moduli at two unknown energies with known separation.
@@ -508,6 +535,7 @@ def verify_infinite_fock_bose_fermi_syndrome_equivalence() -> Dict[str, object]:
 
     return {
         "hamming_743_p0": str(p743_probs[0]),
+        "steane_cutoff_l1": cutoff_errors,
         "mean_bose_vs_fermi_743": (
             round(float(res_743["mean_bose_occupation"]), 6),
             round(float(res_743["mean_fermi_occupation"]), 6),
@@ -1348,6 +1376,8 @@ def verify_higgs_yukawa_pin_repair_and_chiral_turyn_golay24() -> Dict[str, objec
 
 
 def run_all_verifications() -> Dict[str, object]:
+    if not __debug__:
+        raise RuntimeError("Run without Python optimization to execute the verification assertions.")
     t0 = time.perf_counter()
     sec1 = verify_symplectic_pauli_boson_fermion_isometry()
     sec2 = verify_infinite_fock_bose_fermi_syndrome_equivalence()
@@ -1371,9 +1401,39 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         description="Symplectic 4-qubit Pauli isometry, wrapped Bose-Fermi thermometry, pinned-code, homodyne & Chiral Turyn Golay [24,12,8]."
     )
     parser.add_argument("--json", action="store_true", help="Emit JSON verification report.")
+    parser.add_argument("--check-steane-table", type=Path, metavar="TEX",
+                        help="Verify the four finite-cutoff rows printed in the E2 letter.")
     args = parser.parse_args(argv)
 
     report = run_all_verifications()
+    if args.check_steane_table:
+        source = args.check_steane_table.read_text(encoding="utf-8")
+        label = r"\label{tab:steane_fock}"
+        if source.count(label) != 1:
+            parser.error("expected one labelled Steane cutoff table")
+        table = source.split(label, 1)[1].split(r"\end{table}", 1)[0]
+        means = re.findall(r"\\bar\{n\}\{=\}([\d.]+)", table)
+        if [Fraction(mean) for mean in means] != [Fraction(1, 2), 1, 2]:
+            parser.error("unexpected mean occupations in the Steane error columns")
+        expected = report["section_2_infinite_fock_bose_fermi"]["steane_cutoff_l1"]
+        seen = set()
+        for line in table.splitlines():
+            row = re.match(r"\s*Truncated\s+\$N_\{\\max\}\s*=\s*(\d+)\$", line)
+            if row is None:
+                continue
+            states = int(row[1])
+            cells = line.rstrip().rstrip("\\").split("&")
+            if len(cells) != 6:
+                parser.error(f"expected six columns in the Steane row for {states} states")
+            count = cells[1].strip().strip("$").replace("{,}", "")
+            if count != str(states**7):
+                parser.error(f"incorrect occupation tuple count for {states} states")
+            values = [cell.strip().strip("$") for cell in cells[3:]]
+            if states in seen or expected.get(states) != values:
+                parser.error(f"incorrect or repeated Steane error row for {states} states")
+            seen.add(states)
+        if seen != set(expected):
+            parser.error("missing Steane cutoff rows")
     if args.json:
         print(json.dumps(report, indent=2))
         return 0
