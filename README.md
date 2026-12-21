@@ -1,14 +1,14 @@
 # Notes — Independently Executable Mathematical & Engineering Letters
 
-> **Location:** [`TheCosmicPattern`](https://github.com/TheCosmicPattern/TheCosmicPattern) › Scale II (Data, Graph & Signal) › **`notes`** · **Resolution:** `5` Standalone LaTeX Letters & Drop-In Verifiers · **Mode:** Build & Verify · **Peers:** [`dossiers`](https://github.com/TheCosmicPattern/dossiers) (byte-identical `E2`/`E3`/`B1`/`B3`) · [`collatz`](https://github.com/TheCosmicPattern/collatz) (byte-identical `D2`) · [`exact-residuals`](https://github.com/TheCosmicPattern/exact-residuals) (group-valued link faults)
+> **Navigation:** [`TheCosmicPattern`](https://github.com/TheCosmicPattern/TheCosmicPattern) › [Scene Atlas: Unknown source, certifiable target](https://github.com/TheCosmicPattern/TheCosmicPattern/blob/main/ATLAS.md#what-can-be-certified-when-the-source-remains-unknown) › **`notes`** · [`E3` Brief](notes/E3_SLAM_HOLONOMY_BRIEF.md) · [`E2` Brief](notes/E2_BOSE_FERMI_LETTER_BRIEF.md) · [`tex/`](tex/) · [`verify/`](verify/) · Peers: [`dossiers`](https://github.com/TheCosmicPattern/dossiers) · [`collatz`](https://github.com/TheCosmicPattern/collatz) · [`exact-residuals`](https://github.com/TheCosmicPattern/exact-residuals)
 
-**Five compact, self-contained LaTeX letters paired with zero-dependency Python and MATLAB/Octave verifiers — distilling [`TheCosmicPattern`](https://github.com/TheCosmicPattern/TheCosmicPattern)'s remainder-retaining proofs into independently buildable engineering notes.** Every letter compiles via Tectonic and verifies directly via `make verify` (start with the [`E3` SLAM brief](notes/E3_SLAM_HOLONOMY_BRIEF.md), then run `make check`).
+**A bad loop-closure measurement need not smear into every estimated position: a graph with edge connectivity $\lambda$ isolates and corrects up to $\lfloor(\lambda - 1)/2\rfloor$ additive edge faults with `0` smearing, and overlapping rotation circuits jointly bound consistent correction cost even without sparse faults.** Five compact, self-contained LaTeX letters paired with zero-dependency Python and MATLAB/Octave drop-ins each address a distinct mathematical or engineering scene — graph faults (`E3`), thermal Fock cutoffs (`E2`), rectangular SVD shrinkage (`B1`), coalescing poles (`B3`), and pure-order halving (`D2`) — compiling via Tectonic and checking directly via `make verify` (start with the [`E3` brief](notes/E3_SLAM_HOLONOMY_BRIEF.md), then run `make check`).
 
 ---
 
 <a id="inventory-of-applied-engineering-letters--standalone-notes"></a>
 
-## Headline Findings & Letter Inventory
+## Outstanding Findings & Letter Inventory
 
 Each letter appears **once** below with its standing, bottom-line verified result, source files, and executable verifier:
 
