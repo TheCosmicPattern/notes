@@ -18,6 +18,8 @@ For additive potentials the cycle sum $s = C_{\mathrm{fund}} y = C_{\mathrm{fund
    - Diamond ($\lambda = 2$, boundary tie): even when single-fault localization ties across a 2-edge cut, cographic cut-coset intersection certifies unaffected subnetwork potentials ($\phi_1 = 3, \phi_2 = 7$) bit-exact while $L^2$ smears them to `29/8` and `51/8`.
 2. **Which rotation measurement is wrong?** Consider one faulty edge, with all other rotations exact. Each chord closes a loop through the spanning tree. The loops with $H_c\ne I$ are exactly those that traverse the faulty edge. When $\lambda(G)\ge3$, each edge belongs to a different set of these loops, so this set identifies the fault. If the edge is a chord, the original tree is already healthy. If it is a tree edge, replace it with a chord from one of the affected loops. Rotations along the healthy tree give the true reading and the multiplicative error $\Delta=T_{e^*}^{\mathrm{obs}}(T_{e^*}^{\mathrm{true}})^{-1}$. On $K_4$, the verifier recovers the exact matrix on all six possible faulty edges.
 
+This identification assumes a single fault can explain the observations. On the four-vertex complete graph, let tree links 01, 02 and 03 and chord 23 read identity. Let chords 12 and 13 read nonidentity rotations. Their two active loops point to tree link 01. Correcting 01 can explain both chords only if their rotations agree: vertices 2 and 3 already share a pose. Quarter-turns about different axes therefore rule out every single-edge repair. Conversely, a reading on a bridge belongs to no circuit. Consistent loops allow both a healthy bridge and an undetected change there. The decoder reports these outcomes separately.
+
 ---
 
 ### A fault can be ambiguous while two heights are certain

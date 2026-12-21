@@ -74,10 +74,11 @@ In a 3D pose graph, an edge $u\to v$ measures the relative rotation $g_v g_u^{-1
 R(v) \;=\; (I_3 - [v]_\times)^{-1}(I_3 + [v]_\times) \;=\; \frac{(1 - \|v\|^2)I_3 + 2[v]_\times + 2 v v^\top}{1 + \|v\|^2} \;\in\; \mathrm{SO}(3, \mathbb{Q}).
 \end{equation}
 
-Propagating tree observations from a root $r \in V$ along a spanning tree $T$ defines rooted tree poses $g_u^{(T)}$ ($u \in V$). For each chord $c = (u \to v) \in E \setminus T$, the gauge-invariant fundamental-cycle holonomy is
+Propagating tree observations from a root $r \in V$ along a spanning tree $T$ defines rooted tree poses $g_u^{(T)}$ ($u \in V$). For each chord $c = (u \to v) \in E \setminus T$, the rooted fundamental-cycle holonomy is
 \begin{equation}\label{eq:chord_holonomy}
 H_c \;:=\; \bigl(g_v^{(T)}\bigr)^{-1}\,T_c^{\mathrm{obs}}\,g_u^{(T)} \;\in\; \mathrm{SO}(3).
 \end{equation}
+In vertex frames $J_u$, the observations are $T'_{uv}=J_vT_{uv}J_u^{-1}$. With the root pose set to identity, tree propagation gives $g'_u=J_ug_uJ_r^{-1}$, hence $H'_c=J_r H_c J_r^{-1}$. The identity test is invariant even when the matrix entries change.
 For each edge $e \in E$, define its \emph{fundamental cut signature} $\Sigma_T(e) \subseteq E \setminus T$ to be the set of chords whose fundamental cycle traverses $e$ (so $\Sigma_T(c) = \{c\}$ for $c \in E \setminus T$, and $\Sigma_T(e)$ is the fundamental bond of $e$ for $e \in T$).
 
 \begin{proposition}[Non-Abelian Cut-Signature Isolation and Alternate-Tree Repair]\label{prop:so3_repair}

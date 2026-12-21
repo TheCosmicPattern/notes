@@ -652,6 +652,10 @@ def decode_nonabelian_single_edge_fault(
 
     active_chords = sorted(c_idx for c_idx, h_mat in holonomies.items() if h_mat != ident)
     if not active_chords:
+        bridges = [i for i in range(len(edges)) if all(row[i] == 0 for row in c_fund)]
+        if bridges:
+            return {"status": "cycle_consistent", "consistent_without_fault": True,
+                    "undetectable_fault_edges": bridges}
         return {"status": "clean", "fault_edge": None, "delta_matrix": ident}
 
     # Build cut-signature map: for each candidate edge e in 0..m-1, which chords contain e in their fundamental cycle?
@@ -662,32 +666,26 @@ def decode_nonabelian_single_edge_fault(
         if sig == active_chords:
             matching_edges.append(e_cand)
 
-    if len(matching_edges) != 1:
+    repairs = {}
+    for candidate in matching_edges:
+        poses = g_pot
+        if candidate in tree_set:
+            alt_tree = (tree_set - {candidate}) | {active_chords[0]}
+            poses, _, used_alt = compute_nonabelian_forest_holonomy(n_vertices, edges, obs_transports, alt_tree)
+            assert used_alt == alt_tree
+        predicted = [qmat_mul(poses[v], qmat_inv(poses[u])) for u, v in edges]
+        if all(predicted[i] == obs_transports[i] for i in range(len(edges)) if i != candidate):
+            repairs[candidate] = predicted
+
+    if len(repairs) != 1:
         return {
-            "status": "ambiguous_cut_tie",
+            "status": "ambiguous_cut_tie" if repairs else "incompatible_with_single_fault",
             "active_chords": active_chords,
-            "candidate_edges": matching_edges,
+            "candidate_edges": list(repairs),
         }
 
-    e_star = matching_edges[0]
-    u_s, v_s = edges[e_star]
-    if e_star not in tree_set:
-        # Fault lies on chord e_star: T_tree is completely uncorrupted, so T_{e*}^true = g_{v_s} * g_{u_s}^(-1)!
-        t_true = qmat_mul(g_pot[v_s], qmat_inv(g_pot[u_s]))
-    else:
-        # Fault lies on tree edge e_star: swap e_star out for witness chord active_chords[0] to form
-        # an uncorrupted spanning tree F_alt = (T_tree \ {e_star}) U {c_wit}!
-        c_wit = active_chords[0]
-        alt_tree = (tree_set - {e_star}) | {c_wit}
-        g_alt, _, used_alt = compute_nonabelian_forest_holonomy(n_vertices, edges, obs_transports, alt_tree)
-        assert used_alt == alt_tree
-        t_true = qmat_mul(g_alt[v_s], qmat_inv(g_alt[u_s]))
-
-    delta_rec = qmat_mul(obs_transports[e_star], qmat_inv(t_true))
-    repaired = list(obs_transports)
-    repaired[e_star] = qmat_mul(qmat_inv(delta_rec), obs_transports[e_star])
-    _, post_hol, _ = compute_nonabelian_forest_holonomy(n_vertices, edges, repaired, tree_set)
-    assert all(h_mat == ident for h_mat in post_hol.values())
+    e_star, repaired = next(iter(repairs.items()))
+    delta_rec = qmat_mul(obs_transports[e_star], qmat_inv(repaired[e_star]))
     return {
         "status": "unique_repaired",
         "fault_edge": e_star,
@@ -734,6 +732,14 @@ def verify_nonabelian_gauge_holonomy_and_fault_decoder() -> Dict[str, object]:
     assert h_chord_so3 != i3
     tr_hol_so3 = h_chord_so3[0][0] + h_chord_so3[1][1] + h_chord_so3[2][2]
     assert tr_hol_so3 == 0  # Exact non-trivial 90/120-degree commutator curvature!
+    # Re-express transports in distinct vertex frames; the root conjugates each loop.
+    frames = [rx_pos, ry_pos, i3, rx_neg]
+    reframed = [qmat_mul(frames[v], qmat_mul(t, qmat_inv(frames[u])))
+                for (u, v), t in zip(c4_edges, c4_so3)]
+    _, loops, _ = compute_nonabelian_forest_holonomy(4, c4_edges, reframed)
+    assert loops != hol_so3
+    assert loops == {c: qmat_mul(frames[0], qmat_mul(h, qmat_inv(frames[0])))
+                     for c, h in hol_so3.items()}
 
     # 2B. Abelian-Blind Aff(1, Q) Curvature on C_4:
     # [[a, b], [0, 1]] with oriented raw translations b summing to 3 + (-5) + (-3) - (-5) == 0:
@@ -771,6 +777,13 @@ def verify_nonabelian_gauge_holonomy_and_fault_decoder() -> Dict[str, object]:
         assert res["repaired_transports"] == t_k4_clean
         repaired_edges += 1
     assert repaired_edges == 6
+    assert decode_nonabelian_single_edge_fault(4, k4_edges, t_k4_clean)["status"] == "clean"
+    for chords in ((rx_pos, ry_pos, i3), (rx_pos, ry_pos, rx_pos)):
+        bad = decode_nonabelian_single_edge_fault(4, k4_edges, [i3, i3, i3, *chords])
+        assert bad["status"] == "incompatible_with_single_fault" and bad["candidate_edges"] == []
+    bridge = decode_nonabelian_single_edge_fault(2, [(0, 1)], [rx_pos])
+    assert bridge == {"status": "cycle_consistent", "consistent_without_fault": True,
+                      "undetectable_fault_edges": [0]}
 
     # Scope guard: on C_4 (lambda = 2), a single fault activates the lone chord and ties all 4 edges:
     t_c4_clean = [qmat_mul(g_true[v], qmat_inv(g_true[u])) for (u, v) in c4_edges]
