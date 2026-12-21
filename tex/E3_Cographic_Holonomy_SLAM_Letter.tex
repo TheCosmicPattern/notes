@@ -24,7 +24,7 @@
 \begin{abstract}
 A faulty relative measurement can shift several estimated poses in a sensor network. Which poses can still be trusted? We compare the measurements around closed paths and establish the following results for pose-graph simultaneous localization and mapping (SLAM):
 (1) for abelian edge differences $y = B^\top \phi + e$, the fundamental cycle syndrome $s = C_{\mathrm{fund}} y = C_{\mathrm{fund}} e$ annihilates all node potentials identically, and the minimum Hamming distance of the rational syndrome kernel $\ker_{\mathbb{Q}}(C_{\mathrm{fund}}) = \operatorname{im}_{\mathbb{Q}}(B^\top)$ equals the global edge connectivity $\lambda(G)$ (computable via Stoer--Wagner min-cut), guaranteeing unique recovery of any fault pattern with $2|\operatorname{supp}(e)| < \lambda(G)$ with zero $L^2$ smearing;
-(2) for non-abelian 3D rotations $T_e \in \mathrm{SO}(3)$, evaluating rooted fundamental-cycle holonomies $H_c = g_v^{-1} T_{u\to v} g_u$ along a spanning tree $T$ gives every tree and chord edge a unique fundamental cut signature whenever $\lambda(G) \ge 3$, enabling exact single-fault localization and float-free rational Cayley $\mathrm{SO}(3,\mathbb{Q})$ recovery via alternate-tree switching $T_{\mathrm{alt}} = (T \setminus \{e^*\}) \cup \{c_{\mathrm{wit}}\}$; and
+(2) for non-abelian 3D rotations $T_e \in \mathrm{SO}(3)$, evaluating rooted fundamental-cycle holonomies $H_c = g_v^{-1} T_{u\to v} g_u$ along a spanning tree $T$ gives every tree and chord edge a unique fundamental cut signature whenever $\lambda(G) \ge 3$, enabling exact single-fault localization and float-free rational Cayley $\mathrm{SO}(3,\mathbb{Q})$ recovery using the original tree for a faulty chord or a replacement tree for a faulty tree edge; and
 (3) a separate simulation report describes $100$ noisy trials on a $20$-node pose graph. The reported errors and the records needed to reproduce them are given below.
 \end{abstract}
 
@@ -79,7 +79,7 @@ Propagating tree observations from a root $r \in V$ along a spanning tree $T$ de
 H_c \;:=\; \bigl(g_v^{(T)}\bigr)^{-1}\,T_c^{\mathrm{obs}}\,g_u^{(T)} \;\in\; \mathrm{SO}(3).
 \end{equation}
 In vertex frames $J_u$, the observations are $T'_{uv}=J_vT_{uv}J_u^{-1}$. With the root pose set to identity, tree propagation gives $g'_u=J_ug_uJ_r^{-1}$, hence $H'_c=J_r H_c J_r^{-1}$. The identity test is invariant even when the matrix entries change.
-For each edge $e \in E$, define its \emph{fundamental cut signature} $\Sigma_T(e) \subseteq E \setminus T$ to be the set of chords whose fundamental cycle traverses $e$ (so $\Sigma_T(c) = \{c\}$ for $c \in E \setminus T$, and $\Sigma_T(e)$ is the fundamental bond of $e$ for $e \in T$).
+For each edge $e \in E$, define its \emph{fundamental cut signature} $\Sigma_T(e) \subseteq E \setminus T$ to be the set of chords whose fundamental cycle traverses $e$ (so $\Sigma_T(c) = \{c\}$ for $c \in E \setminus T$, and $\Sigma_T(e)$ contains the chords in the fundamental bond of $e$, excluding $e$ itself, for $e \in T$).
 
 \begin{proposition}[Non-Abelian Cut-Signature Isolation and Alternate-Tree Repair]\label{prop:so3_repair}
 If $\lambda(G) \ge 3$, then $\Sigma_T(e) \neq \varnothing$ for all $e \in E$ and $\Sigma_T(e_1) \neq \Sigma_T(e_2)$ for all $e_1 \neq e_2$. Consequently:
@@ -95,7 +95,7 @@ For two distinct chords $c_1, c_2 \in E \setminus T$, $|\Sigma_T(c_i)| = 1$ give
 
 \begin{table}[ht]
 \centering
-\caption{Exact examples with rational measurements. Each row states what can be recovered for the indicated faults. In the diamond, two heights agree across all compatible repairs.}
+\caption{Exact rational examples. With vertex 0 fixed on $K_4$, a fault on an edge incident to 0 shifts all three other fitted heights. A fault between two other vertices shifts just those two. In the diamond, two heights agree across all compatible repairs.}
 \label{tab:slam_results}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
@@ -103,10 +103,10 @@ For two distinct chords $c_1, c_2 \in E \setminus T$, $|\Sigma_T(c_i)| = 1$ give
 \toprule
 Network / Pose Graph & $\lambda$ & Fault Regime & Standard $L^2$ / GN & Cographic Cut-Signature \\
 \midrule
-Abelian $K_4$ ($4$n, $6$e) & $3$ & $6/6$ $1$-edge faults & Smears $3/3$ nodes & \textbf{$6/6$ exact ($0$ smear)} \\
+Abelian $K_4$ ($4$n, $6$e) & $3$ & $6/6$ $1$-edge faults & 2 or 3 heights shift & \textbf{$6/6$ exact ($0$ smear)} \\
 Abelian $K_6$ ($6$n, $15$e) & $5$ & $2$-edge rational fault & Pollutes $5/5$ nodes & \textbf{Exact $2$-fault recovery} \\
 Diamond ($4$n, $5$e) & $2$ & $1$-edge on $2$-cut & Smears $\phi_{1,2}{\to}(\frac{29}{8},\frac{51}{8})$ & \textbf{Certifies $\phi_{1,2}=(3,7)$} \\
-Cayley $\mathrm{SO}(3,\mathbb{Q})$ $K_4$ & $3$ & $6/6$ tree/chord & Nonlinear $L^2$ smears & \textbf{$6/6$ exact matrix repair} \\
+Cayley $\mathrm{SO}(3,\mathbb{Q})$ $K_4$ & $3$ & $6/6$ tree/chord & Fit not evaluated & \textbf{$6/6$ exact matrix repair} \\
 \bottomrule
 \end{tabular}
 \end{table}
