@@ -27,7 +27,7 @@ Direct enumeration of $n$ photon occupations with $D$ states per mode uses $D^n$
 The probability of odd occupation is $p_j=x_j/(1+x_j)$, the Fermi--Dirac occupation probability at the same fugacity. Every binary check matrix $H$ therefore gives the same syndrome distribution on these parities as on independent Bernoulli variables with probabilities $p_j$.
 A cutoff retaining $D=2M$ states keeps every even--odd pair complete and preserves this distribution exactly. With $D=2M+1$, the extra even state reduces the odd probability in each mode with positive fugacity. A vacuum mode remains even at either cutoff.
 For a thermal mode a modulo-$L$ counter with $L\ge2$ retains the fugacity in the ratio of its first two bin probabilities. In balanced homodyne detection the measured sum and difference of the gain-weighted port currents determine the true difference when the gain imbalance is known.
-Finally, we record the order-$6$ contragredient symplectic invariant partitioning the $256$ four-qubit Hermitian Pauli operators into $136$ symmetric two-boson and $120$ antisymmetric two-fermion operators.
+Of the $256$ Hermitian four-qubit Pauli matrices, $136$ are symmetric under transposition in the computational basis and $120$ are antisymmetric. This distinction is preserved by the contragredient action, including the order-six example.
 \end{abstract}
 
 \maketitle
@@ -174,10 +174,12 @@ For example take $B=1$ and $\eta=1/8$. If each port reads $(5/8,3/8,3/8)$ over t
 \begin{proposition}[Contragredient Symplectic $256 = 136 + 120$ Pauli Split]\label{prop:pauli_split}
 On the $4$-qubit Hilbert space $(\mathbb{C}^2)^{\otimes 4}$, the $256$ Hermitian phase-corrected Pauli operators $P(x, \alpha) = i^{x \cdot \alpha \bmod 2} X^x Z^\alpha$ ($x, \alpha \in \mathbb{F}_2^4$) partition under the contragredient action $(x, \alpha) \mapsto (M x, (M^{-1})^\top \alpha)$ of every $M \in \mathrm{GL}_4(\mathbb{F}_2)$ (including the order-$6$ three-generation permutation matrix) into two invariant parity sectors determined by the canonical inner product $x \cdot \alpha \bmod 2$:
 \begin{itemize}
-\item $|\{(x, \alpha) \in \mathbb{F}_2^4 \times \mathbb{F}_2^4 : x \cdot \alpha \equiv 0 \pmod 2\}| = 2^{4-1}(2^4 + 1) = 136$ symmetric ($P^\top = +P$, two-boson subspace dimension $\binom{17}{2} = 136$) operators; and
-\item $|\{(x, \alpha) \in \mathbb{F}_2^4 \times \mathbb{F}_2^4 : x \cdot \alpha \equiv 1 \pmod 2\}| = 2^{4-1}(2^4 - 1) = 120$ antisymmetric ($P^\top = -P$, two-fermion subspace dimension $\binom{16}{2} = 120$) operators.
+\item $|\{(x, \alpha) \in \mathbb{F}_2^4 \times \mathbb{F}_2^4 : x \cdot \alpha \equiv 0 \pmod 2\}| = 2^{4-1}(2^4 + 1) = 136$ symmetric matrices with $P^\top=+P$; and
+\item $|\{(x, \alpha) \in \mathbb{F}_2^4 \times \mathbb{F}_2^4 : x \cdot \alpha \equiv 1 \pmod 2\}| = 2^{4-1}(2^4 - 1) = 120$ antisymmetric matrices with $P^\top=-P$.
 \end{itemize}
 \end{proposition}
+
+In the computational basis, write $v(P)=\sum_{i,j=0}^{15}P_{ij}|i\rangle\otimes|j\rangle$. Exchanging the two factors sends $v(P)$ to $v(P^\top)$. Thus the vectorized matrices form bases of the symmetric and antisymmetric two-particle spaces on $16$ one-particle levels. For example, $Y\otimes I^{\otimes 3}$ is Hermitian, its transpose is its negative, and its vector changes sign on exchange.
 
 \begin{thebibliography}{9}
 \bibitem{Gottesman1997} D.~Gottesman, \emph{Stabilizer Codes and Quantum Error Correction}, Ph.D.\ thesis, Caltech (1997), arXiv:quant-ph/9705052.
