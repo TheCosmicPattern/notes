@@ -18,6 +18,17 @@ function test_nordic_rectangular_bbp_shrink()
     assert(abs(s_shrunk(1) - expected_eta) < 1e-12, 'Rectangular BBP shrinkage mismatch');
     assert(s_shrunk(2) == 0.0 && s_shrunk(3) == 0.0, 'Expected continuous zero at/below lambda_plus');
 
+    % At the adjacent floating-point inputs, the relative error matters even
+    % though the surviving amplitude is small. For y = 7 + h, y^2 - 49
+    % equals h*(14+h) and y^2 - 1 equals 48 + h*(14+h).
+    h = eps(7);
+    [edge, edge_info] = nordic_rectangular_bbp_shrink([7-h, 7, 7+h], 16, 9, 1);
+    gap = h * (14 + h);
+    expected_edge = sqrt(gap * (48 + gap)) / (7 + h);
+    assert(isequal(edge(1:2), [0, 0]) && edge_info.kept_count == 1);
+    assert(abs(edge(3) - expected_edge) <= 8 * eps(expected_edge), ...
+           'Lost precision one floating-point step above the upper edge');
+
     % Exact square-matrix bias removed: lambda_minus^2 * (y^2 - lambda_plus^2) / y^2 = 1 * (50 - 49) / 50 = 0.02
     assert(abs(info.max_square_bias_removed_sq - 0.02) < 1e-12, 'Square bias diagnostic mismatch');
 
