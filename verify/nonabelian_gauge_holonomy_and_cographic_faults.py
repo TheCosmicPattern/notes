@@ -417,6 +417,35 @@ def diamond_transport(readings, multiply, inverse, *, allow_erasures=False):
     raise ValueError("three different transports exclude the single-fault model")
 
 
+def verify_noisy_cut_tie() -> dict:
+    """Fit the same six readings under two different allowances for missing edges."""
+    edges = [(0, 1), (1, 2), (0, 2), (0, 3), (1, 3), (2, 3)]
+    readings = [Fraction(y) for y in (0, 0, 3, 0, 5, 6)]
+    scores = {}
+    cut_heights = []
+    for drop in combinations(range(6), 2):
+        kept = [i for i in range(6) if i not in drop]
+        links = [edges[i] for i in kept]
+        y = [readings[i] for i in kept]
+        heights, _, residual = l2_hodge_grounded_potential(4, links, y)
+        cost = sum(r * r for r in residual)
+        # Four retained links on four connected vertices leave one circuit.
+        # Its signed sum is fixed; the minimum distributes it over its links.
+        _, (circuit,), _, _ = build_incidence_and_fundamental_cycles(4, links)
+        loop_sum = sum(sign * value for sign, value in zip(circuit, y))
+        assert cost == loop_sum ** 2 / sum(sign ** 2 for sign in circuit)
+        scores[drop] = cost
+        if all(i >= 3 for i in drop):
+            assert cost == 3 and heights[:3] == [0, 1, 2]
+            cut_heights.append(heights[3])
+    assert sorted(cut_heights) == [0, 6, 8]
+    best = min(scores.values())
+    winners = [drop for drop, cost in scores.items() if cost == best]
+    assert best == Fraction(1, 3) and winners == [(0, 2), (0, 3), (2, 3)]
+    return {"incident_only_heights": sorted(map(int, cut_heights)), "incident_only_cost": 3,
+            "all_pairs_cost": str(best), "all_pairs_minimizers": winners}
+
+
 def verify_hodge_and_cographic_fault_decoding() -> Dict[str, object]:
     """Verify Stoer-Wagner cut distance d_min(ker C_fund) = lambda(G) and exact sparse fault repair."""
     _require_verification_assertions()
@@ -548,6 +577,7 @@ def verify_hodge_and_cographic_fault_decoding() -> Dict[str, object]:
         "diamond_with_02_unread": {"routes": partial_routes, "rise_1_to_2": partial_rise},
         "diamond_rival_rises": rival_rises,
         "diamond_rival_heights": sorted(explanations),
+        "noisy_cut": verify_noisy_cut_tie(),
         "diamond_l2_smeared_potentials": [str(v) for v in phi_dia_l2],
         "diamond_cographic_invariant_vertices": [0, 1, 2],
         "diamond_certified_phi_1_2": ["3", "7"],
@@ -1101,6 +1131,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     print("   Direct link reads 5: possible rises", s1["diamond_rival_rises"],
           "with 02 unread; with 02 measured at zero, no single fault fits.")
     print("   Heights with 02 unread and direct rise 5:", s1["diamond_rival_heights"])
+    print("   Noisy least squares, incident deletions and unrestricted deletions:", s1["noisy_cut"])
     print(
         f"2. Non-Abelian Gauge Repair  : SO(3,Q) C4 Gibbs sum={s2['c4_abelian_gibbs_loop_sum']} yet tr(H_c)={s2['c4_nonabelian_holonomy_trace']}; "
         f"Aff(1,Q) shift sum=0 yet H_c!=I; K4 matrix faults {s2['k4_nonabelian_matrix_faults_repaired']}"
