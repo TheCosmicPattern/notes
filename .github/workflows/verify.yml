@@ -22,8 +22,8 @@ jobs:
         os: [ubuntu-latest, macos-latest]
         python-version: ["3.11", "3.12", "3.13"]
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
       - name: Run standalone exact Python verifiers & bytecode check
@@ -37,14 +37,14 @@ jobs:
     runs-on: ubuntu-latest
     container: python:3.9
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Verify minimum supported Python 3.9 runtime
         run: make check
 
   octave:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Install GNU Octave
         run: |
           sudo apt-get update
@@ -55,7 +55,7 @@ jobs:
   tex:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Install TeX
         run: |
           sudo apt-get update
