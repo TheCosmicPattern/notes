@@ -186,6 +186,10 @@ def cayley_so3_rational(ux: Fraction, uy: Fraction, uz: Fraction) -> QMat:
 
 def cayley_so3_gibbs_inverse(rot: QMat) -> Tuple[Fraction, Fraction, Fraction]:
     """Exact algebraic Gibbs vector recovery u = gibbs(R) for R in SO(3, Q) with 1 + tr(R) != 0."""
+    if len(rot) != 3 or any(len(row) != 3 for row in rot):
+        raise ValueError("Gibbs coordinates require a 3x3 matrix")
+    if qmat_mul(qmat_transpose(rot), rot) != qmat_identity(3) or qmat_det3(rot) != 1:
+        raise ValueError("Gibbs coordinates require a proper rotation")
     denom = Fraction(1) + rot[0][0] + rot[1][1] + rot[2][2]
     if denom == 0:
         raise ValueError("Half-turn pi rotation lies on Cayley chart boundary 1 + tr(R) == 0")
@@ -709,6 +713,16 @@ def verify_nonabelian_gauge_holonomy_and_fault_decoder() -> Dict[str, object]:
         assert qmat_mul(qmat_transpose(r_mat), r_mat) == i3
         assert qmat_det3(r_mat) == 1
         assert cayley_so3_gibbs_inverse(r_mat) == (ux, uy, uz)
+
+    for diagonal in ((2, Fraction(1, 2), 1), (-1, 1, 1), (-1, -1, 1)):
+        matrix = [[Fraction(value if i == j else 0) for j in range(3)]
+                  for i, value in enumerate(diagonal)]
+        try:
+            cayley_so3_gibbs_inverse(matrix)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"Unavailable Gibbs coordinates for {diagonal} were accepted")
 
     # 2A. Abelian-Blind SO(3, Q) Curvature on 4-cycle C_4:
     # Edges: e0=(0,1): Rx(90), e1=(1,2): Ry(90), e2=(2,3): Rx(-90), e3=(0,3): Ry(90)
