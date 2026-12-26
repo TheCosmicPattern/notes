@@ -450,12 +450,17 @@ def verify_noisy_cut_tie() -> dict:
             "all_pairs_cost": str(best), "all_pairs_minimizers": winners}
 
 
+def diamond_benchmark_readings():
+    """Five observed rises, ordered by their oriented edges; vertex 0 is grounded."""
+    return [(0, 1), (1, 3), (0, 2), (2, 3), (1, 2)], list(map(Fraction, (3, 7, 7, 8, 4)))
+
+
 def verify_hodge_and_cographic_fault_decoding() -> Dict[str, object]:
     """Verify Stoer-Wagner cut distance d_min(ker C_fund) = lambda(G) and exact sparse fault repair."""
     _require_verification_assertions()
     # Check the minimum support against edge connectivity on K4, the diamond and K6.
     k4_edges = [(u, v) for u in range(4) for v in range(u + 1, 4)]
-    diamond_edges = [(0, 1), (1, 3), (0, 2), (2, 3), (1, 2)]
+    diamond_edges, y_dia = diamond_benchmark_readings()
     k6_edges = [(u, v) for u in range(6) for v in range(u + 1, 6)]
 
     for n_v, e_list, expected_lam in ((4, k4_edges, 3), (4, diamond_edges, 2), (6, k6_edges, 5)):
@@ -519,7 +524,6 @@ def verify_hodge_and_cographic_fault_decoding() -> Dict[str, object]:
     # True potentials phi = (0, 3, 7, 10); clean edge drops [(0,1):3, (1,3):7, (0,2):7, (2,3):3, (1,2):4]
     # Inject +5 fault on edge 3 = (2, 3) so observed y[3] = 8:
     phi_dia_true = [Fraction(0), Fraction(3), Fraction(7), Fraction(10)]
-    y_dia = [Fraction(3), Fraction(7), Fraction(7), Fraction(8), Fraction(4)]
     phi_dia_l2, _, _ = l2_hodge_grounded_potential(4, diamond_edges, y_dia)
     assert [str(v) for v in phi_dia_l2] == ["0", "29/8", "51/8", "25/2"]
     dec_dia = cographic_sparse_fault_decode(4, diamond_edges, y_dia, max_faults=1)
