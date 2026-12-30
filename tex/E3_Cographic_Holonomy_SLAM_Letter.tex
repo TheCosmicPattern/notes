@@ -22,25 +22,24 @@
 \begin{document}
 
 \begin{abstract}
-A faulty relative measurement can shift several estimated poses in a sensor network. Which poses can still be trusted? We compare the measurements around closed paths and establish the following results for pose-graph simultaneous localization and mapping (SLAM):
-(1) for abelian edge differences $y = B^\top \phi + e$, the fundamental cycle syndrome $s = C_{\mathrm{fund}} y = C_{\mathrm{fund}} e$ annihilates all node potentials identically, and the minimum Hamming distance of the rational syndrome kernel $\ker_{\mathbb{Q}}(C_{\mathrm{fund}}) = \operatorname{im}_{\mathbb{Q}}(B^\top)$ equals the global edge connectivity $\lambda(G)$ (computable via Stoer--Wagner min-cut), guaranteeing unique recovery of any fault pattern with $2|\operatorname{supp}(e)| < \lambda(G)$ with zero $L^2$ smearing;
-(2) for non-abelian 3D rotations $T_e \in \mathrm{SO}(3)$, evaluating rooted fundamental-cycle holonomies $H_c = g_v^{-1} T_{u\to v} g_u$ along a spanning tree $T$ gives every tree and chord edge a unique fundamental cut signature whenever $\lambda(G) \ge 3$, enabling exact single-fault localization and float-free rational Cayley $\mathrm{SO}(3,\mathbb{Q})$ recovery using the original tree for a faulty chord or a replacement tree for a faulty tree edge; and
-(3) a separate simulation report describes $100$ noisy trials on a $20$-node pose graph. The reported errors and the records needed to reproduce them are given below.
+A survey can determine the rise between two sites even when neither height is known. We ask which differences survive every explanation of the readings with at most $t$ faulty links. In pose-graph simultaneous localization and mapping (SLAM), a cut gives a sharp guarantee before the measurements arrive. Once they arrive, cycle consistency can certify more. We give a test for the particular report, locate a single rotation fault from fundamental loops, and compute the exact cost of correcting two loops with a shared half-turn. We separate these results from a reported simulation with background noise.
 \end{abstract}
 
 \maketitle
 
-\section{Introduction: Why $L^2$ Projection Smears Sparse Edge Faults}
+\section{Which differences can a faulty survey still certify?}
 
-Let $G = (V, E)$ be a connected directed graph with $|V| = n$ vertices, $|E| = m$ edges, and signed vertex-edge incidence matrix $B \in \{-1, 0, +1\}^{n \times m}$. In an abelian potential network (such as differential clock synchronization, interferometric phase unwrapping, or linear translation SLAM), noisy edge measurements take the form
+Ground site 0 at height zero. The rises on links $01,13,02,23,12$ are $3,7,7,8,4$, respectively, with at most one error. The paths to site 3 give $10$ and $15$. Since $3+4=7$, a lone nonzero error cannot be on triangle $012$. So sites 1 and 2 have heights $3$ and $7$. Either summit is possible. Now move the same error of $+5$ from $23$ to $01$. The report $(8,7,7,3,4)$ admits heights $(0,3,7,10)$ and $(0,8,12,15)$. What survives? The routes from 1 to 2 through 0, through 3 and directly give $-1,4,4$. Their edges are disjoint, so the rise is $4$.
+
+Orient each edge of a finite connected undirected graph $G=(V,E)$, with $n=|V|\ge2$ and $m=|E|$. In the incidence matrix $B$ an edge $uv$ has $-1$ at $u$ and $+1$ at $v$. For heights, clock offsets or translations in a common frame, write
 \begin{equation}\label{eq:abelian_obs}
 y \;=\; B^\top \phi + e + \eta \;\in\; \mathbb{R}^m,
 \end{equation}
-Here $\phi$ contains the node potentials, $e$ the sparse gross errors, and $\eta$ the background noise. For equal weights, the least-squares estimate with mean-zero gauge is $\hat{\phi}=(B B^\top)^\dagger B y$. Errors can spread beyond the measured difference. On a triangle with all true heights zero, add one unit to the reading from vertex 0 to vertex 1. Least squares gives heights $(-1/3,1/3,0)$: two estimates shift and the third stays exact.
+where $\phi$ contains the potentials, $e$ the gross errors and $\eta$ the background noise. With equal weights and mean zero the least-squares estimate is $(BB^\top)^\dagger By$. On a triangle of level sites add one unit to reading $01$. The fitted heights are $(-1/3,1/3,0)$. This fit spreads the error. For estimation in graph-based SLAM see \cite{Carlone2011}.
 
-Summing the directed readings around a closed path cancels the true height differences. This leaves a test of the measurements before assigning an error to any particular edge.
+\section{Cuts before a report, cycles after it}
 
-\section{Cographic Cut-Distance Guarantee and Boundary Cut-Coset Certification}
+Take $\eta=0$ and rational data. A cycle sum uses a minus sign for a reversed edge, so every true difference cancels.
 
 Fix any spanning tree $T \subseteq E$ ($|T| = n - 1$). Every non-tree chord $c = (u, v) \in E \setminus T$ defines a unique fundamental cycle obtained by closing the tree path $P_T(u, v)$ with $c$. Collecting the $m - n + 1$ signed fundamental cycle rows forms the full-row-rank matrix $C_{\mathrm{fund}} \in \{-1, 0, +1\}^{(m - n + 1) \times m}$ satisfying the exact sequence
 \begin{equation}\label{eq:exact_cographic}
@@ -48,26 +47,36 @@ Fix any spanning tree $T \subseteq E$ ($|T| = n - 1$). Every non-tree chord $c =
 \end{equation}
 
 \begin{theorem}[Cographic Cut-Distance Fault Localization]\label{thm:cographic_distance}
-Let $G = (V, E)$ be a connected graph with global edge connectivity $\lambda(G)$ (the minimum number of edges in any non-empty bond/cut $\delta(S)$, $S \subsetneq V$). Then:
+Let $\lambda=\lambda(G)$ be the minimum size of a nontrivial cut, computable by Stoer--Wagner \cite{Stoer1997}.
 \begin{enumerate}
-\item The rational nullspace of the cycle-syndrome operator $C_{\mathrm{fund}}$ is precisely the cographic cut space $\ker_{\mathbb{Q}}(C_{\mathrm{fund}}) = \operatorname{im}_{\mathbb{Q}}(B^\top)$, and its minimum non-zero Hamming weight equals the global edge connectivity:
+\item The kernel is the cut space $\operatorname{im}_{\mathbb Q}B^\top$, with minimum nonzero Hamming weight
 \begin{equation}\label{eq:dmin_cut}
 d_{\min}\bigl(\ker_{\mathbb{Q}} C_{\mathrm{fund}}\bigr) \;:=\; \min\bigl\{\|\xi\|_0 : \xi \in \ker_{\mathbb{Q}}(C_{\mathrm{fund}}) \setminus \{0\}\bigr\} \;=\; \lambda(G).
 \end{equation}
-\item Consequently, for any noiseless fault vector $e \in \mathbb{Q}^m$ ($\eta = 0$) satisfying $2\|e\|_0 < \lambda(G)$, $e$ is the unique vector of Hamming weight $\le \lfloor(\lambda(G)-1)/2\rfloor$ satisfying $C_{\mathrm{fund}} e = s := C_{\mathrm{fund}} y$. Subtracting $e$ before solving $B^\top \phi = y - e$ recovers $\phi$ (up to the global gauge $\mathbf{1}_n$) with zero $L^2$ smearing.
+\item If $2t<\lambda$, the syndrome $s=C_{\mathrm{fund}}y=C_{\mathrm{fund}}e$ identifies any $e$ with at most $t$ nonzero entries. Hence $y-e$ recovers the potentials up to a common translation.
 \item \textbf{Boundary certification.} At $2t=\lambda(G)$, distinct explanations of one syndrome with at most $t$ faults each have disjoint supports of size $t$. Their union is a minimum cut. A potential difference is certified exactly when none of the cuts from competing explanations separates its vertices.
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-By \eqref{eq:exact_cographic}, $\operatorname{rank}(B^\top) = n - 1$ and $\operatorname{rank}(C_{\mathrm{fund}}) = m - n + 1$, so $C_{\mathrm{fund}} B^\top = 0$ implies $\ker_{\mathbb{Q}}(C_{\mathrm{fund}}) = \operatorname{im}_{\mathbb{Q}}(B^\top)$. For any non-empty proper vertex subset $S \subsetneq V$, the indicator vector $\mathbf{1}_S \in \mathbb{Q}^n$ produces the signed cut vector $B^\top \mathbf{1}_S$ of Hamming weight $|\delta(S)| \ge \lambda(G)$, so $d_{\min}(\operatorname{im}_{\mathbb{Q}} B^\top) \le \lambda(G)$. Conversely, for any non-zero $\xi = B^\top \phi \in \operatorname{im}_{\mathbb{Q}}(B^\top)$, since $\phi$ is not constant on $V$, choosing any threshold $\tau$ separating $\min_v \phi_v$ from $\max_v \phi_v$ defines a non-empty cut $S_\tau = \{v \in V : \phi_v \le \tau\}$ such that $\xi_e = \phi_v - \phi_u \neq 0$ on every edge $e \in \delta(S_\tau)$; hence $\|\xi\|_0 \ge |\delta(S_\tau)| \ge \lambda(G)$, proving \eqref{eq:dmin_cut}. Standard minimum-distance coset decoding then yields claims (2) and (3).
+Each cycle row has its own chord. The rows kill all gradients and have rank $m-n+1$. Gradients have dimension $n-1$ by connectivity, proving exactness in \eqref{eq:exact_cographic}. A minimum cut indicator has gradient of weight $\lambda$. Conversely, every nonconstant potential changes across every edge of a cut between two successive levels. This proves \eqref{eq:dmin_cut}.
+
+Two different explanations differ by a nonzero gradient on at most $2t$ edges. At equality all inequalities are tight. The supports are disjoint and every threshold cut equals their union. Three levels would give two distinct cuts, since the middle level has an edge to another level. Thus the change is one step across that cut. Conversely, split a minimum cut into two parts of size at most $t$ when $2t\ge\lambda$. Take readings from the zero potential on one part and from the cut indicator on the other, with zero elsewhere. Both explanations work. For a given report all competing pairs matter. On an oriented triangle with readings $1,0,0$ subtracting one on any edge closes the cycle. No pair of heights has a fixed difference.
 \end{proof}
 
-Indeed, the difference of two such fault vectors is a nonzero gradient with support at most $2t$. Equality forces disjointness. Every nontrivial threshold cut of its potential lies in this support and therefore equals it. Three distinct potential levels would give distinct cuts in a connected graph. Thus the change is a single nonzero step across the cut. Different competitors may induce different cuts. On an oriented triangle, a unit cycle discrepancy admits a unit fault on any one of the three edges. Choosing just one cut would certify a spurious difference.
+\begin{proposition}[A given report at any budget]\label{prop:given}
+Allow arbitrary errors on a permitted set of edges. For each such set remove those edges and keep the graph if every remaining cycle closes. If none survives, the report is impossible. Otherwise a rise is fixed exactly when its endpoints remain connected in every surviving graph and the signed path sums agree across those graphs.
+\end{proposition}
+\begin{proof}
+Integrate on a spanning tree of each remaining component. Cycle closure gives the other retained readings. Ground just one site. Every other component translates freely, so disconnection permits any rise between components. When connected, a path determines the rise. More generally a linear target is fixed exactly when it kills every free component indicator and agrees on one representative from each surviving graph.
+\end{proof}
 
-With a free relative translation across a three-edge cut, removing any two crossing readings leaves the third exactly satisfiable. All three choices attain the same internal least-squares cost. This tie is conditional on where deletions are allowed. For links $01,12,02,03,13,23$ with respective readings $0,0,3,0,5,6$, deleting two links incident to vertex 3 gives cost 3 and permits heights $0,6,8$ there. Allowing any two deletions lowers the minimum to $1/3$: each surviving graph has one circuit, whose signed discrepancy $s$ over $k$ edges contributes $s^2/k$.
+For at most $t$ errors, with $t\le m$, testing sets of size $t$ suffices. A suspect reading may be correct. On a triangle reporting all zeros the fewest errors give three level sites. Allow two errors and only one edge need be reliable. With site 0 grounded, the pairs of heights $(u,v)$ fill the three lines $u=0$, $v=0$, $u=v$. Even $(10^{-120},0)$ is possible. A minimum-error decoder alone would lose that freedom.
 
-\section{Non-Abelian $\mathrm{SO}(3,\mathbb{Q})$ Loop-Holonomy Isolation and Noisy 3D SLAM Benchmark}
+\smallskip\noindent\textbf{Which deletions tie in least squares?}
+Read $01,12,02,03,13,23$ as $0,0,3,0,5,6$. Delete two edges incident to 3. Triangle $012$ fits at heights $0,1,2$ with cost 3. Site 3 fits its remaining link exactly at $0$, $6$ or $8$. Allow any two deletions and the minimum falls to $1/3$. Every remaining graph has one circuit. A discrepancy $s$ over $k$ edges costs $s^2/k$ by equal division of the signed residual. Triangle $123$ has $|s|=1$. The other triangles have $|s|=3,5,9$ and the four-cycles $4,6,8$.
+
+\section{Which loop can locate a rotation fault?}
 
 In a 3D pose graph, an edge $u\to v$ measures the relative rotation $g_v g_u^{-1}$. The exact examples use rational rotation matrices. Apart from half-turns these have Cayley coordinates $v\in\mathbb{Q}^3$, with $[v]_\times$ the skew-symmetric matrix for the cross product. A half-turn such as $\operatorname{diag}(1,-1,-1)$ is a valid rotation even though its inverse coordinate has zero denominator $1+\operatorname{tr}R$. Matrix multiplication still represents its action. On the Cayley chart the matrix is
 \begin{equation}\label{eq:cayley_so3}
@@ -82,43 +91,70 @@ In vertex frames $J_u$, the observations are $T'_{uv}=J_vT_{uv}J_u^{-1}$. With t
 For each edge $e \in E$, define its \emph{fundamental cut signature} $\Sigma_T(e) \subseteq E \setminus T$ to be the set of chords whose fundamental cycle traverses $e$ (so $\Sigma_T(c) = \{c\}$ for $c \in E \setminus T$, and $\Sigma_T(e)$ contains the chords in the fundamental bond of $e$, excluding $e$ itself, for $e \in T$).
 
 \begin{proposition}[Non-Abelian Cut-Signature Isolation and Alternate-Tree Repair]\label{prop:so3_repair}
-If $\lambda(G) \ge 3$, then $\Sigma_T(e) \neq \varnothing$ for all $e \in E$ and $\Sigma_T(e_1) \neq \Sigma_T(e_2)$ for all $e_1 \neq e_2$. Consequently:
+For $\lambda\ge3$ the signatures are nonempty and distinct. Suppose all measurements except one are exact relative rotations, and the exceptional one differs from its true value. Then
 \begin{enumerate}
 \item A single corrupted edge $e^* \in E$ (whether a chord or a tree branch) excites precisely the holonomy set $\{c \in E \setminus T : H_c \neq I_3\} = \Sigma_T(e^*)$, uniquely identifying $e^*$.
-\item Picking any witness chord $c_{\mathrm{wit}} \in \Sigma_T(e^*)$ and forming the uncorrupted alternate spanning tree $T_{\mathrm{alt}} = (T \setminus \{e^*\}) \cup \{c_{\mathrm{wit}}\}$ (or $T_{\mathrm{alt}} = T$ if $e^* \in E \setminus T$) reconstructs the true edge rotation $T_{e^*}^{\mathrm{true}} = g_v^{(T_{\mathrm{alt}})} (g_u^{(T_{\mathrm{alt}})})^{-1}$ and the exact multiplicative fault $\Delta_{e^*} = T_{e^*}^{\mathrm{obs}} (T_{e^*}^{\mathrm{true}})^{-1} \in \mathrm{SO}(3,\mathbb{Q})$ in closed form.
+\item If the fault is on a tree edge, replace it by any chord in its signature. For a faulty chord keep $T$. Propagate on the resulting healthy tree to recover $T_{uv}^{\mathrm{true}}=g_vg_u^{-1}$ and the left error $\Delta=T_{uv}^{\mathrm{obs}}(T_{uv}^{\mathrm{true}})^{-1}$. Rational inputs require only rational matrix operations.
 \end{enumerate}
 \end{proposition}
 
 \begin{proof}
-For two distinct chords $c_1, c_2 \in E \setminus T$, $|\Sigma_T(c_i)| = 1$ gives $\Sigma_T(c_1) \neq \Sigma_T(c_2)$. A tree edge $e \in T$ has $|\Sigma_T(e)| = |\delta_G(S_e)| - 1 \ge \lambda(G) - 1 \ge 2$, so $\Sigma_T(e)$ cannot collide with any singleton chord signature. If two distinct tree edges $e_1, e_2 \in T$ had $\Sigma_T(e_1) = \Sigma_T(e_2)$, then $\{e_1, e_2\}$ would form a $2$-edge cut of $G$, contradicting $\lambda(G) \ge 3$. Once $e^*$ is isolated, every edge of $T_{\mathrm{alt}}$ is fault-free, so tree propagation along $T_{\mathrm{alt}}$ recovers $g_v^{(T_{\mathrm{alt}})} (g_u^{(T_{\mathrm{alt}})})^{-1} = T_{e^*}^{\mathrm{true}}$ identically.
+A chord has its own singleton signature. A tree edge and its signature form the cut obtained by removing that edge from $T$, so at least two chords cross it. Equal signatures on two tree edges would give a cut of size two by taking the symmetric difference of their cuts. A fundamental loop closes unless it uses the changed edge. There the other factors fix exactly one closing value by cancellation. Any chord in that signature reconnects the tree across the cut. Propagation then recovers every relative rotation.
 \end{proof}
+
+A matching signature alone need not give a repair. Use the star at 0 on $K_4$ with every tree reading and $23$ equal to identity. Nonidentity readings on $12$ and $13$ activate the signature of $01$. But $23$ requires those readings to agree. Quarter-turns about different axes rule out the proposed repair.
+
+\section{The cost of a shared half-turn}
+
+On the diamond let $12$ read $H=\operatorname{diag}(-1,-1,1)$ and all four outer edges read identity. Allow a change on \emph{any} edge, minimizing the sum of squared Frobenius distances to these reports. Let $d_e$ be the norm of the change on edge $e$. Each triangle gives $2\sqrt2=\|H-I\|_F\le d_{12}+d_i+d_j$ by telescoping its product. Take $d_{12}=\sqrt2$ and each outer $d=1/\sqrt2$. Both inequalities hold at cost 4. Can one set of rotations realize that cost?
+
+Both paths from 1 to 2 must give the same rotation $R$. Write one path as $R=BA$ in traversal order $A,B$. Its cost is
+\[
+ \|A-I\|_F^2+\|R-A\|_F^2
+ =\tfrac12\|R-I\|_F^2+2\|A-(I+R)/2\|_F^2
+\]
+by orthogonal invariance. Adding the two paths and counting $12$ once gives a lower bound of $\|R-H\|_F^2+\|R-I\|_F^2=12-4R_{33}\ge8$. Equality requires the midpoint of $I$ and $R$ to be orthogonal, forcing equal corresponding columns by the unit norm condition. Correcting only $H$ to $I$ therefore attains the unique minimum 8.
+
+\smallskip\noindent\textbf{What if the measurement is counted twice?}
+Give $12$ weight $w>0$ and allow $k\ge1$ internally disjoint two-edge paths with identity observations. Write the angle of $R$ as $2\theta\in[0,\pi]$ and $c=\cos\theta$. In an orthonormal frame with third axis along the axis of $R$, $I+R=U\operatorname{diag}(2c,2c,2)$ where $U$ rotates by $\theta$ about that axis. Hence each path costs
+\[
+ 12-2\operatorname{tr}\bigl(A^\top(I+R)\bigr)\ \ge\ 8(1-c).
+\]
+Indeed the diagonal entries of $A^\top U$ are at most one. In the original frame $\|R-H\|_F^2=8c^2+4(1-R_{33})$. Both bounds hold with equality for rotation about the third coordinate axis with $A=B=U$ on every path. Thus over real rotations the least cost is
+\[
+ 8\bigl(wc_*^2+k(1-c_*)\bigr),\qquad c_*=\min\{1,k/(2w)\}.
+\]
+For rational $w$ the same number is the infimum over rational rotations. Rational points on the unit circle are dense by the parametrization $((1-t^2)/(1+t^2),2t/(1+t^2))$. Since $c_*>0$, equality forces $A=U$ and $R_{33}=1$. A rational repair attains the infimum exactly when $1-c_*^2$ is a rational square.
+
+For $k=2$ and $w=5/3$, the step with cosine $3/5$ and sine $4/5$ attains $56/5$. Counting the original shared observation twice gives $w=2$. Now $c_*=1/2$, and the infimum 12 has \emph{no} rational repair attaining it. Copying a report has added no observation. It has changed the optimization problem.
 
 \begin{table}[ht]
 \centering
-\caption{Exact rational examples. With vertex 0 fixed on $K_4$, a fault on an edge incident to 0 shifts all three other fitted heights. A fault between two other vertices shifts just those two. In the diamond, two heights agree across all compatible repairs.}
+\caption{Exact inputs. Fix vertex 0. A single error on $K_4$ shifts three fitted heights if incident to 0 and two otherwise. For $K_6$ add $13/3$ on $03$ and $-7/2$ on $25$. The diamond uses the opening report.}
 \label{tab:slam_results}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lclll@{}}
 \toprule
-Network / Pose Graph & $\lambda$ & Fault Regime & Standard $L^2$ / GN & Cographic Cut-Signature \\
+Graph & $\lambda$ & Faults tested & Least squares & Cycle correction \\
 \midrule
-Abelian $K_4$ ($4$n, $6$e) & $3$ & $6/6$ $1$-edge faults & 2 or 3 heights shift & \textbf{$6/6$ exact ($0$ smear)} \\
-Abelian $K_6$ ($6$n, $15$e) & $5$ & $2$-edge rational fault & Pollutes $5/5$ nodes & \textbf{Exact $2$-fault recovery} \\
-Diamond ($4$n, $5$e) & $2$ & $1$-edge on $2$-cut & Smears $\phi_{1,2}{\to}(\frac{29}{8},\frac{51}{8})$ & \textbf{Certifies $\phi_{1,2}=(3,7)$} \\
-Cayley $\mathrm{SO}(3,\mathbb{Q})$ $K_4$ & $3$ & $6/6$ tree/chord & Fit not evaluated & \textbf{$6/6$ exact matrix repair} \\
+$K_4$ & 3 & $19/5$ on each edge in turn & 2 or 3 shifts & All six exact \\
+$K_6$ & 5 & Two together & Five shifts & Both exact \\
+Diamond & 2 & $+5$ on $23$ & $(29/8,51/8)$ at $1,2$ & $(3,7)$ at $1,2$ \\
+Rotations on $K_4$ & 3 & Each edge in turn & Unevaluated & All six exact \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\paragraph{Noisy rotations on a larger graph.} The original simulation report used a $20$-node ring with ten additional links. It describes $1^\circ$ Gaussian rotation jitter and one $45^\circ$ outlier per trial, placed on a tree edge or a chord. The reported method thresholded cycle angles at $3\sqrt{L_{\max}}\,\sigma$, compared the active cycles with the thirty edge signatures, removed the selected edge and fitted the remaining rotations by Gauss--Newton.
+\section{Noisy rotations on a larger graph}
+A separate simulation report used a 20-node ring with ten additional links, $1^\circ$ Gaussian rotation jitter and one $45^\circ$ outlier per trial, placed on a tree edge or a chord. It thresholded cycle angles at $3\sqrt{L_{\max}}\,\sigma$, compared active cycles with the thirty edge signatures, removed the selected edge and fitted the remaining rotations by Gauss--Newton. Here $L_{\max}$ is the maximum cycle length used and $\sigma$ the stated noise scale.
 
-The report records $100$ correct edge identifications in $100$ trials. Its error statistic takes the largest vertex orientation error in each trial, then averages those maxima: $19.02^\circ$ for ordinary Gauss--Newton and $1.64^\circ$ after edge removal. Their ratio rounds to $11.6$. The published materials give these aggregate figures. Independent reproduction requires the trial inputs or their generator, the fitting configuration and the trial-level outputs. The exact examples in Table~\ref{tab:slam_results} exercise a different experiment.
+The report gives 100 correct identifications in 100 trials. It averages the largest vertex error in each trial, obtaining $19.02^\circ$ before and $1.64^\circ$ after removal. The ratio of the printed means is $951/82$. Reproduction requires the trial inputs or generator, fit settings and individual outputs. Table~\ref{tab:slam_results} tests exact instances only. For a different treatment of outliers see \cite{Yang2020}.
 
 \begin{thebibliography}{9}
 \bibitem{Stoer1997} M.~Stoer and F.~Wagner, \emph{A simple min-cut algorithm}, J.\ ACM \textbf{44}(4), 585--591 (1997).
-\bibitem{Carlone2014} L.~Carlone, R.~Aragues, J.~A.~Castellanos, and B.~Bona, \emph{A fast approximation for 3D pose graph optimization}, Int.\ J.\ Robot.\ Res.\ \textbf{33}(7), 965--987 (2014).
-\bibitem{Yang2020} H.~Yang, P.~Antonante, V.~Tzoumas, and L.~Carlone, \emph{Graduated non-convexity for robust spatial perception}, IEEE Robot.\ Autom.\ Lett.\ \textbf{5}(2), 1127--1134 (2020).
+\bibitem{Carlone2011} L.~Carlone, R.~Aragues, J.~A.~Castellanos, and B.~Bona, \emph{A linear approximation for graph-based simultaneous localization and mapping}, Robotics: Science and Systems VII (2011), doi:10.15607/RSS.2011.VII.006.
+\bibitem{Yang2020} H.~Yang, P.~Antonante, V.~Tzoumas, and L.~Carlone, \emph{Graduated non-convexity for robust spatial perception: From non-minimal solvers to global outlier rejection}, IEEE Robot.\ Autom.\ Lett.\ \textbf{5}(2), 1127--1134 (2020).
 \end{thebibliography}
 
 \end{document}
