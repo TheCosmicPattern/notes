@@ -1,78 +1,23 @@
 #!/usr/bin/env python3
-"""Symplectic 4-Qubit Pauli Isometry, Bose-Fermi Remainder Thermometry, Rotating Pinned-Code & Homodyne/Phase-Loop Closure.
+"""What can parity measurements recover?
 
-Verifies four linked theorems in Clifford/Pauli operator representation theory, infinite-Fock
-bosonic/fermionic parity syndromes and wrapped modulo-L thermometry, active multi-epoch CSS
-puncture continuation, and self-calibrated homodyne / interferometric coherence closure using
-exact integer and Gaussian-rational arithmetic (standard library only):
+Run the file alone or with --json. Supply --check-steane-table and the
+E2 TeX source to compare the printed contrasts with finite occupation sums.
+The reported probabilities, squared errors and means use rational strings.
 
-  1. Order-6 Symplectic 4-Qubit Pauli Boson-Fermion Isometry & (1, 4, 2, 8) Ramanujan Split:
-     - Invertible map T in GL_4(F_2) with columns (13, 3, 10, 2) (realized by an 8-gate CNOT
-       circuit, T^6 = I_4, (T^2 + T + I_4)^2 = 0) intertwines all 256 Hermitian 4-qubit Paulis
-       P_(x, alpha) = i^(alpha . x mod 2) X_x Z_alpha via U_T P_(x, alpha) U_T^dagger =
-       P_(T x, T^(-T) alpha), with transpose parity P_(x, alpha)^T = (-1)^(alpha . x) P_(x, alpha).
-     - Under normalized vectorization vec(U_T P U_T^T) = (U_T tensor U_T) vec(P), the 120
-       antisymmetric contacts (alpha . x == 1) form an orthonormal basis of Lambda^2(C^16) with
-       Ramanujan projector ranks (20, 20, 40, 40), while the 136 = 105 + 31 symmetric contacts
-       (alpha . x == 0) span Sym^2(C^16) with full ranks (26, 20, 50, 40) = (19, 16, 38, 32) on
-       the 105 nonzero evaluation-zero contacts V_0 plus (7, 4, 12, 8) on the 31 zero-label
-       boundary contacts; contact rank differences equal (1, 4, 2, 8) and -6 S^3 isolates {6,9,15}^2.
+For independent geometric occupations an even number of states preserves
+every syndrome probability. An odd number can distinguish modes sharing
+one column if that cutoff can be changed on a known mode alone. The
+function fugacity_from_cutoffs needs the same character throughout.
 
-  2. Infinite-Fock Bose-Fermi H-Syndrome Equivalence & Wrapped Modulo-L Photon Thermometry:
-     - Independent geometric bosonic modes n_i = 2 k_i + eps_i (0 <= q_i < 1) satisfy
-       Z_s^B(q) = Z_s^F(q) prod_i (1 - q_i^2)^(-1) and Pr_B(H n == s mod 2) == Pr_F(H eps == s)
-       across all 2^r syndromes without Fock truncation.
-     - Under thermal Bose occupation P(N = n) = (1 - q) q^n, decomposing N = L*Q + R (0 <= R < L)
-       factorizes overflow quotient Q and modulo-L remainder R independently
-       (P(R = r) = q^r / sum_{j=0}^{L-1} q^j), so even when counter wrap destroys Q, P(R=1)/P(R=0) = q
-       recovers exact Boltzmann temperature k_B*T = -eps / ln(q), and
-       q = q_det / (eta + (1 - eta)*q_det) inverts sub-unity detector efficiency eta in (0, 1].
+The other experiments test different kinds of lost information. Exchange
+the two Pauli factors in the computational basis, change the labelling of
+a pinned word, or keep both measured ports at each phase. A total can stay
+fixed as the alternatives change. The optical calculations use coherent
+amplitudes and make no Bell claim. Sparse relative phases require nonzero
+endpoints and agreement along paths in each observed component.
 
-  3. Steane Chiral Kernel, Active 6-Epoch Rotating Pinned-Code Continuation & 4-Seat Interferometer:
-     - CSS self-orthogonality C_perp subset C_{[7,4,3]}, reciprocal cyclic [7,4,3] checks meeting in
-       {0, 0x7F}, Steiner 70 = 56 + 14 split, and bit-7 vs bit-0 puncture residual {0, 8, 17, 34, 68}.
-     - Across rotating 6-epoch cube_seats charts and 8-epoch puncture shifts (13 epochs), codeword-only
-       projection collides 0 and 1 (zero['codeword'] == odd['codeword'] == 0) and breaks continuation,
-       whereas retaining (codeword, parity, syndrome, seat_labels, puncture, epoch) commutes transition
-       kernels losslessly; all 1-, 2-, and 3-seat marginals of [8,4,4]/[7,4,3] have 0 optical
-       contrast while 4-seat dual supports yield unit balanced-port contrast +1.
-
-  4. Causal Fermion Spin-1 Signature, Balanced Homodyne Port-Sum Calibration & Phase-Loop Closure:
-     - G-self-adjoint X_G = (f w^T + G^(-1) w f^T G) / 2 preserves eigenvalue product -5 under
-       contragredient (J f, J^(-T) w, J^(-T) G J^(-1)) vs -227/4 when G = I_4 is held fixed.
-     - Under detector gain imbalance (1 + eps, 1 - eps), D_meas = D_theta + eps*(|A|^2 + B^2) biases
-       quadrature reconstruction, whereas retaining the discarded port sum S_meas = (|A|^2 + B^2) + eps*D_theta
-       cancels gain drift in situ on every shot via D_theta = (D_meas - eps*S_meas)/(1 - eps^2) (and
-       calibrates unknown eps across two phases when their measured differences differ).
-     - Sparse coherence loop residual Gamma_{ij}*Gamma_{jk} - Gamma_{jj}*Gamma_{ik} == 0 locks complex
-       amplitudes up to per-component U(1) gauge and catches rank-2 incoherent thermal contamination
-       invisible to 2-port pairwise visibility checks |Gamma_{ij}|^2 <= Gamma_{ii}*Gamma_{jj}.
-
-Architectural Invariants & Explicit Audit Scope Guards:
-  - Evaluation Order:
-      1. Transport phase-space labels contragrediently via (T x, T^(-T) alpha) FIRST before
-         evaluating Pauli conjugation or Ramanujan sector projectors.
-      2. Retain parity/syndrome/puncture residuals FIRST before rotating cube_seats charts, and retain
-         balanced-combiner port sum S_meas FIRST before quadrature inversion; dropping either breaks
-         state continuation or injects nonlinear |A|^2 + B^2 gain-drift bias.
-      3. Co-transport metric G' = J^(-T) G J^(-1) FIRST alongside (J f, J^(-T) w), and check 3-port
-         loop closure Gamma_{ij}*Gamma_{jk} == Gamma_{jj}*Gamma_{ik} FIRST before rank-1 phase locking.
-  - Minimal Interface:
-      - Modulo-L counter wrap at L = 2 (1 remainder bit) suffices to recover exact thermal q = P(1)/P(0).
-      - 1 discarded port sum S_meas cancels homodyne gain drift in situ without dark frames or shuttering.
-      - 1 bridge baseline joins two disconnected interferometer components into a single U(1) phase orbit.
-  - SCOPE GUARD:
-      1. Bose-Fermi Parity & Modulo-L Remainder Scope: Modulo-2 syndrome equivalence and modulo-L Q/R
-         independence hold specifically for geometric / thermal Bose laws (0 <= q < 1, L >= 2 for q recovery;
-         eta = 0 leaves source q unresolved).
-      2. Classical / CSS Stabilizer Scope (Zero Bell Claim): All [7,4,3], [8,4,4], Steane [[7,1,3]], and
-         4-seat dual-codeword interferometer identities are CSS / coherent-path models; no Bell-inequality
-         violation or nonlocal hidden-variable refutation is claimed.
-      3. Homodyne & Coherence Loop Scope: Blind two-phase self-calibration of unknown eps requires
-         distinct quadratures D_0 != D_{pi/2} (|eps| < 1); rank-1 phase recovery fixes relative phases
-         within each nonzero connected baseline component up to one common U(1) phase per component.
-
-License: Apache-2.0 (pure Python 3.9+ standard library, zero external dependencies).
+Python 3.9+ standard library. Run with assertions enabled. Apache-2.0.
 """
 
 from __future__ import annotations
@@ -111,9 +56,8 @@ def verify_symplectic_pauli_boson_fermion_isometry() -> Dict[str, object]:
     """Verify:
       - T in GL_4(F_2) with columns (13, 3, 10, 2) matches the explicit 8-gate CNOT circuit,
         satisfies T^6 = I_4 and (T^2 + T + I_4)^2 = 0 (rank(T^2 + T + I_4) = 2).
-      - Exact 16x16 operator identities across all 256 Hermitian Paulis P_(x, alpha):
-        P^dagger = P, P^2 = I_16, P^T = (-1)^(alpha.x) P, ordered product phase P0b, and
-        U_T P_(x, alpha) U_T^dagger = P_(T x, T^(-T) alpha).
+      - Hermiticity, involution, transpose parity and conjugation on all 256
+        Pauli labels. Also check ordered products on the sample below.
       - 120 Lambda^2(C^16) antisymmetric contacts -> Ramanujan ranks (20, 20, 40, 40);
         136 = 105 + 31 Sym^2(C^16) symmetric contacts -> full ranks (26, 20, 50, 40) =
         (19, 16, 38, 32) on 105 nonzero V_0 contacts + (7, 4, 12, 8) on 31 boundary contacts;
@@ -208,7 +152,7 @@ def verify_symplectic_pauli_boson_fermion_isometry() -> Dict[str, object]:
 
     assert sym_136 == 136 and anti_120 == 120
 
-    # Verify exact ordered Pauli product phase law (PHYSICS.md eq. P0b) on all 16x16 pairs of a 4-bit subset
+    # Check ordered products on the chosen labels, including equal pairs.
     sample_labels = [(0, 0), (1, 2), (6, 9), (13, 3), (10, 7), (15, 15), (5, 11), (9, 6)]
     for x, alpha in sample_labels:
         _, ph_a = pauli_monomial(x, alpha)
@@ -262,7 +206,7 @@ def verify_symplectic_pauli_boson_fermion_isometry() -> Dict[str, object]:
     assert tr_sym == tuple((f_traces[j] ** 2 + f_traces[(2 * j) % 6]) // 2 for j in range(6))
     assert tr_v1 == tuple((f_traces[j] ** 2 - f_traces[(2 * j) % 6]) // 2 for j in range(6))
 
-    # Integer Ramanujan coefficients A_d (COMPOSITION.md C2, eq. C5):
+    # The four rows are the sums of the primitive characters at each order.
     ram_rows: Dict[int, Tuple[int, ...]] = {
         1: (1, 1, 1, 1, 1, 1),
         2: (1, -1, 1, -1, 1, -1),
@@ -329,6 +273,37 @@ def verify_symplectic_pauli_boson_fermion_isometry() -> Dict[str, object]:
 # 2. Infinite-Fock Geometric Bose-Fermi H-Syndrome Marginal Equivalence
 # ============================================================================
 
+def fugacity_from_cutoffs(even, three, five, *, column: int, mask: int) -> Optional[Fraction]:
+    """Recover one fugacity from signed parity means at a fixed check.
+
+    Change only this column's mode from an even number of retained states
+    to three and five. Other participating modes keep their joint factor.
+    None means this check does not observe the selected mode.
+    """
+    if any(type(i) is not int or i < 0 for i in (column, mask)):
+        raise ValueError("column and mask must be nonnegative binary labels")
+    a, b, c = map(Fraction, (even, three, five))
+    if not 0 < a <= min(b,c) or max(b,c) > 1:
+        raise ValueError("incompatible parity means")
+    if not mask and a != 1:
+        raise ValueError("the constant character must have mean one")
+    if not _parity(column & mask):
+        if b != a or c != a:
+            raise ValueError("an unread mode cannot change this mean")
+        return None
+    # On the same mode the ratios recover x^3 and x^5. Taking
+    # two perfectly good readings on different modes can break this.
+    u, v = (b-a)/(b+a), (c-a)/(c+a)
+    if u == v == 0:
+        return Fraction(0)
+    if u**5 != v**3:
+        raise ValueError("no common fugacity for these cutoff changes")
+    x = u*u/v
+    if a > (1-x)/(1+x):
+        raise ValueError("the other modes would need a factor above one")
+    return x
+
+
 def verify_infinite_fock_bose_fermi_syndrome_equivalence() -> Dict[str, object]:
     """Prove and verify over exact Fraction arithmetic that independent geometric bosonic modes
     n_i = 2 k_i + eps_i (0 <= q_i < 1) satisfy Z_s^B(q) = Z_s^F(q) prod_i (1 - q_i^2)^(-1) and
@@ -349,7 +324,7 @@ def verify_infinite_fock_bose_fermi_syndrome_equivalence() -> Dict[str, object]:
                     w_q *= qs[idx]
             z_fermi[syn] += w_q
 
-        # Independent Walsh-Hadamard character formula (PHYSICS.md eq. P1d):
+        # Independently project by the binary characters.
         # Z_s^F(q) = 2^(-r) sum_alpha (-1)^(alpha.s) prod_i (1 + (-1)^(alpha.h_i) q_i)
         z_walsh: List[Fraction] = []
         dual_prods: List[Fraction] = []
@@ -422,7 +397,7 @@ def verify_infinite_fock_bose_fermi_syndrome_equivalence() -> Dict[str, object]:
         4,
         tuple(Fraction(1, k + 2) for k in range(8)),
     )
-    # Instance C: PHYSICS.md P1d-P1e 6-column specimen (4,5,6,7,8,9) in F_2^4 at q_i = 1/2
+    # Six columns in four dimensions at a common fugacity of one half.
     res_p1e = check_code_instance((4, 5, 6, 7, 8, 9), 4, (Fraction(1, 2),) * 6)
     p1e_probs = res_p1e["probs"]
     assert isinstance(p1e_probs, list)
@@ -432,50 +407,67 @@ def verify_infinite_fock_bose_fermi_syndrome_equivalence() -> Dict[str, object]:
     assert isinstance(p743_probs, list)
 
 
-    # Distinct physical modes can share a nonzero syndrome column; zero columns are unread.
-    qs_shared = (Fraction(1, 3), Fraction(1, 2), Fraction(1, 5), Fraction(1, 4), Fraction(3, 7))
+    # Equal columns retain the product of the two attenuations.
+    # A zero column contributes to none of the character products.
     labels = (2, 1, 3, 2, 0)
+    qs_shared = (Fraction(1,3), Fraction(1,2), Fraction(1,5), Fraction(1,4), Fraction(3,7))
+    rival = (Fraction(0), qs_shared[1], qs_shared[2], Fraction(7,13), Fraction(0))
     shared = check_code_instance(labels, 2, qs_shared)
-    rival = check_code_instance(labels, 2, (Fraction(0), Fraction(1, 2), Fraction(1, 5),
-                                             Fraction(7, 13), Fraction(0)))
-    assert shared["probs"] == rival["probs"]
-    chars = [sum(((-1 if _parity(a & s) else 1)*p for s, p in enumerate(shared["probs"])),
-                 Fraction(0)) for a in range(4)]
-    assert chars == [1, Fraction(2, 9), Fraction(1, 5), Fraction(1, 10)]
-    # Compare truncated with full character products: only hot, odd-cut, read modes can change them.
-    for cuts in ((2, 2, 2, 2, 3), (2, 3, 2, 2, 2), (3, 3, 2, 2, 3)):
-        factors = []
-        for q, cutoff in zip(qs_shared, cuts):
-            norm = sum((q**j for j in range(cutoff)), Fraction(0))
-            factors.append(sum(((-1)**j*q**j for j in range(cutoff)), Fraction(0))/norm)
-        truncated = [math.prod(f for f, h in zip(factors, labels) if _parity(a & h)) for a in range(4)]
-        assert (truncated != chars) == any(q > 0 and cutoff % 2 and h
-                                          for q, cutoff, h in zip(qs_shared, cuts, labels))
+    assert shared["probs"] == check_code_instance(labels, 2, rival)["probs"]
 
-    # Table 1, with a common fugacity at all seven nonzero three-bit columns.
-    # Accumulate syndrome mass from the occupations retained in each mode.
-    cutoff_errors = {}
-    fugacities = (Fraction(1, 3), Fraction(1, 2), Fraction(2, 3))
-    infinite_laws = {q: check_code_instance(tuple(range(1, 8)), 3, (q,) * 7)["probs"]
+    def contrast(x, states):
+        # Accumulate even and odd masses separately. A complete pair
+        # cancels the cutoff dependence before any decimal conversion.
+        weights = [x**j for j in range(states)]
+        return (sum(weights[::2])-sum(weights[1::2]))/sum(weights)
+
+    def characters(xs, cuts):
+        factors = [contrast(x,d) for x,d in zip(xs,cuts)]
+        return [math.prod(f for h,f in zip(labels,factors) if _parity(a & h))
+                for a in range(4)]
+
+    reference = [sum((-1)**_parity(a & s)*p for s,p in enumerate(shared["probs"]))
+                 for a in range(4)]
+    assert reference == [1, Fraction(2,9), Fraction(1,5), Fraction(1,10)]
+    recovered = []
+    for xs in (qs_shared,rival):
+        for cuts in ((2,2,2,2,2), (2,2,2,2,3), (2,3,2,2,2), (3,3,2,2,3)):
+            assert (characters(xs,cuts) != reference) == any(
+                x > 0 and d%2 and h for x,d,h in zip(xs,cuts,labels))
+        # Read each mode at its own address, including the repeated
+        # label, the cold case, and characters that do not see it.
+        for mode,h in enumerate(labels):
+            table = [characters(xs,[d if i==mode else 2 for i in range(len(xs))])
+                     for d in (3,5)]
+            for mask,a in enumerate(reference):
+                b,c = (char[mask] for char in table)
+                x = fugacity_from_cutoffs(a,b,c,column=h,mask=mask)
+                assert x == (xs[mode] if _parity(mask & h) else None)
+                if mode==0 and mask==2:
+                    recovered.append([str(z) for z in (a,b,c,x)])
+
+    # Table 1. Compare an actual convolution over the seven modes with
+    # the single contrast whose fourth power occurs in every nonzero check.
+    cutoff_errors, contrasts = {}, {}
+    fugacities = (Fraction(1,3), Fraction(1,2), Fraction(2,3))
+    infinite_laws = {q: check_code_instance(tuple(range(1,8)), 3, (q,)*7)["probs"]
                      for q in fugacities}
-    for states in (4, 5, 6, 7):
-        row = []
+    for states in (4,5,6,7):
+        row, values = [], []
         for q in fugacities:
-            weights = [q**k for k in range(states)]
-            mass = sum(weights)
-            even = sum(weights[::2]) / mass
-            odd = sum(weights[1::2]) / mass
-            distribution = [Fraction(1)] + [Fraction(0)] * 7
-            for column in range(1, 8):
-                distribution = [even * distribution[s] + odd * distribution[s ^ column]
+            a = contrast(q,states)
+            values.append(str(a))
+            even, odd = (1+a)/2, (1-a)/2
+            distribution = [Fraction(1)]+[Fraction(0)]*7
+            for column in range(1,8):
+                distribution = [even*distribution[s]+odd*distribution[s ^ column]
                                 for s in range(8)]
-            # Each nontrivial character has four participating modes.
-            fourth = (even - odd)**4
-            assert distribution == [(1 + 7*fourth)/8] + [(1 - fourth)/8] * 7
-            error = sum(abs(p - target) for p, target in zip(distribution, infinite_laws[q]))
-            assert error == Fraction(7, 4) * abs(fourth - ((1-q)/(1+q))**4)
-            row.append(f"{float(error):.6f}")
-        cutoff_errors[states] = row
+            assert distribution == [(1+7*a**4)/8]+[(1-a**4)/8]*7
+            error = sum(abs(p-target) for p,target in zip(distribution,infinite_laws[q]))
+            assert error == Fraction(7,4) * (a**4-((1-q)/(1+q))**4)
+            row.append(str(error))
+        cutoff_errors[states], contrasts[states] = row, values
+    contrasts["infinite"] = [str((1-x)/(1+x)) for x in fugacities]
 
     # Wrapped Modulo-L Photon-Remainder Thermometry & Quantum-Efficiency Thinning Inverse
     wrapped_thermometry_checks = 0
@@ -506,15 +498,10 @@ def verify_infinite_fock_bose_fermi_syndrome_equivalence() -> Dict[str, object]:
                 p_quot = (1 - q_quot_factor) * (q_quot_factor ** quot_k)
                 assert p_quot * rem_probs[rem_r] == (1 - q_src) * (q_src ** n_cnt)
 
-            # Even when counter wrap destroys Q, L >= 2 recovers q = P(R=1)/P(R=0) and k_B*T = -eps/ln(q):
+            # The bin ratio is exact. Converting the same ratio to a
+            # temperature twice would give no independent check.
             if l_wrap >= 2:
-                q_from_wrap = rem_probs[1] / rem_probs[0]
-                assert q_from_wrap == q_src
-                if q_src > 0:
-                    eps_mode = 1.5
-                    kbt_true = -eps_mode / math.log(float(q_src))
-                    kbt_from_wrap = -eps_mode / math.log(float(q_from_wrap))
-                    assert abs(kbt_from_wrap - kbt_true) < 1e-15
+                assert rem_probs[1] / rem_probs[0] == q_src
 
             # Sub-unity detector quantum efficiency eta in (0, 1] binomial thinning & exact inverse:
             for eta_det in (Fraction(0), Fraction(1, 4), Fraction(2, 5), Fraction(1)):
@@ -538,12 +525,12 @@ def verify_infinite_fock_bose_fermi_syndrome_equivalence() -> Dict[str, object]:
     return {
         "hamming_743_p0": str(p743_probs[0]),
         "steane_cutoff_l1": cutoff_errors,
-        "mean_bose_vs_fermi_743": (
-            round(float(res_743["mean_bose_occupation"]), 6),
-            round(float(res_743["mean_fermi_occupation"]), 6),
-        ),
+        "steane_contrasts": contrasts,
+        "shared_column_even_three_five_fugacity": recovered,
+        "mean_bose_vs_fermi_743": (str(res_743["mean_bose_occupation"]),
+                                   str(res_743["mean_fermi_occupation"])),
         "p1e_six_column_p0_p1": (str(p1e_probs[0]), str(p1e_probs[1])),
-        "syndromes_verified_total": 8 + 16 + 16,
+        "syndromes_verified_total": sum(len(r["probs"]) for r in (res_743,res_844,res_p1e)),
         "wrapped_thermometry_checks": wrapped_thermometry_checks,
     }
 
@@ -561,9 +548,9 @@ def verify_steane_chiral_kernel_and_puncture_residual() -> Dict[str, object]:
          inter-chart residual {0, 8, 17, 34, 68} (nonzero XOR = 127).
       4. 4-seat dual-codeword optical interferometer: ALL 1-, 2-, and 3-seat marginals of
          [8,4,4] and [7,4,3] have 0 contrast while 4-seat dual supports give unit contrast +1.
-      5. Active 6-epoch rotating cube_seats + 8-epoch puncture continuation across 13 epochs:
-         codeword-only projection collides 0 and 1 and breaks continuation, whereas retaining
-         (codeword, parity, syndrome, seat_labels, puncture, epoch) commutes transition laws losslessly.
+      5. When a rotating chart and a changing puncture return together,
+         continuation in the recorded coordinates preserves the whole law.
+         The codeword alone can lose even the next probability.
     """
     def span_gf2(gens: Sequence[int]) -> Set[int]:
         out: Set[int] = {0}
@@ -705,57 +692,50 @@ def verify_steane_chiral_kernel_and_puncture_residual() -> Dict[str, object]:
                 unit_contrast_quads += 1
     assert zero_contrast_marginals == 92 + 63 and unit_contrast_quads == 14 + 7
 
-    # 3f. Active 6-Epoch Rotating cube_seats Pinned-Code Continuation
-    cube_seats = (0, 1, 3, 4, 5, 6, 7, 2)
-    epoch_seats: List[Tuple[int, ...]] = [tuple(range(8))]
-    for _ in range(5):
-        epoch_seats.append(tuple(cube_seats[x] for x in epoch_seats[-1]))
-    assert len(set(epoch_seats)) == 6 and tuple(cube_seats[x] for x in epoch_seats[-1]) == epoch_seats[0]
+    # The pin advances in display positions. Which label is actually
+    # omitted depends on the chart at that very step.
+    turn = (0,1,3,4,5,6,7,2)
+    chart = tuple(range(len(turn)))
+    charts = [chart]
+    while True:
+        chart = tuple(turn[x] for x in chart)
+        if chart == charts[0]:
+            break
+        charts.append(chart)
 
-    def pinned_code_description(
-        displayed: int,
-        seat_labels: Tuple[int, ...],
-        puncture_idx: int,
-        epoch_tag: object,
-    ) -> Dict[str, object]:
-        w7 = puncture8(displayed, puncture_idx)
+    period = math.lcm(len(charts),len(turn))
+
+    def layout(t, offset=0):
+        return charts[t % len(charts)], (t+offset) % len(turn)
+
+    aligned = [layout(t) for t in range(period)]
+    shifted = [layout(t,1) for t in range(period)]
+    assert len(set(aligned)) == period and set(aligned).isdisjoint(shifted)
+    for i in (0,1):
+        assert Counter(a[i] for a in aligned) == Counter(a[i] for a in shifted)
+    omitted = [sorted({labels[j] for labels,j in pairs}) for pairs in (aligned,shifted)]
+    assert omitted == [[0,1,2,4,6],[0,1,3,5,7]]
+
+    def record(word, t):
+        labels, pin = layout(t)
+        displayed = sum(((word>>x)&1)<<j for j,x in enumerate(labels))
+        # Here we delete a display position and check the seven
+        # remaining bits in their displayed order.
+        w7 = puncture8(displayed,pin)
         syn = syn7_canon(w7)
-        c7 = w7 ^ leader7_canon(syn)
-        par = _parity(displayed)
-        return {
-            "codeword": c7,
-            "parity": par,
-            "syndrome": syn,
-            "seat_labels": seat_labels,
-            "puncture": puncture_idx,
-            "epoch": epoch_tag,
-        }
+        return w7 ^ leader7_canon(syn), _parity(displayed), syn, labels, pin, t
 
-    def pinned_code_inverse(
-        c7: int,
-        par: int,
-        syn: int,
-        seat_labels: Tuple[int, ...],
-        puncture_idx: int,
-        _epoch_tag: object,
-    ) -> int:
-        w7 = c7 ^ leader7_canon(syn)
-        dropped_bit = par ^ _parity(w7)
-        lo = w7 & ((1 << puncture_idx) - 1)
-        hi = (w7 >> puncture_idx) << (puncture_idx + 1)
-        displayed = hi | (dropped_bit << puncture_idx) | lo
-        ref_word = 0
-        for j, seat_x in enumerate(seat_labels):
-            if (displayed >> j) & 1:
-                ref_word |= 1 << seat_x
-        return ref_word
+    def recover(entry):
+        code, parity, syn, labels, pin, t = entry
+        assert (labels,pin) == layout(t)
+        w7 = code ^ leader7_canon(syn)
+        lo = w7 & ((1<<pin)-1)
+        displayed = lo | ((parity ^ _parity(w7)) << pin) | ((w7-lo)<<1)
+        return sum(((displayed>>j)&1)<<x for j,x in enumerate(labels))
 
-    # Prove codeword-only projection collides 0 and 1 at puncture = 0 and breaks continuation:
-    zero_desc = pinned_code_description(0, tuple(range(8)), 0, "source")
-    odd_desc = pinned_code_description(1, tuple(range(8)), 0, "source")
-    assert zero_desc["codeword"] == odd_desc["codeword"] == 0
-    assert zero_desc["syndrome"] == odd_desc["syndrome"] == 0
-    assert zero_desc["parity"] != odd_desc["parity"]
+    zero, odd = record(0,0), record(1,0)
+    assert zero[0] == odd[0] == zero[2] == odd[2] == 0
+    assert zero[1] != odd[1]
 
     def whole_continuation(history: Tuple[int, ...]) -> Dict[int, Fraction]:
         prob = Fraction(1 + (history[0] & 1), 3)
@@ -774,38 +754,25 @@ def verify_steane_chiral_kernel_and_puncture_residual() -> Dict[str, object]:
                 nxt_law[ext] = nxt_law.get(ext, Fraction(0)) + p_h * p_trans
         return nxt_law
 
-    def pin_history(history: Tuple[int, ...]) -> Tuple[Tuple[Any, ...], ...]:
-        recs: List[Tuple[Any, ...]] = []
-        for ep, word in enumerate(history):
-            labels = epoch_seats[ep % 6]
-            displayed = sum(((word >> x) & 1) << j for j, x in enumerate(labels))
-            rec = pinned_code_description(displayed, labels, ep % 8, ("epoch", ep))
-            recs.append((rec["codeword"], rec["parity"], rec["syndrome"], rec["seat_labels"], rec["puncture"], rec["epoch"]))
-        return tuple(recs)
+    def unpin(history):
+        return tuple(recover(entry) for entry in history)
 
-    def unpin_history(records: Tuple[Tuple[Any, ...], ...]) -> Tuple[int, ...]:
-        return tuple(pinned_code_inverse(*rec) for rec in records)
+    seed = {(w,): Fraction(w+1, 256*257//2) for w in range(256)}
+    plain = seed
+    encoded = {(record(w,0),): mass for (w,),mass in seed.items()}
+    # A successful round trip of a precomputed history cannot show
+    # whether its next step could be taken from the retained evidence.
+    for t in range(1,period+1):
+        def transition(h):
+            return whole_continuation(h) if len(h)==1 else {h[0]^h[-1]: Fraction(1)}
 
-    seed_law: Dict[Tuple[int, ...], Fraction] = {
-        (w,): Fraction(w + 1, 256 * 257 // 2) for w in range(256)
-    }
-    whole_law = continue_joint_law(seed_law, whole_continuation)
-    pinned_seed = {pin_history(h): p for h, p in seed_law.items()}
-    pinned_law = continue_joint_law(
-        pinned_seed,
-        lambda recs: {
-            pin_history((*unpin_history(recs), w))[-1]: p
-            for w, p in whole_continuation(unpin_history(recs)).items()
-        },
-    )
-    assert {unpin_history(h): p for h, p in pinned_law.items()} == whole_law
+        def from_records(entries):
+            return {record(w,len(entries)): p for w,p in transition(unpin(entries)).items()}
 
-    # Continue across epochs 2..12 (13 total epochs, exceeding both 6-seat and 8-puncture periods):
-    for _ in range(2, 13):
-        whole_law = continue_joint_law(whole_law, lambda h: {h[0] ^ h[-1]: Fraction(1)})
-    retained_law = {pin_history(h): p for h, p in whole_law.items()}
-    assert {unpin_history(h): p for h, p in retained_law.items()} == whole_law
-    assert all(len(h) == 13 and h[0][-1] != h[6][-1] != h[12][-1] for h in retained_law)
+        plain = continue_joint_law(plain,transition)
+        encoded = continue_joint_law(encoded,from_records)
+        assert {unpin(h):p for h,p in encoded.items()} == plain
+    assert all(h[0][3:5]==h[-1][3:5] and h[0][-1]!=h[-1][-1] for h in encoded)
 
     return {
         "chiral_joint_kernel": joint_ker,
@@ -815,7 +782,9 @@ def verify_steane_chiral_kernel_and_puncture_residual() -> Dict[str, object]:
         "puncture_inter_chart_residual": inter_chart_residuals,
         "em18d0_zero_contrast_marginals": zero_contrast_marginals,
         "em18d0_unit_contrast_dual_quads": unit_contrast_quads,
-        "rotating_pinned_epochs_commuted": 13,
+        "rotating_pinned_epochs_commuted": period+1,
+        "joint_chart_period": period,
+        "omitted_labels_by_alignment": omitted,
     }
 
 
@@ -909,10 +878,13 @@ def homodyne_baseline_ranges(
     (+, -) ports. Each reading may have its own additive error of at most error.
     Return None when either port has no common offset.
     """
+    signal = tuple(map(Fraction,signal))
+    imbalance, error = Fraction(imbalance), Fraction(error)
     if abs(imbalance) >= 1 or error < 0:
         raise ValueError("Require positive gains and a nonnegative error bound")
     residuals = [[], []]
     for oscillator, ports in shots:
+        oscillator, ports = tuple(map(Fraction,oscillator)), tuple(map(Fraction,ports))
         for port, sign in enumerate((1, -1)):
             intensity = Fraction(_qc_norm2(_qc_add(signal, oscillator, sign=sign)), 2)
             residuals[port].append(ports[port] - (1 + sign * imbalance) * intensity)
@@ -926,6 +898,10 @@ def signal_from_three_differences(
     d_zero: Fraction, d_quarter: Fraction, d_half: Fraction, lo_magnitude: Fraction
 ) -> QComplex:
     """Recover the field from differences at 0, pi/2 and pi with fixed port offsets."""
+    # Integer division with / would turn even a rational measurement
+    # into a binary approximation. Preserve the supplied numbers first.
+    d_zero, d_quarter, d_half, lo_magnitude = map(
+        Fraction, (d_zero, d_quarter, d_half, lo_magnitude))
     if lo_magnitude <= 0:
         raise ValueError("The oscillator magnitude must be positive")
     return (
@@ -948,6 +924,8 @@ def homodyne_port_sum_self_calibration(
     eps = delta S_meas / delta D_meas when the two phases have different measured differences.
     Equal differences leave this estimate unavailable. An optional shot at pi resolves that case.
     """
+    sig_a = tuple(map(Fraction,sig_a))
+    lo_b, eps_imbalance = Fraction(lo_b), Fraction(eps_imbalance)
     if lo_b <= 0 or abs(eps_imbalance) >= 1:
         raise ValueError("Require B > 0 and |eps| < 1")
 
@@ -1069,7 +1047,8 @@ def verify_spin1_homodyne_and_coherence_loops() -> Dict[str, object]:
             minus = Fraction(3, 8) * ((real - bx)**2 + (imag - by)**2) - Fraction(1, 8)
             differences.append(plus - minus)
         assert signal_from_three_differences(*differences, oscillator) == (real, imag)
-    # Errors in the two ports can change by one unit each between shots.
+    assert signal_from_three_differences(1,1,0,3) == (Fraction(1,12),)*2
+    # Each port can have an additive error of at most one per shot.
     # Maximal error in the real quadrature leaves less freedom in the imaginary one.
     assert signal_from_three_differences(2, 2, -2, Fraction(1)) == (1, 1)
     assert signal_from_three_differences(-2, 2, -2, Fraction(1)) == (0, 2)
@@ -1188,8 +1167,8 @@ def verify_spin1_homodyne_and_coherence_loops() -> Dict[str, object]:
     tr_reader = _qc_add(qc_mat_mul(w_back, g2_slice)[0][0], qc_mat_mul(w_back, g2_slice)[1][1])
     assert tr_state == tr_reader and tr_state[1] == 0
 
-    # Inject incoherent rank-2 thermal mode b_therm: ALL 2-port visibilities pass 0 < |Gamma_ij|^2 < Gamma_ii*Gamma_jj,
-    # yet 3-port loop residual R_{012} = Gamma_{01}*Gamma_{12} - Gamma_{11}*Gamma_{02} != 0 flags rank-2 contamination:
+    # Cauchy-Schwarz holds also for this rank-two sum. The three-port
+    # identity below distinguishes it from a single coherent field.
     b_therm: List[QComplex] = [
         (Fraction(1), Fraction(0)),
         (Fraction(1), Fraction(1)),
@@ -1221,7 +1200,7 @@ def verify_spin1_homodyne_and_coherence_loops() -> Dict[str, object]:
         "xg_eigenvalue_product_cotransported": int(eig_prod_2d),
         "xg_eigenvalue_product_fixed_G": str(eig_prod_fixed_g),
         "homodyne_blind_calibrated_eps": str(eps_drift),
-        "homodyne_naive_bias_norm2": round(float(naive_bias_norm2), 6),
+        "homodyne_naive_bias_norm2": str(naive_bias_norm2),
         "homodyne_port_sum_error": 0,
         "coherence_pure_triples_verified": 125,
         "coherence_thermal_loop_residual_012": (str(loop_res_012[0]), str(loop_res_012[1])),
@@ -1259,7 +1238,7 @@ def verify_higgs_yukawa_pin_repair_and_chiral_turyn_golay24() -> Dict[str, objec
         repaired_pins += 1
     assert repaired_pins == 8
 
-    # [9,5,3] H_9 horizon parity-check matrix (4 x 9, columns 1..9 in F_2^4: 1..7 + col 8=0b1000 + col 9=0b1111):
+    # Four parity rows on nine positions. The last label is 15.
     h9_cols = (1, 2, 3, 4, 5, 6, 7, 8, 15)
     # Compute exact F_2^4 XOR syndrome:
     c953 = []
@@ -1344,25 +1323,18 @@ def verify_higgs_yukawa_pin_repair_and_chiral_turyn_golay24() -> Dict[str, objec
             for k in range(j + 1, 24):
                 e3 = e2 | (1 << k)
                 sphere3_syns[golay_syn12(e3)] = e3
-    assert len(sphere3_syns) == 2_325  # Every <= 3-bit error has a UNIQUE 12-bit syndrome!
-    remaining_sextet_cosets = 4_096 - len(sphere3_syns)
-    assert remaining_sextet_cosets == 1_771  # C(24, 4) / 6 = 10,626 / 6 = 1,771 M_24 sextet cosets!
-
-    # Verify a concrete weight-4 error outside sphere3_syns lands in a sextet tie coset with 6 disjoint tetrads:
-    sample_sextet_err = next(
-        (1 << 0) | (1 << 1) | (1 << 2) | (1 << j)
-        for j in range(3, 24)
-        if golay_syn12((1 << 0) | (1 << 1) | (1 << 2) | (1 << j)) not in sphere3_syns
-    )
-    sextet_leaders = [
-        sample_sextet_err ^ cw for cw in golay24 if _popcount(sample_sextet_err ^ cw) == 4
-    ]
-    assert len(sextet_leaders) == 6
-    union_mask = 0
-    for tet in sextet_leaders:
-        assert (union_mask & tet) == 0
-        union_mask |= tet
-    assert union_mask == (1 << 24) - 1  # Six pairwise-disjoint 4-bit tetrads tile all 24 coordinates!
+    assert len(sphere3_syns) == 2_325
+    # Two distinct tetrads with the same syndrome must be disjoint
+    # by distance eight. Check the entire partition, not just one tie.
+    sextets: Dict[int, int] = {}
+    for positions in combinations(range(24),4):
+        tet = sum(1 << j for j in positions)
+        syn = golay_syn12(tet)
+        previous = sextets.get(syn,0)
+        assert syn not in sphere3_syns and not (previous & tet)
+        sextets[syn] = previous | tet
+    assert len(sextets)+len(sphere3_syns) == 1<<len(basis12)
+    assert all(union==(1<<24)-1 for union in sextets.values())
 
     return {
         "c7_quaternionic_sign": -1,
@@ -1372,24 +1344,26 @@ def verify_higgs_yukawa_pin_repair_and_chiral_turyn_golay24() -> Dict[str, objec
         "turyn_golay24_codewords": len(golay24),
         "turyn_golay24_octads": wt_enum[8],
         "golay24_unique_sphere3_syndromes": len(sphere3_syns),
-        "golay24_sextet_tie_cosets": remaining_sextet_cosets,
-        "sextet_disjoint_tetrads_per_coset": len(sextet_leaders),
+        "golay24_sextet_tie_cosets": len(sextets),
+        "sextet_disjoint_tetrads_per_coset": 24//4,
     }
 
 
 def run_all_verifications() -> Dict[str, object]:
     if not __debug__:
         raise RuntimeError("Run without Python optimization to execute the verification assertions.")
-    t0 = time.perf_counter()
+    t0 = time.perf_counter_ns()
     sec1 = verify_symplectic_pauli_boson_fermion_isometry()
     sec2 = verify_infinite_fock_bose_fermi_syndrome_equivalence()
     sec3 = verify_steane_chiral_kernel_and_puncture_residual()
     sec4 = verify_spin1_homodyne_and_coherence_loops()
     sec5 = verify_higgs_yukawa_pin_repair_and_chiral_turyn_golay24()
-    elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+    elapsed_ns = time.perf_counter_ns() - t0
+    whole, fraction = divmod(elapsed_ns, 1_000_000)
     return {
         "demonstrator": "boson_fermion_stabilizer_and_symplectic_pauli",
-        "elapsed_ms": elapsed_ms,
+        "elapsed_ns": elapsed_ns,
+        "elapsed_ms": f"{whole}.{fraction:06d}",
         "section_1_symplectic_pauli_isometry": sec1,
         "section_2_infinite_fock_bose_fermi": sec2,
         "section_3_steane_chiral_and_puncture": sec3,
@@ -1404,7 +1378,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     )
     parser.add_argument("--json", action="store_true", help="Emit JSON verification report.")
     parser.add_argument("--check-steane-table", type=Path, metavar="TEX",
-                        help="Verify the four finite-cutoff rows printed in the E2 letter.")
+                        help="Compare the Steane parity contrasts and counts with the E2 letter.")
     args = parser.parse_args(argv)
 
     report = run_all_verifications()
@@ -1413,26 +1387,26 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         label = r"\label{tab:steane_fock}"
         if source.count(label) != 1:
             parser.error("expected one labelled Steane cutoff table")
-        table = source.split(label, 1)[1].split(r"\end{table}", 1)[0]
-        means = re.findall(r"\\bar\{n\}\{=\}([\d.]+)", table)
-        if [Fraction(mean) for mean in means] != [Fraction(1, 2), 1, 2]:
-            parser.error("unexpected mean occupations in the Steane error columns")
-        expected = report["section_2_infinite_fock_bose_fermi"]["steane_cutoff_l1"]
+        # The table gives the contrast, including the infinite row.
+        # Two values can print the same decimal error yet predict
+        # different signed averages under the next change of cutoff.
+        table = source.split(label)[1].split(r"\end{table}",1)[0]
+        body = "\n".join(line.split("%",1)[0] for line in table.splitlines())
+        rows = [row.strip() for row in body.splitlines() if "&" in row]
+        if not rows or re.findall(r"\\bar n=(\d+(?:/\d+)?)",rows[0]) != ["1/2","1","2"]:
+            parser.error("unexpected mean occupations in the Steane table")
+        expected = report["section_2_infinite_fock_bose_fermi"]["steane_contrasts"]
         seen = set()
-        for line in table.splitlines():
-            row = re.match(r"\s*Truncated\s+\$N_\{\\max\}\s*=\s*(\d+)\$", line)
-            if row is None:
-                continue
-            states = int(row[1])
-            cells = line.rstrip().rstrip("\\").split("&")
-            if len(cells) != 6:
-                parser.error(f"expected six columns in the Steane row for {states} states")
-            count = cells[1].strip().strip("$").replace("{,}", "")
-            if count != str(states**7):
-                parser.error(f"incorrect occupation tuple count for {states} states")
-            values = [cell.strip().strip("$") for cell in cells[3:]]
-            if states in seen or expected.get(states) != values:
-                parser.error(f"incorrect or repeated Steane error row for {states} states")
+        for row in rows[1:]:
+            cells = [v.strip() for v in row.removesuffix(r"\\").split("&")]
+            if len(cells)!=6 or not row.endswith(r"\\"):
+                parser.error("expected six columns in each Steane row")
+            states = "infinite" if cells[0] == r"$\infty$" else int(cells[0].strip("$"))
+            count = "8 products" if states=="infinite" else f"{states**7:,}".replace(",","{,}")
+            if cells[1] != count:
+                parser.error(f"incorrect Steane count for {states}")
+            if states in seen or cells[3:] != [f"${v}$" for v in expected.get(states,())]:
+                parser.error(f"incorrect or repeated Steane contrast row for {states}")
             seen.add(states)
         if seen != set(expected):
             parser.error("missing Steane cutoff rows")
@@ -1454,11 +1428,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     )
     print(
         f"2. Bose-Fermi & Mod-L Thermo : Z_s^B = Z_s^F prod(1-q^2)^(-1) ([7,4,3] P(0)={s2['hamming_743_p0']}); "
-        f"{s2['wrapped_thermometry_checks']} wrapped N=LQ+R & eta-thinning inversions"
+        f"{s2['wrapped_thermometry_checks']} wrapped count and detector settings"
     )
+    for a,b,c,x in s2["shared_column_even_three_five_fugacity"]:
+        print(f"   Shared column, even then 3 and 5 states: {a}, {b}, {c} give fugacity {x}.")
     print(
-        f"3. Steane, Pinned-Code & Opt : {s3['rotating_pinned_epochs_commuted']} rotating epochs lossless; "
-        f"4-seat opt {s3['em18d0_zero_contrast_marginals']} <=3-seat 0-contrast vs {s3['em18d0_unit_contrast_dual_quads']} 4-seat +1"
+        f"3. The chart and deleted position first return together after {s3['joint_chart_period']} steps. "
+        f"Deleted labels in the two alignments: {s3['omitted_labels_by_alignment']}. "
+        f"Zero contrast on {s3['em18d0_zero_contrast_marginals']} smaller selections, "
+        f"unit contrast on {s3['em18d0_unit_contrast_dual_quads']} four-seat sets."
     )
     print(
         f"4. Spin-1, Homodyne & Loops  : fixed-G -5->{s4['xg_eigenvalue_product_fixed_G']}; blind eps={s4['homodyne_blind_calibrated_eps']} "

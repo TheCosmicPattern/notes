@@ -32,7 +32,7 @@ On the complete graph on four vertices observe three edges. A star recovers the 
 | Work | Read | Run | Try changing one condition |
 | --- | --- | --- | --- |
 | E3 · Graph faults | [Letter](tex/E3_Cographic_Holonomy_SLAM_Letter.tex) · [Brief](notes/E3_SLAM_HOLONOMY_BRIEF.md) | [Survey and rotations](verify/nonabelian_gauge_holonomy_and_cographic_faults.py) | Replace the rises by rotations. Let 12 report a half-turn and every other link report identity. The loop inequalities allow cost 4. The least sum of squared Frobenius distances is 8. Count 12 twice and the minimum becomes 12 over real rotations. No rational rotation assignment attains it. |
-| E2 · Thermal parity | [Letter](tex/E2_Bose_Fermi_QEC_Letter.tex) · [Brief](notes/E2_BOSE_FERMI_LETTER_BRIEF.md) | [Cavity and fermion checks](verify/boson_fermion_stabilizer_and_symplectic_pauli.py) | For independent thermal modes, keeping occupations 0 through 5 preserves the infinite parity law. Stop at 4 and one even occupation loses its partner. Which checks see that mode? |
+| E2 · Thermal parity | [Letter](tex/E2_Bose_Fermi_QEC_Letter.tex) · [Brief](notes/E2_BOSE_FERMI_LETTER_BRIEF.md) | [Cavity and fermion checks](verify/boson_fermion_stabilizer_and_symplectic_pauli.py) | Keeping occupations 0 through 5 preserves the thermal parity law. Stop at 4 on just one mode. Can its missing partner reveal which mode contributed? |
 | B1 · Rectangular shrinkage | [Octave or MATLAB function](notes/nordic_rectangular_bbp_shrink.m) | [Threshold and gain](notes/test_nordic_rectangular_bbp_shrink.m) | In the 16 × 9 example the squared error falls from 52 to 751/50. The signal gain also falls, from 7/16 to 49/800. Which loss do you want to reduce? |
 | B3 · Coalescing nodes | [Proof](notes/B3_SYMPY_CONFLUENT_AUDIT.md) | [Taylor data and poles](verify/coalescing_nodes_divided_differences.py) | With degree bounds $p,q$ and at least $p+q+1$ Taylor coefficients counted with multiplicity, several polynomial pairs may represent one rational function. Cancel common factors and check that the result is defined and matches every observation. |
 | D2 · Order inversions | [Letter](tex/D2_Carrier_Bias_Order_Note.tex) | [Translated starts](verify/verify_two_sided_ladder.py) | Among positive integer maps halving even inputs, count the later inputs with smaller output. If that count equals the input at every odd place, the odd rule is forced to be $(3x+1)/2$. This identifies a rule and leaves universal convergence open. |
@@ -51,6 +51,27 @@ make check-octave  # test B1 below, at and above the threshold
 ```
 
 The full run uses Tectonic, Python 3.9 or later (standard library) and GNU Octave. With MATLAB, add the `notes` directory to the path and call `test_nordic_rectangular_bbp_shrink()` to run the same numerical checks.
+
+**E2.** Two photon modes have the same column in a parity check. Their separate contributions can change while their product stays fixed. Select the first mode alone. Record the probability of even parity minus the probability of odd parity for a check that includes it. Use first an even number of occupation states, then three and five states, holding the other factors fixed.
+
+```pycon
+>>> from fractions import Fraction as F
+>>> from verify.boson_fermion_stabilizer_and_symplectic_pauli import fugacity_from_cutoffs
+>>> a = F(1, 5)
+>>> fugacity_from_cutoffs(a, F(14, 65), F(122, 605), column=2, mask=2)
+Fraction(1, 3)
+>>> fugacity_from_cutoffs(a, a, a, column=2, mask=2)
+Fraction(0, 1)
+>>> fugacity_from_cutoffs(a, a, a, column=2, mask=1) is None
+True
+>>> fugacity_from_cutoffs(a, F(14, 65), a, column=2, mask=2)
+Traceback (most recent call last):
+...
+ValueError: no common fugacity for these cutoff changes
+
+```
+
+In the middle trials the same three readings identify the vacuum when the check sees the mode and leave its fugacity open when it misses. The last trial mixes individually possible readings from different assignments. A single changed cutoff already determines a [power of the fugacity](tex/E2_Bose_Fermi_QEC_Letter.tex). The second tests whether the answers can belong together. Run `python3 -B verify/boson_fermion_stabilizer_and_symplectic_pauli.py --json` for the exact fractions in `steane_cutoff_l1` and the contrasts that give them.
 
 For E3 alone, run `python3 -B verify/nonabelian_gauge_holonomy_and_cographic_faults.py --json`. Or start Python here and try three level sites. If the fewest possible reports are wrong, which heights are certain? If two reports can be wrong, which heights are still certain?
 
