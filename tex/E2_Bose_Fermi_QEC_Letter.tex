@@ -23,109 +23,114 @@
 \begin{document}
 
 \begin{abstract}
-Direct enumeration of $n$ photon occupations with $D$ states per mode uses $D^n$ tuples. For independent thermal modes of fugacity $0\le x_j<1$, the measured photon-number parities have a simpler exact distribution.
-The probability of odd occupation is $p_j=x_j/(1+x_j)$, the Fermi--Dirac occupation probability at the same fugacity. Every binary check matrix $H$ therefore gives the same syndrome distribution on these parities as on independent Bernoulli variables with probabilities $p_j$.
-A cutoff retaining $D=2M$ states keeps every even--odd pair complete and preserves this distribution exactly. With $D=2M+1$, the extra even state reduces the odd probability in each mode with positive fugacity. A vacuum mode remains even at either cutoff.
-For a thermal mode a modulo-$L$ counter with $L\ge2$ retains the fugacity in the ratio of its first two bin probabilities. In balanced homodyne detection the measured sum and difference of the gain-weighted port currents determine the true difference when the gain imbalance is known.
-Of the $256$ Hermitian four-qubit Pauli matrices, $136$ are symmetric under transposition in the computational basis and $120$ are antisymmetric. This distinction is preserved by the contragredient action, including the order-six example.
+A parity check can give exactly the same distribution at every even occupation cutoff while concealing which mode contributed. For independent thermal modes we show how changing the cutoff on one mode can recover its fugacity, even if two columns of the check matrix coincide. A column of zeros gives the limit of this method. We compare the information available from a wrapped counter, from both ports of a homodyne detector and from exchange of two Pauli matrix indices.
 \end{abstract}
 
 \maketitle
 
-\section{Introduction and Scope}
+\section{What does the parity measurement determine?}
 
-In bosonic quantum error correction and cavity/circuit quantum electrodynamics (QED), parity checks of the form
+Consider two independent photon counts with the same check column. If only their combined parity is measured, how could one tell which mode is in the vacuum? The question depends on whether the two counts can be truncated separately.
+
+Write $N_j$ for the occupation of mode $j$, and $h_j$ for column $j$ of a binary check matrix. The syndrome is the vector of parity readings
 \begin{equation}\label{eq:parity_syndrome}
-s_a \;\equiv\; \sum_{j=1}^n H_{a,j} \hat{n}_j \pmod 2, \qquad H \in \mathbb{F}_2^{r \times n},
+ S=HN\bmod 2,\qquad H\in\mathbb F_2^{r\times n}.
 \end{equation}
-serve as fundamental syndrome observables for photon-loss and excitation errors. When simulating multi-mode thermal noise backgrounds in numerical packages by truncating each mode's Fock space to $\{0, 1, \dots, N_{\max}-1\}$, the joint Hilbert space scales as $N_{\max}^n$ (reaching $6^7 = 279{,}936$ states on a $7$-mode Steane block already at $N_{\max} = 6$), and practitioners routinely choose small cutoffs such as $N_{\max} \in \{5, 6, 7\}$ (corresponding to maximum photon numbers $n_{\max} \in \{4, 5, 6\}$).
+These measurements depend only on probabilities in the number basis. They need not determine coherences, nor can agreement prove that a state is thermal or that its modes are independent.
 
-The following reduction computes the thermal parity distribution without an occupation cutoff. An odd cutoff changes the syndrome in this product model when it truncates a positive-fugacity mode with a nonzero column of $H$. A zero column leaves that mode unobserved. The measurement assumptions are:
-\begin{itemize}
-\item \textbf{Where the reduction holds identically:} Any tensor product of diagonal geometric/thermal occupation distributions $\rho = \bigotimes_{j=1}^n (1 - x_j) x_j^{\hat{n}_j}$ with fugacities $x_j \in [0, 1)$ (mean occupation $\bar{n}_j = x_j / (1 - x_j)$) measured by binary parity checks $H n \bmod 2$.
-\item \textbf{Which coherences matter:} A number-parity measurement reads the diagonal occupation probabilities. For other states these probabilities can differ from the independent geometric law. Dynamics or other measurements that couple parity sectors can also depend on off-diagonal matrix elements.
-\end{itemize}
-
-\section{Infinite-Fock Bose--Fermi Stabilizer Syndrome Equivalence}
-
-Let $n = (n_1, \dots, n_n) \in \mathbb{Z}_{\ge 0}^n$ denote multi-mode bosonic Fock occupations drawn independently from the geometric distributions
+\begin{theorem}[Infinite-Fock Bose--Fermi syndrome equivalence]\label{thm:bose_fermi}
+Suppose the $N_j$ are independent with fugacities $0\le x_j<1$ and mean occupations $\bar n_j$,
 \begin{equation}\label{eq:bose_geom}
-\Pr_{\mathrm{Bose}}(n_j = k) \;=\; (1 - x_j)\,x_j^k, \qquad k \in \mathbb{Z}_{\ge 0}, \quad x_j = \frac{\bar{n}_j}{1 + \bar{n}_j} \in [0, 1),
+ \Pr(N_j=k)=(1-x_j)x_j^k,\qquad k\ge0,\qquad x_j=\frac{\bar n_j}{1+\bar n_j}.
 \end{equation}
-and let $\varepsilon = (\varepsilon_1, \dots, \varepsilon_n) \in \{0, 1\}^n$ denote binary fermionic occupations drawn independently from the Bernoulli (Fermi--Dirac) distributions
+Independent binary modes $\varepsilon_j$ with Fermi--Dirac probabilities
 \begin{equation}\label{eq:fermi_bern}
-\Pr_{\mathrm{Fermi}}(\varepsilon_j = 1) \;=\; p_j \;:=\; \frac{x_j}{1 + x_j}, \qquad \Pr_{\mathrm{Fermi}}(\varepsilon_j = 0) \;=\; 1 - p_j \;=\; \frac{1}{1 + x_j}.
+ \Pr(\varepsilon_j=1)=p_j=\frac{x_j}{1+x_j}
 \end{equation}
-
-\begin{theorem}[Infinite-Fock Bose--Fermi Syndrome Equivalence]\label{thm:bose_fermi}
-For every binary parity-check matrix $H \in \mathbb{F}_2^{r \times n}$, every fugacity vector $x \in [0, 1)^n$, and every syndrome $s \in \mathbb{F}_2^r$,
+give exactly the same syndrome law. Put $d_j=(1-x_j)/(1+x_j)$. Then
 \begin{equation}\label{eq:syndrome_equiv}
-\Pr_{\mathrm{Bose}}\bigl(H n \equiv s \pmod 2\bigr) \;=\; \Pr_{\mathrm{Fermi}}\bigl(H \varepsilon \equiv s \pmod 2\bigr) \;=\; \frac{1}{2^r}\sum_{u \in \mathbb{F}_2^r} (-1)^{u \cdot s} \prod_{j=1}^n \left(\frac{1 - x_j}{1 + x_j}\right)^{(u^\top H)_j},
+ \Pr(S=s)=\Pr(H\varepsilon=s)
+ =2^{-r}\sum_{u\in\mathbb F_2^r}(-1)^{u\cdot s}
+       \prod_{j:\,u\cdot h_j=1}d_j .
 \end{equation}
-where $(u^\top H)_j$ is evaluated modulo two. There are $2^r$ character products, each with at most $n$ factors. Once the binary masks are known, forming the products costs $O(n2^r)$ arithmetic operations. A Walsh--Hadamard transform of the products gives all syndrome probabilities in a further $O(r2^r)$ additions and subtractions.
 \end{theorem}
 
 \begin{proof}
-Under the quotient projection $q : \mathbb{Z}_{\ge 0} \twoheadrightarrow \mathbb{F}_2$, $q(k) = k \bmod 2$, each mode occupation splits as $k = 2m + \varepsilon_j$ with quotient $m = \lfloor k / 2 \rfloor \in \mathbb{Z}_{\ge 0}$ and remainder $\varepsilon_j \in \{0, 1\}$. Summing \eqref{eq:bose_geom} over the quotient fiber $m \ge 0$ yields the exact odd-parity marginal:
-\begin{equation}
-\Pr_{\mathrm{Bose}}(n_j \equiv 1 \pmod 2) \;=\; (1 - x_j)\sum_{m=0}^\infty x_j^{2m+1} \;=\; \frac{(1 - x_j)x_j}{1 - x_j^2} \;=\; \frac{x_j}{1 + x_j} \;=\; p_j,
-\end{equation}
-and $\Pr_{\mathrm{Bose}}(n_j \equiv 0 \pmod 2) = (1 - x_j)/(1 - x_j^2) = 1/(1 + x_j) = 1 - p_j$. Since $H n \bmod 2$ depends on $n$ strictly through the componentwise parity vector $(n_1 \bmod 2, \dots, n_n \bmod 2)$ and the modes are independent, the pushforward of $\Pr_{\mathrm{Bose}}$ under $n \mapsto H n \bmod 2$ coincides identically with that of $\Pr_{\mathrm{Fermi}}$. Expanding the indicator $\mathbf{1}(H \varepsilon \equiv s \pmod 2) = 2^{-r}\sum_{u \in \mathbb{F}_2^r} (-1)^{u \cdot (H\varepsilon - s)}$ and noting that $\mathbb{E}[(-1)^{\varepsilon_j}] = (1 - p_j) - p_j = (1 - x_j)/(1 + x_j)$ gives \eqref{eq:syndrome_equiv}.
+Sum the geometric weights on odd occupations $2m+1$. The result is $(1-x_j)x_j/(1-x_j^2)=p_j$. Independence gives the binary product law on the parities. The character mean $\chi(u)=\mathbb E(-1)^{u\cdot S}$ therefore factors as in \eqref{eq:syndrome_equiv}, since $1-2p_j=d_j$. For the inverse, $\sum_u(-1)^{u\cdot(S-s)}$ is $2^r$ if $S=s$ and zero otherwise.
 \end{proof}
 
-\section{The Odd-vs.-Even Fock Cutoff Parity-Bias Theorem}
+Given the binary masks, forming the products takes $O(n2^r)$ arithmetic operations. A Walsh--Hadamard transform gives all probabilities in another $O(r2^r)$ additions and subtractions. Direct enumeration at $D$ states per mode uses $D^n$ tuples.
 
-Theorem~\ref{thm:bose_fermi} immediately explains a subtle numerical pitfall in truncated Fock-space simulations. Suppose each bosonic mode is truncated to the finite Fock basis $\{0, 1, \dots, N_{\max}-1\}$ and renormalized by $Z(N_{\max}) = \sum_{k=0}^{N_{\max}-1} (1 - x_j) x_j^k = 1 - x_j^{N_{\max}}$.
+\section{When the cutoff supplies a measurement}
 
-\begin{theorem}[Fock Cutoff Parity Dichotomy]\label{thm:cutoff_bias}
-Let $p_j(N_{\max}) := \Pr_{\mathrm{Bose}}(n_j \equiv 1 \pmod 2 \mid n_j < N_{\max})$ denote the single-mode odd-parity probability under a finite Fock cutoff $N_{\max} \ge 2$. Then:
-\begin{enumerate}
-\item \textbf{Even Fock cutoffs ($N_{\max} = 2M$, $M \ge 1$):} Every parity pair $(2m, 2m+1)$ for $0 \le m < M$ is kept complete, so the truncation factor $(1 - x_j^{2M})$ cancels identically between numerator and denominator:
+A cutoff $D=N_{\max}$ retains occupations $0,\ldots,D-1$ and renormalizes. For one mode let $p(D)$ be the conditional odd probability and $a_D=1-2p(D)$ the contrast between even and odd probabilities.
+
+\begin{theorem}[Cutoff parity]\label{thm:cutoff_bias}
+For $D\ge2$ and fugacity $x$, write $d=(1-x)/(1+x)$. Complete pairs give
 \begin{equation}\label{eq:even_cutoff}
-p_j(2M) \;=\; \frac{\sum_{m=0}^{M-1} x_j^{2m+1}}{\sum_{k=0}^{2M-1} x_j^k} \;=\; \frac{x_j(1 - x_j^{2M})/(1 - x_j^2)}{(1 - x_j^{2M})/(1 - x_j)} \;=\; \frac{x_j}{1 + x_j} \;=\; p_j(\infty).
+ D\text{ even}\quad\Longrightarrow\quad a_D=d,\qquad p(D)=x/(1+x).
 \end{equation}
-\item \textbf{Odd Fock cutoffs ($N_{\max} = 2M + 1$, $M \ge 1$):} The cutoff retains the even state $n_j = 2M$ while discarding its odd partner $n_j = 2M + 1$, producing a strict downward odd-parity bias for every $x_j \in (0, 1)$:
-\begin{align}\label{eq:odd_cutoff}
-p_j(2M + 1) &\;=\; \frac{x_j(1 - x_j^{2M})}{1 + x_j - x_j^{2M+1} - x_j^{2M+2}} \;=\; \frac{x_j(1 - x_j^{2M})}{(1 + x_j)(1 - x_j^{2M+1})}, \nonumber\\
-p_j(\infty) - p_j(2M+1) &\;=\; \frac{x_j^{2M+1}(1 - x_j)}{(1 + x_j)(1 - x_j^{2M+1})} \;>\; 0.
-\end{align}
-\end{enumerate}
+An extra even state gives
+\begin{equation}\label{eq:odd_cutoff}
+ D\text{ odd}\quad\Longrightarrow\quad
+ a_D=d\,\frac{1+x^D}{1-x^D},\qquad p(\infty)-p(D)=\frac{dx^D}{1-x^D}.
+\end{equation}
+The full syndrome law changes exactly when some mode with $x_j>0$ and $h_j\ne0$ receives an odd cutoff.
 \end{theorem}
 
 \begin{proof}
-Equations \eqref{eq:even_cutoff} and \eqref{eq:odd_cutoff} follow directly from the finite geometric sums $\sum_{m=0}^{M-1} x_j^{2m+1} = x_j(1 - x_j^{2M})/(1 - x_j^2)$ and $\sum_{k=0}^{N_{\max}-1} x_j^k = (1 - x_j^{N_{\max}})/(1 - x_j)$. Subtracting $p_j(2M+1)$ from $x_j/(1 + x_j)$ gives
-\[
-\frac{x_j}{1 + x_j}\left[1 - \frac{1 - x_j^{2M}}{1 - x_j^{2M+1}}\right] \;=\; \frac{x_j^{2M+1}(1 - x_j)}{(1 + x_j)(1 - x_j^{2M+1})} \;>\; 0 \qquad \forall\, x_j \in (0, 1). \qedhere
-\]
+Divide $\sum_{k<D}(-x)^k$ by $\sum_{k<D}x^k$. The ratio is $d(1-(-x)^D)/(1-x^D)$. Each factor in a character mean is positive and can only increase. A strict increase is detected by any $u$ with $u\cdot h_j=1$. No character sees a zero column. Invert the character means to conclude.
 \end{proof}
+
+\begin{proposition}[One changed mode]\label{prop:one_mode}
+Choose a character with $u\cdot h_j=1$. Keep all other factors fixed. Let $A$ be its mean at an even cutoff on mode $j$ and $B_D$ its mean at an odd cutoff there. Then
+\[
+ t_D=\frac{B_D-A}{B_D+A}=x_j^D .
+\]
+\end{proposition}
+\begin{proof}
+The common factors cancel in $B_D/A$. Substitute \eqref{eq:odd_cutoff}.
+\end{proof}
+
+An even baseline and one odd cutoff determine the nonnegative root. With two coprime odd cutoffs, integer combinations of the exponents give the fugacity without root extraction. For example, check $t_3^5=t_5^3$ and use $x_j=t_3^2/t_5$ for $t_5>0$. Two zeros give $x_j=0$. Also $A\le d_j$ because the other factors are at most one. If the character misses the mode, equality of the means says nothing about $x_j$. The argument requires access to the indicated conditional laws on the same model.
+
+\paragraph{Two modes in one column.}
+Take columns $(10,01,11,10)$ in binary. The two fugacity vectors
+\[
+ (1/3,1/2,1/5,1/4)\qquad\text{and}\qquad(0,1/2,1/5,7/13)
+\]
+give the same entire syndrome distribution at every even cutoff. The first and last factors enter together with product $3/10$. For $u=10$ the third factor is $2/3$, so $A=1/5$. Change only the first mode. The first vector gives $B_3=14/65$ and $B_5=122/605$. The second gives $1/5$ twice. Once the first factor is known, division recovers the last. If the two modes always have equal cutoffs, even exchanging their fugacities is invisible.
+
+\paragraph{Seven distinct columns.}
+In Table~\ref{tab:steane_fock} the columns are the seven nonzero three-bit vectors. Give all modes the same fugacity and vary their cutoffs together. Each nonzero character reads four modes, so its mean is $a_D^4$. Inverting gives mass $(1+7a_D^4)/8$ at syndrome zero and $(1-a_D^4)/8$ at each other syndrome. Thus one exact contrast per setting gives both the distribution and its total absolute error
+\[
+ \sum_s|\Pr_D(s)-\Pr_\infty(s)|=\tfrac74(a_D^4-d^4).
+\]
 
 \begin{table}[ht]
 \centering
-\caption{Photon-number parity on the seven-mode Steane example ($r=3$). Direct enumeration visits the listed occupation tuples. The last row uses eight character products on seven modes. The three error columns compare the resulting syndrome distribution with its infinite thermal law.}
+\caption{Steane check. The last three columns give $a_D$ at each mean occupation. The first four rows count occupation tuples. The last counts character products. Times are reported measurements.}
 \label{tab:steane_fock}
 \small
-\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lrrrrr@{}}
 \toprule
-Method / Cutoff & Tuples or products & Runtime & $L^1$ ($\bar{n}{=}0.5$) & $L^1$ ($\bar{n}{=}1.0$) & $L^1$ ($\bar{n}{=}2.0$) \\
+$D$ & Count & Time (ms) & $\bar n=1/2$ & $\bar n=1$ & $\bar n=2$ \\
 \midrule
-Truncated $N_{\max} = 4$ (even) & $16{,}384$ & $12.4\text{ ms}$ & $0.000000$ & $0.000000$ & $0.000000$ \\
-Truncated $N_{\max} = 5$ (odd, $n \le 4$) & $78{,}125$ & $59.8\text{ ms}$ & $0.003661$ & $0.006139$ & $0.005279$ \\
-Truncated $N_{\max} = 6$ (even) & $279{,}936$ & $215.0\text{ ms}$ & $0.000000$ & $0.000000$ & $0.000000$ \\
-Truncated $N_{\max} = 7$ (odd, $n \le 6$) & $823{,}543$ & $631.4\text{ ms}$ & $0.000401$ & $0.001393$ & $0.001674$ \\
-\textbf{Exact \eqref{eq:syndrome_equiv} ($N_{\max} = \infty$)} & \textbf{8 products} & \textbf{$0.0259\text{ ms}$} & \textbf{$0.000000$} & \textbf{$0.000000$} & \textbf{$0.000000$} \\
+$4$ & 16{,}384 & 12.4 & $1/2$ & $1/3$ & $1/5$ \\
+$5$ & 78{,}125 & 59.8 & $61/121$ & $11/31$ & $55/211$ \\
+$6$ & 279{,}936 & 215.0 & $1/2$ & $1/3$ & $1/5$ \\
+$7$ & 823{,}543 & 631.4 & $547/1093$ & $43/127$ & $463/2059$ \\
+$\infty$ & 8 products & 0.0259 & $1/2$ & $1/3$ & $1/5$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-For Table~\ref{tab:steane_fock}, all seven modes have the same fugacity and the seven check columns are the distinct nonzero three-bit labels. Write $a_D=1-2p_j(D)$. Each nonzero character reads four columns, so its expectation is $a_D^4$. Equation~\eqref{eq:syndrome_equiv} then gives mass $(1+7a_D^4)/8$ at syndrome zero and $(1-a_D^4)/8$ at each of the other seven. Thus the entire $L^1$ error is $7|a_D^4-a_\infty^4|/4$. This reproduces the twelve displayed errors. The timing entries are reported measurements: $215.0$ ms and $25.9\,\mu$s give a ratio of about $8.3\times10^3$ at the printed precision.
+Of the three means in Table~\ref{tab:steane_fock}, $\bar n=1$ has the largest error at five states, $459200/74805201$. At seven states $\bar n=2$ gives the largest. At six states all three errors vanish. The reported time ratio for six states versus character products is $215.0/0.0259$ at the recorded precision.
 
-\section{Wrapped Photon-Remainder Thermometry, Homodyne Gain Self-Calibration, and Contragredient Symplectic Split}
-
-The same split-exact principle---retaining the complementary coordinate normally discarded by a physical readout---yields three further exact relations:
+\section{What else survives a change of measurement?}
 
 \begin{proposition}[Wrapped Photon-Remainder Thermometry]\label{prop:thermometry}
-Suppose a modulo-$L$ counter ($L\ge2$) records $R=n_j\bmod L$ and discards the quotient. Summing the geometric weights gives $\Pr(R=r)=(1-x_j)x_j^r/(1-x_j^L)$. Every adjacent-bin ratio with a positive denominator gives $x_j$. The first denominator is positive even in the vacuum. For known mode energy $\omega_j>0$, the fugacity specifies the temperature under the thermal model.
+Suppose a modulo-$L$ counter ($L\ge2$) records $R=N_j\bmod L$ and discards the quotient. Summing the geometric weights gives $\Pr(R=r)=(1-x_j)x_j^r/(1-x_j^L)$. The first denominator below is positive even in the vacuum. For known energy $\omega_j>0$, positive fugacity specifies the inverse temperature $\beta$ under the thermal model. Zero fugacity is the zero-temperature limit.
 \begin{equation}
 \frac{\Pr(R = r + 1)}{\Pr(R = r)} = x_j = e^{-\beta \omega_j}, \qquad 0\le r\le L-2,\quad \Pr(R=r)>0.
 \end{equation}
@@ -140,7 +145,7 @@ temperatures $\log 4,(\log 8)/2$ give exactly the same two distributions.
 \end{proposition}
 
 \begin{proposition}[Balanced-Homodyne Port-Sum Gain Self-Calibration]\label{prop:homodyne}
-In balanced homodyne detection with signal field $a$, local oscillator $\alpha e^{i\theta}$, and asymmetric photodiode gains $g_\pm = 1 \pm \varepsilon$ ($|\varepsilon| < 1$), the measured difference $D_{\mathrm{meas}} = g_+ I_+ - g_- I_-$ and the normally discarded port sum $S_{\mathrm{meas}} = g_+ I_+ + g_- I_-$ satisfy $D_{\mathrm{meas}} = D_{\mathrm{true}} + \varepsilon S_{\mathrm{true}}$ and $S_{\mathrm{meas}} = S_{\mathrm{true}} + \varepsilon D_{\mathrm{true}}$. Retaining $(D_{\mathrm{meas}}, S_{\mathrm{meas}})$ together eliminates the first-order local-oscillator feedthrough $\varepsilon |\alpha|^2$ exactly:
+Take a signal $a$, oscillator $B e^{i\theta}$ with $B>0$ and ideal port intensities $I_\pm=|a\pm B e^{i\theta}|^2/2$. Write $S,D$ for the sum and difference of the ports. Gains $1\pm\varepsilon$, $|\varepsilon|<1$, give $D_{\rm meas}=D_{\rm true}+\varepsilon S_{\rm true}$ and $S_{\rm meas}=S_{\rm true}+\varepsilon D_{\rm true}$. With known imbalance the inverse is
 \begin{equation}
 D_{\mathrm{true}} \;=\; \frac{D_{\mathrm{meas}} - \varepsilon S_{\mathrm{meas}}}{1 - \varepsilon^2}, \qquad S_{\mathrm{true}} \;=\; \frac{S_{\mathrm{meas}} - \varepsilon D_{\mathrm{meas}}}{1 - \varepsilon^2}.
 \end{equation}
@@ -171,15 +176,14 @@ Both intervals must be nonempty. Any baseline in each intersection leaves a perm
 
 For example take $B=1$ and $\eta=1/8$. If each port reads $(5/8,3/8,3/8)$ over the three phases, all measured differences vanish. From the first shot to either other shot, both measured ports fall by the full $2\eta$. Hence neither ideal port can rise. Their ideal changes are opposite multiples of the same quadrature change, with strictly positive gains. Both changes must vanish. Thus $\Re a=\Im a=-\Re a$, forcing $a=0$ at every admitted gain. The zero field realizes these readings, for example with unit gains and zero baselines. If each port instead reads $(1/2,1/2,1/2)$, all three differences still vanish. Now $a=1/8$, unit gains and baselines $-1/128$ fit as well as the zero field. The sums distinguish what the differences alone leave possible.
 
-\begin{proposition}[Contragredient Symplectic $256 = 136 + 120$ Pauli Split]\label{prop:pauli_split}
-On the $4$-qubit Hilbert space $(\mathbb{C}^2)^{\otimes 4}$, the $256$ Hermitian phase-corrected Pauli operators $P(x, \alpha) = i^{x \cdot \alpha \bmod 2} X^x Z^\alpha$ ($x, \alpha \in \mathbb{F}_2^4$) partition under the contragredient action $(x, \alpha) \mapsto (M x, (M^{-1})^\top \alpha)$ of every $M \in \mathrm{GL}_4(\mathbb{F}_2)$ (including the order-$6$ three-generation permutation matrix) into two invariant parity sectors determined by the canonical inner product $x \cdot \alpha \bmod 2$:
-\begin{itemize}
-\item $|\{(x, \alpha) \in \mathbb{F}_2^4 \times \mathbb{F}_2^4 : x \cdot \alpha \equiv 0 \pmod 2\}| = 2^{4-1}(2^4 + 1) = 136$ symmetric matrices with $P^\top=+P$; and
-\item $|\{(x, \alpha) \in \mathbb{F}_2^4 \times \mathbb{F}_2^4 : x \cdot \alpha \equiv 1 \pmod 2\}| = 2^{4-1}(2^4 - 1) = 120$ antisymmetric matrices with $P^\top=-P$.
-\end{itemize}
+\begin{proposition}[Exchange of Pauli indices]\label{prop:pauli_split}
+Of the 256 Hermitian Pauli matrices on four qubits, 136 are symmetric and 120 are antisymmetric under transposition in the computational basis.
 \end{proposition}
+\begin{proof}
+For binary four-vectors $x,\alpha$, write $P=i^{x\cdot\alpha}X^xZ^\alpha$, taking the dot product modulo two. Moving $Z^\alpha$ past $X^x$ gives $P^\top=(-1)^{x\cdot\alpha}P$. The first label $x=0$ gives 16 symmetric matrices. Each other $x$ splits the second labels equally. Thus $16+15\cdot8=136$ and $15\cdot8=120$. The substitution $(x,\alpha)\mapsto(Mx,M^{-T}\alpha)$ preserves the dot product for every invertible binary $M$, including the order-six example.
+\end{proof}
 
-In the computational basis, write $v(P)=\sum_{i,j=0}^{15}P_{ij}|i\rangle\otimes|j\rangle$. Exchanging the two factors sends $v(P)$ to $v(P^\top)$. Thus the vectorized matrices form bases of the symmetric and antisymmetric two-particle spaces on $16$ one-particle levels. For example, $Y\otimes I^{\otimes 3}$ is Hermitian, its transpose is its negative, and its vector changes sign on exchange.
+Writing $v(P)=\sum_{i,j}P_{ij}|i\rangle\otimes|j\rangle$ turns transposition into exchange of the two factors. Orthogonality of the Pauli matrices in the trace inner product and the dimension counts give bases of the symmetric and antisymmetric two-particle spaces on 16 levels. For example $Y\otimes I^{\otimes3}$ is Hermitian and changes sign under exchange. If both labels must be nonzero, all $16+16-1$ removed labels are symmetric. The comparison is now 105 to 120.
 
 \begin{thebibliography}{9}
 \bibitem{Gottesman1997} D.~Gottesman, \emph{Stabilizer Codes and Quantum Error Correction}, Ph.D.\ thesis, Caltech (1997), arXiv:quant-ph/9705052.
