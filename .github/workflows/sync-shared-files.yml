@@ -23,7 +23,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python3 -B tools/sync_shared_files.py --apply
-          if python3 -O tools/sync_shared_files.py --check; then echo "sync_shared_files ran under -O"; exit 1; fi
+          if diagnostic=$(python3 -B -O tools/sync_shared_files.py --local 2>&1); then exit 1; fi
+          test "$diagnostic" = 'sync_shared_files.py: refusing to run under python -O'
       - name: Verify all Python checks pass before opening PR
         run: make check
       - name: Open or update sync PR if upstream changed
@@ -31,13 +32,27 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if git diff --quiet; then
-            echo "All 7 upstream mirrored files already match main."
+            echo "All imported files match the checked revisions."
             exit 0
           fi
           git config user.name "TheCosmicPattern"
           git config user.email "TheCosmicPattern@users.noreply.github.com"
+          git add -u
+          # A contributor may have offered the same result on this base.
+          # Preserve their review and the evidence attached to that exact head.
+          base=$(git rev-parse HEAD)
+          tree=$(git write-tree)
+          pulls=$(gh api --paginate 'repos/{owner}/{repo}/pulls?state=open&base=main' \
+            --jq ".[] | select(.base.sha == \"$base\") | [.number, .head.sha] | @tsv")
+          while read -r number head; do
+            test -n "$number" || continue
+            git fetch --no-tags --depth=1 origin "refs/pull/$number/head"
+            if test "$(git rev-parse FETCH_HEAD)" = "$head" && test "$(git rev-parse 'FETCH_HEAD^{tree}')" = "$tree"; then
+              echo "The same tree is already offered in #$number"
+              exit 0
+            fi
+          done <<< "$pulls"
           git checkout -B chore/sync-shared-files
-          git add -A
           git commit -m "Sync authoritative mirrored files from dossiers and collatz"
           git push --force-with-lease origin chore/sync-shared-files
           if ! gh pr list --head chore/sync-shared-files --state open --json number --jq '.[0].number' | grep -q '[0-9]'; then

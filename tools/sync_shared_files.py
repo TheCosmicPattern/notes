@@ -1,14 +1,11 @@
 #!/usr/bin/env python3
-"""Check or sync the 7 authoritative mirrored files owned by dossiers and collatz into notes.
-
-Zero third-party dependencies. Refuses to run under python -O.
-"""
+"""Compare the programs and paper used here with one revision per supplier."""
 from __future__ import annotations
 
 import argparse
-import hashlib
+import json
 import os
-import sys
+import re
 import urllib.request
 from pathlib import Path
 
@@ -28,56 +25,82 @@ UPSTREAM_FILES = [
 ]
 
 
-def sha256_bytes(data: bytes) -> str:
-    return hashlib.sha256(data).hexdigest()
+def read_url(url, headers=None):
+    req = urllib.request.Request(url, headers={"User-Agent": "TheCosmicPattern-notes-sync", **(headers or {})})
+    with urllib.request.urlopen(req, timeout=20) as response:
+        return response.read()
 
 
-def fetch_raw(repo: str, path: str, ref: str = "main") -> bytes:
-    url = f"https://raw.githubusercontent.com/TheCosmicPattern/{repo}/{ref}/{path}"
-    headers = {"User-Agent": "TheCosmicPattern-notes-sync"}
+def revision(repo):
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
-    if token:
-        headers["Authorization"] = f"Bearer {token}"
-    req = urllib.request.Request(url, headers=headers)
-    with urllib.request.urlopen(req, timeout=20) as resp:
-        return resp.read()
+    headers = {"Authorization": f"Bearer {token}"} if token else {}
+    data = read_url(f"https://api.github.com/repos/TheCosmicPattern/{repo}/commits/main", headers)
+    sha = json.loads(data)["sha"]
+    if not re.fullmatch("[0-9a-f]{40}", sha):
+        raise ValueError(f"missing revision for {repo}")
+    return sha
 
 
-def self_test_failing_twin() -> None:
-    """Prove byte-drift detection rejects a single-byte mutation."""
-    a = b"exact-bytes"
-    b = b"exact-bytez"
-    assert sha256_bytes(a) != sha256_bytes(b), "failing twin: mutated bytes collided"
+def check_inputs(transfers, root):
+    # The paper and programs people actually use still require a supplier
+    # if both the import list and an inventory generated from it lose a row.
+    guide = (root / "README.md").read_text(encoding="utf-8")
+    # Follow the documented use. D2 receives both its letter and its
+    # verifier from Collatz. A local-only program outside the table is free
+    # to run without becoming an import.
+    required = set()
+    for row in guide.splitlines():
+        if not row.startswith("| "):
+            continue
+        supplier = "collatz" if row.startswith("| D2 ") else "dossiers"
+        required.update((supplier, name) for name in re.findall(
+            r"\]\((verify/[\w.-]+\.py|notes/[\w.-]+\.m|tex/[\w.-]+_Note\.tex)(?:#[^)]*)?\)", row))
+    received = [(repo, dest) for repo, _, dest in transfers]
+    if not required or sorted(received) != sorted(required):
+        raise ValueError(f"imports disagree with local uses: expected {sorted(required)}, got {received}")
+    for repo, source, dest in transfers:
+        local = root / dest
+        if (Path(source).name != local.name or ".." in Path(source).parts
+                or not re.fullmatch(r"(?:[\w.-]+/)+[\w.-]+", source) or local.resolve() != local
+                or not local.is_file() or not local.read_bytes().strip()):
+            raise ValueError(f"missing, empty or misdirected input: {dest} from {repo}/{source}")
+
+
+def compare(transfers, root, apply=False):
+    check_inputs(transfers, root)
+    # A moving branch can supply two files that were never released
+    # together. Pin first and read every input before changing any copy.
+    pins = {repo: revision(repo) for repo in sorted({p[0] for p in transfers})}
+    edits = {}
+    for repo, source, dest in transfers:
+        url = f"https://raw.githubusercontent.com/TheCosmicPattern/{repo}/{pins[repo]}/{source}"
+        data = read_url(url)
+        if not data.strip():
+            raise ValueError(f"empty upstream file: {source}")
+        path = root / dest
+        same = path.read_bytes() == data
+        print(f"[{'OK' if same else 'DRIFT'}] {dest} <- {repo}@{pins[repo]}/{source}")
+        if not same:
+            edits[path] = data
+    if apply:
+        for path, data in edits.items():
+            path.write_bytes(data)
+        print(f"Updated {len(edits)} files")
+    return int(bool(edits) and not apply)
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Check or sync upstream mirrored files into notes")
-    parser.add_argument("--check", action="store_true", help="Exit 1 if any mirrored file differs from upstream main")
-    parser.add_argument("--apply", action="store_true", help="Overwrite drifted local mirror files with upstream main bytes")
+    parser = argparse.ArgumentParser(description=__doc__)
+    action = parser.add_mutually_exclusive_group()
+    action.add_argument("--local", action="store_true", help="Check inputs without network access")
+    action.add_argument("--check", action="store_true", help="Compare against supplier revisions (default)")
+    action.add_argument("--apply", action="store_true", help="Replace differing local copies")
     args = parser.parse_args()
-
-    self_test_failing_twin()
-    drifted: list[str] = []
-    for repo, upstream_path, local_rel in UPSTREAM_FILES:
-        local_path = ROOT / local_rel
-        assert local_path.exists(), f"missing local mirror: {local_rel}"
-        upstream_bytes = fetch_raw(repo, upstream_path)
-        local_bytes = local_path.read_bytes()
-        if sha256_bytes(upstream_bytes) != sha256_bytes(local_bytes):
-            drifted.append(f"{local_rel} <- {repo}/{upstream_path}")
-            if args.apply:
-                local_path.write_bytes(upstream_bytes)
-                print(f"[SYNCED] {local_rel} <- {repo}/{upstream_path}")
-            else:
-                print(f"[DRIFT]  {local_rel} != {repo}/{upstream_path}")
-        else:
-            print(f"[OK]     {local_rel} == {repo}/{upstream_path}")
-
-    if drifted and not args.apply:
-        print(f"{len(drifted)} mirrored file(s) drifted from upstream main", file=sys.stderr)
-        return 1
-    print(f"[PASS] {len(UPSTREAM_FILES)}/{len(UPSTREAM_FILES)} mirrored files checked ({len(drifted)} updated)")
-    return 0
+    if args.local:
+        check_inputs(UPSTREAM_FILES, ROOT)
+        print("All documented imports are present")
+        return 0
+    return compare(UPSTREAM_FILES, ROOT, args.apply)
 
 
 if __name__ == "__main__":

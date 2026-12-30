@@ -6,10 +6,6 @@ LETTER_SRCS := tex/D2_Carrier_Bias_Order_Note.tex \
               tex/E2_Bose_Fermi_QEC_Letter.tex \
               tex/E3_Cographic_Holonomy_SLAM_Letter.tex
 PDF_OUTS := $(patsubst tex/%.tex,build/%.pdf,$(TEX_SRCS))
-PUBLISHED_VERIFIERS := verify/boson_fermion_stabilizer_and_symplectic_pauli.py \
-                       verify/coalescing_nodes_divided_differences.py \
-                       verify/nonabelian_gauge_holonomy_and_cographic_faults.py \
-                       verify/verify_two_sided_ladder.py
 
 .PHONY: all verify pdf check-tex-sources check check-octave clean
 
@@ -24,17 +20,21 @@ check-tex-sources: $(LETTER_SRCS)
 
 build/%.pdf: tex/%.tex
 	@mkdir -p build
-	$(TECTONIC) --outdir build $<
+	SOURCE_DATE_EPOCH=0 $(TECTONIC) --untrusted --outdir build $<
 
-check: $(PUBLISHED_VERIFIERS)
+check:
+	$(PYTHON) -B tools/sync_shared_files.py --local
+	$(PYTHON) -B -m doctest README.md
 	@set -e; \
 	for s in verify/*.py; do \
 	  echo "=== Running $$s ==="; \
 	  case "$$s" in \
 	    verify/boson_fermion_stabilizer_and_symplectic_pauli.py) \
-	      $(PYTHON) -B "$$s" --check-steane-table tex/E2_Bose_Fermi_QEC_Letter.tex ;; \
-	    *) $(PYTHON) -B "$$s" ;; \
+	      out=$$($(PYTHON) -B "$$s" --check-steane-table tex/E2_Bose_Fermi_QEC_Letter.tex) ;; \
+	    *) out=$$($(PYTHON) -B "$$s") ;; \
 	  esac; \
+	  test -n "$$out" || { echo "No evidence from $$s" >&2; exit 1; }; \
+	  printf '%s\n' "$$out"; \
 	done
 
 check-octave:

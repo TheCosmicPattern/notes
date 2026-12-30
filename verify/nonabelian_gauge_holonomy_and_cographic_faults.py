@@ -1,60 +1,32 @@
 #!/usr/bin/env python3
 # Copyright 2026 The Cosmic Pattern Contributors
 # SPDX-License-Identifier: Apache-2.0
-"""Non-Abelian Gauge Holonomy, Sparse Cographic Cut-Distance Fault Decoding & Functional-Carry Cubes.
+"""Which differences survive a bad measurement?
 
-Verifies three linked exact theorems in discrete gauge theory, rational cographic coding, and
-noncommutative operator calculus using standard-library arithmetic (`fractions.Fraction`, `0` floats):
+FIRST-BEFORE-NEXT. Test the signed sum around each fundamental cycle.
+For y = B^T h + e the gradients disappear, so C y = C e. Solve for the
+possible errors before integrating the corrected rises. A least-squares
+fit answers a different question. On the diamond 01,13,02,23,12 with
+readings 3,7,7,8,4, it gives heights 29/8 and 51/8 at sites 1 and 2.
+Both one-error repairs give 3 and 7. Remeasure 13 to settle the summit.
 
-  1. Discrete Hodge-Helmholtz Split & Sparse Cographic Cut-Distance `lambda(G)` Fault Decoder:
-     - Over `Q`, oriented incidence `B` (`|V| x |E|`) and fundamental chord-cycle matrix `C_fund`
-       satisfy `C_fund * B^T = 0` and `ker_Q(C_fund) = im_Q(B^T)`, whose minimum Hamming support
-       weight equals the global edge-connectivity `d_min(ker_Q C_fund) = lambda(G)` (Stoer-Wagner).
-     - Cycle syndrome `s = C_fund * y = C_fund * e` annihilates unknown node potentials `phi` FIRST.
-       Minimum-weight sparse decoding solves `C_fund * e = s` with ZERO `L^2` smearing whenever
-       `2 * |supp(e)| < lambda(G)`:
-         * `K_4` (`lambda = 3`, radius `1`): exact single-edge fault recovery across all `6/6` edges.
-         * `K_6` (`15` edges, `lambda = 5`, radius `2`): exact simultaneous two-edge rational fault
-           recovery (`0` smearing vs. dense `L^2` Hodge pollution across all non-root nodes).
-         * Diamond (`lambda = 2`): when single-fault source localization ties along a 2-edge cut,
-           cographic cut-coset intersection certifies unaffected subnetwork potentials `phi_1 = 3`
-           and `phi_2 = 7` exact while `L^2` Hodge smears them to `29/8` and `51/8`.
+MINIMAL-INTERACTION. A cut of size at most 2t can hide a change between
+two repairs of at most t edges. Conversely every nonconstant change
+crosses a level cut. For one actual report cographic_sparse_fault_decode
+also finds the relative heights fixed across *all* permitted repairs.
+The rotation test uses the ordered product along each loop. Membership
+of a loop in the active set proposes a fault. Its actual matrix must
+agree with the other loops. In shared_half_turn, counting an observation
+twice can change whether any rational assignment attains the bound.
 
-  2. Float-Free Rational Cayley `SO(3, Q)`, Abelian-Blind Loop Curvature & Alternate-Tree Fault Repair:
-     - Rational Rodrigues-Cayley map `R(u) = (I + [u]_x)(I - [u]_x)^(-1)` (`u in Q^3`) produces
-       exact orthogonal matrices in `SO(3, Q)` (`R^T R = I_3`, `det R = +1`, `1 + tr(R) > 0`) with
-       algebraic Gibbs inverse `u_i = (R - R^T)_{jk} / (1 + tr R)` (`0` trig, `0` square roots).
-     - Abelian-Blind Curvature: on `C_4` with `90`-degree `SO(3, Q)` steps `(R_x, R_y, R_x^-1, R_y^-1)`,
-       oriented local Gibbs vectors sum identically to `(0, 0, 0)` around the loop while rooted chord
-       holonomy `H_c = g_v^(-1) T_c g_u != I_3` (`tr(H_c) = 0`); likewise on `Aff(1, Q)`, raw edge
-       translations sum to `0` while affine holonomy `H_c != I_2`.
-     - Spanning-Tree-Replacement Fault Decoder: on `K_4` (`lambda = 3`) with left matrix fault
-       `T_{e*}^obs = Delta * T_{e*}^true` (`Delta in SO(3, Q)`), matching active non-identity chords
-       `{c : H_c != I_3}` against fundamental cut signatures isolates `e*`, routes along an uncorrupted
-       alternate spanning tree `F_alt = (T_tree U {c_wit}) \\ {e*}`, reconstructs `T_{e*}^true`, and
-       recovers exact `Delta = T_{e*}^obs * (T_{e*}^true)^(-1)` across all `6/6` edges.
-
-  3. Functional-Carry Endomap Determinant Law, `2^k - 1` Operator Cube & Tamari `C_3 = 5` Pentagon:
-     - Functional-graph carry recurrence `b_i c_i - c_{tau(i)} = v_i` has closed-form determinant
-       `det M = (prod_{x in T_tr} b_x) * prod_{C in Cycles}(prod_{x in C} b_x - 1)`, yielding unique
-       exact solutions when `det M != 0` and explicit left-null incompatibility certificates when `0`.
-     - Noncommutative `(I + A_1)...(I + A_k) - I` splits into `k` linear Fano singletons plus
-       `2^k - 1 - k` ordered interaction words, paired with Boolean Mobius polarization `Xi_S`,
-       curved 2-jet acceleration `a = J^(-1)(b - K[J^(-1) w, J^(-1) w])`, and Tamari `C_3 = 5`
-       pentagon coherence around a non-associative binary product.
-
-What can the sensors establish? In the additive examples, every potential
-assignment has zero sum around a cycle. An observed nonzero sum restricts
-the possible faulty edges. Integrating each compatible correction gives
-grounded heights. Least squares can distribute the discrepancy across
-several fitted heights. The height fixed as the reference stays fixed.
-
-With exact healthy links, edge connectivity of at least 2t+1 guarantees a
-unique repair for every report with at most t bad edges. A particular report
-can still fix a height difference outside that guarantee. On the diamond,
-two repairs of (3,7,7,8,4) agree on the rise from 1 to 2 and disagree on
-the height of vertex 3. An independent exact measurement on link 13 settles
-this tie. Other reports can leave different heights unknown.
+SCOPE GUARD. The cut guarantee assumes exact healthy links and arbitrary
+replacements. The worked fits and the rotation costs are separate tests.
+A change of heights that shifts every measured rise by a gradient
+leaves all cycle sums unchanged.
+The same elimination tests the independent obstructions to
+b_i c_i - c_tau(i) = v_i. The last examples compare ordered products,
+mixed differences, acceleration in a curved chart and the five
+bracketings of a four-term product. Run with --json for the results.
 """
 
 from __future__ import annotations
@@ -63,6 +35,7 @@ import argparse
 from collections import deque
 from fractions import Fraction
 from itertools import combinations
+from math import isqrt
 import json
 import time
 from typing import Dict, List, Optional, Sequence, Set, Tuple
@@ -104,60 +77,58 @@ def qmat_transpose(a: QMat) -> QMat:
     return [[a[r][c] for r in range(len(a))] for c in range(len(a[0]))]
 
 
+def _reduce(mat: QMat, extra: QMat, width: int) -> Tuple[QMat, List[int]]:
+    """Reduce the coefficient block once, carrying all supplied columns with it."""
+    if len(mat) != len(extra) or any(len(row) != width for row in mat):
+        raise ValueError("incompatible row dimensions")
+    aug = [list(map(Fraction, (*row, *tail))) for row, tail in zip(mat, extra)]
+    pivots = []
+    for col in range(width):
+        i = len(pivots)
+        p = next((r for r in range(i, len(aug)) if aug[r][col]), None)
+        if p is None:
+            continue
+        aug[i], aug[p] = aug[p], aug[i]
+        aug[i] = [x / aug[i][col] for x in aug[i]]
+        for r, row in enumerate(aug):
+            if r != i and row[col]:
+                aug[r] = [x - row[col] * y for x, y in zip(row, aug[i])]
+        pivots.append(col)
+    return aug, pivots
+
+
+def _family(rows: QMat, pivots: List[int], width: int) -> Tuple[Optional[QVec], QMat]:
+    """One solution and all independent shifts, even with no equations."""
+    point = [Fraction(0)] * width
+    for row, col in zip(rows, pivots):
+        point[col] = row[width]
+    shifts = []
+    for free in range(width):
+        if free not in pivots:
+            step = [Fraction(0)] * width
+            step[free] = Fraction(1)
+            for row, col in zip(rows, pivots):
+                step[col] = -row[free]
+            shifts.append(step)
+    if any(row[width] for row in rows[len(pivots):]):
+        return None, shifts
+    return point, shifts
+
+
 def qmat_inv(a: QMat) -> QMat:
-    """Exact Gauss-Jordan inverse over Q (raises ValueError if singular)."""
+    """Exact inverse over Q."""
     n = len(a)
-    aug = [
-        [Fraction(a[r][c]) for c in range(n)] + [Fraction(1 if r == c else 0) for c in range(n)]
-        for r in range(n)
-    ]
-    for col in range(n):
-        piv = next((r for r in range(col, n) if aug[r][col] != 0), None)
-        if piv is None:
-            raise ValueError("Singular matrix over Q")
-        aug[col], aug[piv] = aug[piv], aug[col]
-        pv = aug[col][col]
-        aug[col] = [val / pv for val in aug[col]]
-        for r in range(n):
-            if r != col and aug[r][col] != 0:
-                factor = aug[r][col]
-                aug[r] = [aug[r][c] - factor * aug[col][c] for c in range(2 * n)]
-    return [row[n:] for row in aug]
+    rows, pivots = _reduce(a, qmat_identity(n), n)
+    if len(pivots) != n:
+        raise ValueError("Singular matrix over Q")
+    return [row[n:] for row in rows]
 
 
 def q_solve_unique_or_none(mat: QMat, rhs: QVec) -> Optional[QVec]:
-    """Return the unique rational solution x to mat * x = rhs if one exists, else None."""
-    m = len(mat)
-    k = len(mat[0]) if m else 0
-    if k == 0:
-        return [] if all(v == 0 for v in rhs) else None
-    aug = [[Fraction(mat[r][c]) for c in range(k)] + [Fraction(rhs[r])] for r in range(m)]
-    row = 0
-    piv_cols: List[int] = []
-    for col in range(k):
-        piv = next((r for r in range(row, m) if aug[r][col] != 0), None)
-        if piv is None:
-            continue
-        aug[row], aug[piv] = aug[piv], aug[row]
-        pv = aug[row][col]
-        aug[row] = [val / pv for val in aug[row]]
-        for r in range(m):
-            if r != row and aug[r][col] != 0:
-                factor = aug[r][col]
-                aug[r] = [aug[r][c] - factor * aug[row][c] for c in range(k + 1)]
-        piv_cols.append(col)
-        row += 1
-        if row == m:
-            break
-    for r in range(row, m):
-        if aug[r][k] != 0:
-            return None
-    if len(piv_cols) < k:
-        return None
-    sol = [Fraction(0)] * k
-    for r_idx, c_idx in enumerate(piv_cols):
-        sol[c_idx] = aug[r_idx][k]
-    return sol
+    """Return the unique rational solution if one exists."""
+    n = len(mat[0]) if mat else 0
+    rows, pivots = _reduce(mat, [[v] for v in rhs], n)
+    return _family(rows, pivots, n)[0] if len(pivots) == n else None
 
 
 def qmat_det3(m: QMat) -> Fraction:
@@ -185,7 +156,7 @@ def cayley_so3_rational(ux: Fraction, uy: Fraction, uz: Fraction) -> QMat:
 
 
 def cayley_so3_gibbs_inverse(rot: QMat) -> Tuple[Fraction, Fraction, Fraction]:
-    """Exact algebraic Gibbs vector recovery u = gibbs(R) for R in SO(3, Q) with 1 + tr(R) != 0."""
+    """For cyclic i,j,k, recover u_i = (R_kj - R_jk)/(1 + tr R) outside half-turns."""
     if len(rot) != 3 or any(len(row) != 3 for row in rot):
         raise ValueError("Gibbs coordinates require a 3x3 matrix")
     if qmat_mul(qmat_transpose(rot), rot) != qmat_identity(3) or qmat_det3(rot) != 1:
@@ -236,43 +207,52 @@ def stoer_wagner_edge_connectivity(n_vertices: int, edges: Sequence[Tuple[int, i
     return best_cut
 
 
+def _forest(n_vertices, edges, selected=None):
+    """Record the parent, physical edge and direction at every reached vertex."""
+    adj = [[] for _ in range(n_vertices)]
+    for i, (u, v) in enumerate(edges):
+        if not (0 <= u < n_vertices and 0 <= v < n_vertices):
+            raise ValueError("invalid edge endpoint")
+        if selected is None or i in selected:
+            adj[u].append((v, i, 1))
+            adj[v].append((u, i, -1))
+
+    root = [None] * n_vertices
+    parents = {}
+    for start in range(n_vertices):
+        if root[start] is not None:
+            continue
+        root[start] = start
+        queue = deque([start])
+        while queue:
+            u = queue.popleft()
+            for v, i, sign in adj[u]:
+                if root[v] is None:
+                    root[v] = start
+                    parents[v] = (u, i, sign)
+                    queue.append(v)
+    # A missing tree edge can turn a chord into a link between two
+    # independently grounded components. Its product would be arbitrary.
+    if selected is not None and ({i for _, i, _ in parents.values()} != selected
+                                 or any(root[u] != root[v] for u, v in edges)):
+        raise ValueError("selected edges must span each component without cycles")
+    return parents
+
+
 def build_incidence_and_fundamental_cycles(
     n_vertices: int, edges: Sequence[Tuple[int, int]]
 ) -> Tuple[QMat, QMat, List[int], List[int]]:
-    """Build oriented incidence B (|V| x |E|), spanning-forest tree edges, and C_fund (|Chords| x |E|)."""
+    """Build oriented incidence B, the fundamental cycles and their tree and chord indices."""
+    parents = _forest(n_vertices, edges)
     m_edges = len(edges)
     b_mat = [[Fraction(0) for _ in range(m_edges)] for _ in range(n_vertices)]
-    adj: List[List[Tuple[int, int, int]]] = [[] for _ in range(n_vertices)]
-    for e_idx, (u, v) in enumerate(edges):
-        b_mat[u][e_idx] -= Fraction(1)
-        b_mat[v][e_idx] += Fraction(1)
-        adj[u].append((v, e_idx, +1))
-        adj[v].append((u, e_idx, -1))
-
-    visited = [False] * n_vertices
-    parent_v = [-1] * n_vertices
-    parent_edge = [-1] * n_vertices
-    parent_dir = [0] * n_vertices
+    for i, (u, v) in enumerate(edges):
+        b_mat[u][i] -= 1
+        b_mat[v][i] += 1
     depth = [0] * n_vertices
-    tree_edge_set: Set[int] = set()
-
-    for root in range(n_vertices):
-        if visited[root]:
-            continue
-        visited[root] = True
-        q: deque[int] = deque([root])
-        while q:
-            cur = q.popleft()
-            for nxt, e_idx, sgn in adj[cur]:
-                if not visited[nxt]:
-                    visited[nxt] = True
-                    parent_v[nxt] = cur
-                    parent_edge[nxt] = e_idx
-                    parent_dir[nxt] = sgn  # +1 if edge is cur -> nxt, -1 if nxt -> cur
-                    depth[nxt] = depth[cur] + 1
-                    tree_edge_set.add(e_idx)
-                    q.append(nxt)
-
+    for v, (u, _, _) in parents.items():
+        depth[v] = depth[u] + 1
+    tree_edge_set = {i for _, i, _ in parents.values()}
     tree_edges = sorted(tree_edge_set)
     chord_edges = [e_idx for e_idx in range(m_edges) if e_idx not in tree_edge_set]
     c_fund: QMat = []
@@ -280,21 +260,16 @@ def build_incidence_and_fundamental_cycles(
         u_c, v_c = edges[c_idx]
         row = [Fraction(0)] * m_edges
         row[c_idx] = Fraction(1)
-        # Traverse tree path from u_c to v_c so cycle is u_c --(chord +1)--> v_c --(tree -path)--> u_c:
-        # Specifically, B^T * phi gives (phi[v_c] - phi[u_c]) on chord c_idx, so subtracting tree path
-        # from u_c to v_c annihilates B^T * phi identically.
+        # Subtract the tree rise from the chord rise. Opposite signs
+        # on the two climbs cancel the common part of the paths.
         a, b = u_c, v_c
-        while depth[a] > depth[b]:
-            row[parent_edge[a]] += Fraction(parent_dir[a])
-            a = parent_v[a]
-        while depth[b] > depth[a]:
-            row[parent_edge[b]] -= Fraction(parent_dir[b])
-            b = parent_v[b]
         while a != b:
-            row[parent_edge[a]] += Fraction(parent_dir[a])
-            a = parent_v[a]
-            row[parent_edge[b]] -= Fraction(parent_dir[b])
-            b = parent_v[b]
+            if depth[a] >= depth[b]:
+                a, i, sign = parents[a]
+                row[i] += sign
+            else:
+                b, i, sign = parents[b]
+                row[i] -= sign
         c_fund.append(row)
 
     # Assert exact orthogonality C_fund * B^T == 0:
@@ -306,11 +281,22 @@ def build_incidence_and_fundamental_cycles(
     return b_mat, c_fund, tree_edges, chord_edges
 
 
+def _grounded(n_vertices, edges, readings):
+    # An extra zero would pass the energy identity while belonging to no
+    # edge. Use the same actual observations for fitting and exact repair.
+    if n_vertices < 2 or len(readings) != len(edges):
+        raise ValueError("one rise per edge on a graph of at least two vertices required")
+    b, cycles, tree, _ = build_incidence_and_fundamental_cycles(n_vertices, edges)
+    if len(tree) != n_vertices - 1:
+        raise ValueError("grounding vertex zero requires a connected graph")
+    return b, cycles, tree, list(map(Fraction, readings))
+
+
 def l2_hodge_grounded_potential(
     n_vertices: int, edges: Sequence[Tuple[int, int]], y_obs: Sequence[Fraction]
 ) -> Tuple[QVec, QVec, QVec]:
     """Solve unweighted grounded L^2 Hodge system (B B^T)_red phi = (B y)_red with phi[0] = 0."""
-    b_mat, _, _, _ = build_incidence_and_fundamental_cycles(n_vertices, edges)
+    b_mat, _, _, y_obs = _grounded(n_vertices, edges, y_obs)
     bt = qmat_transpose(b_mat)
     lap = qmat_mul(b_mat, bt)
     div_y = [sum((b_mat[v][e] * y_obs[e] for e in range(len(edges))), Fraction(0)) for v in range(n_vertices)]
@@ -334,66 +320,81 @@ def cographic_sparse_fault_decode(
     y_obs: Sequence[Fraction],
     max_faults: Optional[int] = None,
 ) -> Dict[str, object]:
-    """Decode sparse rational edge faults e from cycle syndrome s = C_fund * y_obs = C_fund * e."""
+    """Solve C e = C y on a connected graph, grounding vertex zero.
+
+    Status, candidate_count and candidate_potentials describe the least
+    number of bad reports. Each budget_families entry allows exactly the
+    listed edges to be in doubt. Add any rational combination of its shifts
+    to its potential. The union covers every repair up to max_faults.
+    Families can overlap. Vertices in the same fixed_difference_classes
+    block have a known relative height throughout this union. Only the
+    block containing zero has known grounded heights.
+    """
+    m = len(edges)
+    b, cycles, tree, y = _grounded(n_vertices, edges, y_obs)
     lam = stoer_wagner_edge_connectivity(n_vertices, edges)
-    guaranteed_radius = (lam - 1) // 2
-    search_t = guaranteed_radius if max_faults is None else max_faults
-    _, c_fund, tree_edges, _ = build_incidence_and_fundamental_cycles(n_vertices, edges)
-    m_edges = len(edges)
-    syn = [
-        sum((c_fund[r][e] * y_obs[e] for e in range(m_edges)), Fraction(0))
-        for r in range(len(c_fund))
-    ]
-    if all(v == 0 for v in syn):
-        phi_clean, _, _ = l2_hodge_grounded_potential(n_vertices, edges, y_obs)
-        return {
-            "status": "clean",
-            "lambda_edge_connectivity": lam,
-            "guaranteed_radius": guaranteed_radius,
-            "fault_vector": [Fraction(0)] * m_edges,
-            "potential": phi_clean,
-            "certified_exact_vertices": list(range(n_vertices)),
-        }
+    radius = (lam - 1) // 2
+    limit = radius if max_faults is None else max_faults
+    if type(limit) is not int or limit < 0:
+        raise ValueError("max_faults must be a nonnegative integer")
+    limit = min(limit, m)
+    syndrome = [[sum(a * v for a, v in zip(row, y))] for row in cycles]
+    # Every corrected cycle closes. One fixed tree therefore integrates
+    # both the particular solution and each independent change of height.
+    inverse = qmat_inv([[row[e] for row in b[1:]] for e in tree])
 
-    # Search increasing fault weight w = 1 .. search_t:
-    candidate_faults: List[QVec] = []
-    for w in range(1, search_t + 1):
-        for supp in combinations(range(m_edges), w):
-            sub_mat = [[c_fund[r][c] for c in supp] for r in range(len(c_fund))]
-            sol_sub = q_solve_unique_or_none(sub_mat, syn)
-            if sol_sub is not None and all(val != 0 for val in sol_sub):
-                e_vec = [Fraction(0)] * m_edges
-                for idx_s, e_col in enumerate(supp):
-                    e_vec[e_col] = sol_sub[idx_s]
-                if e_vec not in candidate_faults:
-                    candidate_faults.append(e_vec)
-        if candidate_faults:
+    def fits(weight):
+        for allowed in combinations(range(m), weight):
+            restricted = [[row[e] for e in allowed] for row in cycles]
+            rows, pivots = _reduce(restricted, syndrome, weight)
+            point, shifts = _family(rows, pivots, weight)
+            if point is None:
+                continue
+
+            def integrate(error, observed):
+                faults = dict(zip(allowed, error))
+                rises = [(y[e] if observed else 0) - faults.get(e, 0) for e in tree]
+                return [Fraction(0)] + [sum(a * r for a, r in zip(row, rises)) for row in inverse]
+
+            yield dict(allowed_faults=allowed, potential=integrate(point, True),
+                       shifts=[integrate(step, False) for step in shifts])
+
+    for minimum in range(limit + 1):
+        best = list(fits(minimum))
+        if best:
             break
+    else:
+        raise ValueError("no repair within the fault allowance")
 
-    assert len(candidate_faults) >= 1
-    candidate_potentials: List[QVec] = []
-    for e_cand in candidate_faults:
-        y_corr = [y_obs[i] - e_cand[i] for i in range(m_edges)]
-        # Tree integration from vertex 0 on fault-corrected gradient:
-        phi_c, _, r_rem = l2_hodge_grounded_potential(n_vertices, edges, y_corr)
-        assert all(v == 0 for v in r_rem)
-        candidate_potentials.append(phi_c)
-
-    # Vertices where ALL minimal-weight cographic coset explanations agree:
-    invariant_vertices = [
-        v for v in range(n_vertices)
-        if len({cand[v] for cand in candidate_potentials}) == 1
-    ]
+    # A free shift at minimum weight could zero another fault. Two
+    # different repairs disagree on at least a cut of size lam. If their
+    # combined budgets could reach it, check even the larger supports.
+    # Allowing zeros on those supports covers every smaller one.
+    assert all(not item["shifts"] for item in best)
+    families = best if minimum == limit or minimum + limit < lam else list(fits(limit))
+    candidates = [item["potential"] for item in best]
+    h = candidates[0]
+    # Two heights can both move yet their difference stay exact. They
+    # must move together between families and along every free direction
+    # within a family. Testing just one point per family misses the latter.
+    changes = []
+    for family in families:
+        changes.append([x - y for x, y in zip(family["potential"], h)])
+        changes.extend(family["shifts"])
+    blocks = {}
+    for v, signature in enumerate(zip(*changes)):
+        blocks.setdefault(signature, []).append(v)
+    classes = list(blocks.values())  # vertex zero entered the first block
     return {
-        "status": "unique" if len(candidate_faults) == 1 else "cut_coset_tie",
-        "lambda_edge_connectivity": lam,
-        "guaranteed_radius": guaranteed_radius,
-        "candidate_count": len(candidate_faults),
-        "fault_vector": candidate_faults[0],
-        "potential": candidate_potentials[0],
-        "candidate_potentials": candidate_potentials,
-        "certified_exact_vertices": invariant_vertices,
-        "tree_edges_count": len(tree_edges),
+        "status": "clean" if not minimum else "unique" if len(best) == 1 else "cut_coset_tie",
+        "lambda_edge_connectivity": lam, "guaranteed_radius": radius,
+        "minimum_fault_weight": minimum, "candidate_count": len(best),
+        "fault_vector": [r - h[v] + h[u] for r, (u, v) in zip(y, edges)],
+        "potential": h, "candidate_potentials": candidates, "tree_edges_count": len(tree),
+        "minimum_exact_vertices": [v for v in range(n_vertices) if all(p[v] == h[v] for p in candidates)],
+        "budget_families": families,
+        "fixed_difference_classes": classes,
+        "certified_exact_vertices": classes[0].copy(),
     }
 
 
@@ -461,6 +462,13 @@ def verify_hodge_and_cographic_fault_decoding() -> Dict[str, object]:
     # Check the minimum support against edge connectivity on K4, the diamond and K6.
     k4_edges = [(u, v) for u in range(4) for v in range(u + 1, 4)]
     diamond_edges, y_dia = diamond_benchmark_readings()
+    for method in (l2_hodge_grounded_potential, cographic_sparse_fault_decode):
+        try:
+            method(4, diamond_edges, [Fraction(0)] * (len(diamond_edges) + 1))
+        except ValueError as err:
+            assert "one rise per edge" in str(err)
+        else:
+            raise AssertionError("an unassigned zero was silently discarded")
     k6_edges = [(u, v) for u in range(6) for v in range(u + 1, 6)]
 
     for n_v, e_list, expected_lam in ((4, k4_edges, 3), (4, diamond_edges, 2), (6, k6_edges, 5)):
@@ -496,7 +504,7 @@ def verify_hodge_and_cographic_fault_decoding() -> Dict[str, object]:
         k4_single_recovered += 1
     assert k4_single_recovered == 6
 
-    # 1B. K_6 (15 edges, lambda = 5, radius = 2): simultaneous 2-edge rational fault recovery!
+    # 1B. K_6 (15 edges, lambda = 5, radius = 2): a pair of simultaneous faults.
     phi_k6_true = [
         Fraction(0),
         Fraction(3, 2),
@@ -520,9 +528,8 @@ def verify_hodge_and_cographic_fault_decoding() -> Dict[str, object]:
     assert e_k6[2] == Fraction(13, 3) and e_k6[11] == Fraction(-7, 2)
     assert sum(1 for val in e_k6 if val != 0) == 2
 
-    # 1C. Diamond graph (lambda = 2, radius = 0, detect = 1): subnetwork target immunity!
-    # True potentials phi = (0, 3, 7, 10); clean edge drops [(0,1):3, (1,3):7, (0,2):7, (2,3):3, (1,2):4]
-    # Inject +5 fault on edge 3 = (2, 3) so observed y[3] = 8:
+    # 1C. Build one diamond with +5 on 23. Giving that sign to the
+    # decoder would already rule out the repair that changes 13.
     phi_dia_true = [Fraction(0), Fraction(3), Fraction(7), Fraction(10)]
     phi_dia_l2, _, _ = l2_hodge_grounded_potential(4, diamond_edges, y_dia)
     assert [str(v) for v in phi_dia_l2] == ["0", "29/8", "51/8", "25/2"]
@@ -530,6 +537,7 @@ def verify_hodge_and_cographic_fault_decoding() -> Dict[str, object]:
     assert dec_dia["status"] == "cut_coset_tie"
     assert dec_dia["candidate_count"] == 2
     assert dec_dia["certified_exact_vertices"] == [0, 1, 2]
+    assert dec_dia["fixed_difference_classes"] == [[0, 1, 2], [3]]
     cand_pots = dec_dia["candidate_potentials"]
     assert isinstance(cand_pots, list)
     assert cand_pots[0][1] == Fraction(3) and cand_pots[0][2] == Fraction(7)
@@ -545,6 +553,7 @@ def verify_hodge_and_cographic_fault_decoding() -> Dict[str, object]:
     possibilities = sorted(tuple(p) for p in tied["candidate_potentials"])
     assert possibilities == [(0, 3, 7, 10), (0, 8, 12, 15)]
     assert tied["certified_exact_vertices"] == [0]
+    assert tied["fixed_difference_classes"] == [[0], [1, 2, 3]]
     for readings, solutions in ((y_dia, cand_pots), (shifted, possibilities)):
         value, votes = diamond_transport(readings, Fraction.__add__, Fraction.__neg__)
         assert {p[2] - p[1] for p in solutions} == {value} == {4}
@@ -596,10 +605,11 @@ def verify_hodge_and_cographic_fault_decoding() -> Dict[str, object]:
         "diamond_rival_heights": sorted(explanations),
         "noisy_cut": verify_noisy_cut_tie(),
         "diamond_l2_smeared_potentials": [str(v) for v in phi_dia_l2],
-        "diamond_cographic_invariant_vertices": [0, 1, 2],
-        "diamond_certified_phi_1_2": ["3", "7"],
+        "diamond_cographic_invariant_vertices": dec_dia["certified_exact_vertices"],
+        "diamond_certified_phi_1_2": list(map(str, cand_pots[0][1:3])),
         "diamond_moved_fault": {
             "potentials": [list(map(str, p)) for p in possibilities],
+            "fixed_difference_classes": tied["fixed_difference_classes"],
             "transport_votes": list(map(str, votes)),
             "rise_1_to_2": str(value),
         },
@@ -619,34 +629,21 @@ def compute_nonabelian_forest_holonomy(
 ) -> Tuple[List[QMat], Dict[int, QMat], Set[int]]:
     """Integrate left vertex potentials g_v = T_{u->v} * g_u along a spanning forest and compute
     exact chord holonomies H_c = g_v^(-1) * T_{u->v} * g_u for every non-tree chord c = (u, v)."""
+    # Otherwise an extra, contradictory observation can disappear before
+    # any circuit comparison. An inverse is needed under edge reversal.
+    if not transports or len(transports) != len(edges):
+        raise ValueError("supply one transport per edge")
     dim = len(transports[0])
-    ident = qmat_identity(dim)
-    adj: List[List[Tuple[int, int, bool]]] = [[] for _ in range(n_vertices)]
-    for e_idx, (u, v) in enumerate(edges):
-        if tree_edge_indices is None or e_idx in tree_edge_indices:
-            adj[u].append((v, e_idx, True))
-            adj[v].append((u, e_idx, False))
-
-    visited = [False] * n_vertices
-    g_pot: List[QMat] = [ident for _ in range(n_vertices)]
-    used_tree: Set[int] = set()
-
-    for root in range(n_vertices):
-        if visited[root]:
-            continue
-        visited[root] = True
-        g_pot[root] = ident
-        q: deque[int] = deque([root])
-        while q:
-            cur = q.popleft()
-            for nxt, e_idx, forward in adj[cur]:
-                if not visited[nxt]:
-                    visited[nxt] = True
-                    used_tree.add(e_idx)
-                    t_mat = transports[e_idx] if forward else qmat_inv(transports[e_idx])
-                    g_pot[nxt] = qmat_mul(t_mat, g_pot[cur])
-                    q.append(nxt)
-
+    if not dim or any(len(t) != dim or any(len(row) != dim for row in t) for t in transports):
+        raise ValueError("transports must be square matrices of the same size")
+    parents = _forest(n_vertices, edges, tree_edge_indices)
+    backward = [qmat_inv(t) for t in transports]
+    g_pot = [qmat_identity(dim) for _ in range(n_vertices)]
+    used_tree = set()
+    for v, (u, i, sign) in parents.items():
+        step = transports[i] if sign == 1 else backward[i]
+        g_pot[v] = qmat_mul(step, g_pot[u])
+        used_tree.add(i)
     holonomies: Dict[int, QMat] = {}
     for e_idx, (u, v) in enumerate(edges):
         if e_idx not in used_tree:
@@ -661,11 +658,10 @@ def decode_nonabelian_single_edge_fault(
 ) -> Dict[str, object]:
     """Isolate and invert a single arbitrary non-abelian left matrix fault T_{e*}^obs = Delta * T_{e*}^true
     via fundamental cut-signature matching and uncorrupted alternate spanning-tree routing."""
-    dim = len(obs_transports[0])
-    ident = qmat_identity(dim)
     _, c_fund, tree_edges, chord_edges = build_incidence_and_fundamental_cycles(n_vertices, edges)
-    tree_set = set(tree_edges)
-    g_pot, holonomies, _ = compute_nonabelian_forest_holonomy(n_vertices, edges, obs_transports, tree_set)
+    g_pot, holonomies, tree_set = compute_nonabelian_forest_holonomy(
+        n_vertices, edges, obs_transports, set(tree_edges))
+    ident = qmat_identity(len(obs_transports[0]))
 
     active_chords = sorted(c_idx for c_idx, h_mat in holonomies.items() if h_mat != ident)
     if not active_chords:
@@ -675,16 +671,12 @@ def decode_nonabelian_single_edge_fault(
                     "undetectable_fault_edges": bridges}
         return {"status": "clean", "fault_edge": None, "delta_matrix": ident}
 
-    # Build cut-signature map: for each candidate edge e in 0..m-1, which chords contain e in their fundamental cycle?
-    chord_pos = {c_idx: r_idx for r_idx, c_idx in enumerate(chord_edges)}
-    matching_edges: List[int] = []
-    for e_cand in range(len(edges)):
-        sig = [c_idx for c_idx in chord_edges if c_fund[chord_pos[c_idx]][e_cand] != 0]
-        if sig == active_chords:
-            matching_edges.append(e_cand)
-
+    # Matching active loops can still demand two different repairs on
+    # one edge. Test every other observation against the proposed poses.
     repairs = {}
-    for candidate in matching_edges:
+    for candidate in range(len(edges)):
+        if [c for c, row in zip(chord_edges, c_fund) if row[candidate]] != active_chords:
+            continue
         poses = g_pot
         if candidate in tree_set:
             alt_tree = (tree_set - {candidate}) | {active_chords[0]}
@@ -758,7 +750,22 @@ def verify_nonabelian_gauge_holonomy_and_fault_decoder() -> Dict[str, object]:
     h_chord_so3 = next(iter(hol_so3.values()))
     assert h_chord_so3 != i3
     tr_hol_so3 = h_chord_so3[0][0] + h_chord_so3[1][1] + h_chord_so3[2][2]
-    assert tr_hol_so3 == 0  # Exact non-trivial 90/120-degree commutator curvature!
+    assert tr_hol_so3 == 0  # The commutator of these quarter-turns turns by 120 degrees.
+    # The direct loop comparison needs no tree. Try every possible
+    # omitted edge, including the one stored against the direction of travel.
+    direct = qmat_mul(qmat_transpose(ry_pos), qmat_mul(rx_neg, qmat_mul(ry_pos, rx_pos)))
+    for omitted in range(len(c4_edges)):
+        tree = set(range(len(c4_edges))) - {omitted}
+        _, loops, used = compute_nonabelian_forest_holonomy(4, c4_edges, c4_so3, tree)
+        loop = loops[omitted] if loop_signs[omitted] == 1 else qmat_inv(loops[omitted])
+        assert used == tree and loop == direct
+    for wrong in ({0, 1}, {0, 1, 2, 3}):
+        try:
+            compute_nonabelian_forest_holonomy(4, c4_edges, c4_so3, wrong)
+        except ValueError as err:
+            assert str(err) == "selected edges must span each component without cycles"
+        else:
+            raise AssertionError("accepted a disconnected or cyclic tree")
     # Re-express transports in distinct vertex frames; the root conjugates each loop.
     frames = [rx_pos, ry_pos, i3, rx_neg]
     reframed = [qmat_mul(frames[v], qmat_mul(t, qmat_inv(frames[u])))
@@ -805,6 +812,13 @@ def verify_nonabelian_gauge_holonomy_and_fault_decoder() -> Dict[str, object]:
         repaired_edges += 1
     assert repaired_edges == 6
     assert decode_nonabelian_single_edge_fault(4, k4_edges, t_k4_clean)["status"] == "clean"
+    for readings in (t_k4_clean[:-1], [*t_k4_clean, rx_pos]):
+        try:
+            decode_nonabelian_single_edge_fault(4, k4_edges, readings)
+        except ValueError as error:
+            assert str(error) == "supply one transport per edge"
+        else:
+            raise AssertionError("accepted a missing or unassigned transport")
     for chords in ((rx_pos, ry_pos, i3), (rx_pos, ry_pos, rx_pos)):
         bad = decode_nonabelian_single_edge_fault(4, k4_edges, [i3, i3, i3, *chords])
         assert bad["status"] == "incompatible_with_single_fault" and bad["candidate_edges"] == []
@@ -840,9 +854,17 @@ def solve_functional_carry_endomap(
     tau: Sequence[int],
     rhs_v: Sequence[Fraction],
 ) -> Dict[str, object]:
-    """Analyze functional-graph recurrence b_i * c_i - c_{tau(i)} = v_i via cycle-plus-tree decomposition
-    and verify closed-form det(M) = (prod_{x in T_tr} b_x) * prod_{C in Cycles}(prod_{x in C} b_x - 1)."""
+    """Solve b_i c_i - c_tau(i) = v_i over the rationals.
+
+    Removing a transient vertex contributes its diagonal weight by column
+    expansion. Each remaining cycle contributes its product minus one.
+    Singularity permits motion in the homogeneous problem. A nonzero
+    pairing with any dependency among the rows excludes the supplied v.
+    """
     n = len(tau)
+    if len(b_weights) != n or len(rhs_v) != n or any(type(t) is not int or not 0 <= t < n for t in tau):
+        raise ValueError("one weight, in-range destination and defect per vertex required")
+    b_weights = list(map(Fraction, b_weights))
     in_deg = [0] * n
     for t in tau:
         in_deg[t] += 1
@@ -869,54 +891,36 @@ def solve_functional_carry_endomap(
                 cur = tau[cur]
             cycles.append(cyc)
 
-    det_formula = Fraction(1)
-    for x in transient:
-        det_formula *= b_weights[x]
+    det_formula = eval_prod([b_weights[x] for x in transient])
     for cyc in cycles:
-        prod_c = Fraction(1)
-        for x in cyc:
-            prod_c *= b_weights[x]
-        # Row i has +b_i at col i and -1 at col tau(i). For any L-cycle, sign(tau) * (-1)^L
-        # = (-1)^(L-1) * (-1)^L = -1, so det(M_C) == prod_{x in C} b_x - 1 for all L >= 1.
-        det_formula *= prod_c - Fraction(1)
+        # In the signed permutation term the cycle sign cancels all but
+        # one minus. A fixed point contributes b_i - 1 in the same column.
+        det_formula *= eval_prod([b_weights[x] for x in cyc]) - 1
 
     m_mat = [[Fraction(0) for _ in range(n)] for _ in range(n)]
     for i in range(n):
         m_mat[i][i] += b_weights[i]
         m_mat[i][tau[i]] -= Fraction(1)
 
-    sol = q_solve_unique_or_none(m_mat, list(rhs_v))
-    if det_formula != 0:
-        assert sol is not None
-        return {
-            "status": "unique",
-            "det_formula": det_formula,
-            "transient_count": len(transient),
-            "cycle_count": len(cycles),
-            "solution": sol,
-        }
+    # The identity travels through exactly the same row operations as v.
+    # Each zero coefficient row then gives one independent relation uM=0.
+    # A unit cycle may be consistent while a different component forbids v.
+    extra = [[v] + row for v, row in zip(rhs_v, qmat_identity(n))]
+    rows, pivots = _reduce(m_mat, extra, n)
+    point, shifts = _family(rows, pivots, n)
+    result = dict(det_formula=det_formula, transient_count=len(transient),
+                  cycle_count=len(cycles), kernel=shifts, particular=point)
+    if det_formula:
+        assert point is not None and not shifts
+        return dict(result, status="unique", solution=point)
 
-    # Singular cycle witness: construct exact left-null vector u^T * M == 0 on unit-gain cycle prod b_x == 1:
-    unit_cyc = next((c for c in cycles if all(b_weights[x] != 0 for x in c) and
-                     eval_prod([b_weights[x] for x in c]) == 1), None)
-    left_null = [Fraction(0)] * n
-    if unit_cyc is not None:
-        # u_{tau(x)} = b_x * u_x around unit_cyc ensures b_x * u_x - u_{tau(x)} == 0!
-        left_null[unit_cyc[0]] = Fraction(1)
-        for idx in range(len(unit_cyc) - 1):
-            cur_x = unit_cyc[idx]
-            nxt_x = unit_cyc[idx + 1]
-            left_null[nxt_x] = b_weights[cur_x] * left_null[cur_x]
-    # Verify u^T * M == 0:
-    for col in range(n):
-        assert sum((left_null[r] * m_mat[r][col] for r in range(n)), Fraction(0)) == 0
-    obstruction = sum((left_null[r] * rhs_v[r] for r in range(n)), Fraction(0))
-    return {
-        "status": "singular_incompatible" if obstruction != 0 else "singular_underdetermined",
-        "det_formula": Fraction(0),
-        "left_null_witness": left_null,
-        "obstruction_pairing": obstruction,
-    }
+    dependencies = [row[n + 1:] for row in rows[len(pivots):]]
+    pairings = [row[n] for row in rows[len(pivots):]]
+    # Preserve the signed discrepancy, including an arbitrarily small one.
+    first = next((i for i, value in enumerate(pairings) if value), 0)
+    return dict(result, status="singular_incompatible" if point is None else "singular_underdetermined",
+                left_null_basis=dependencies, obstruction_pairings=pairings,
+                left_null_witness=dependencies[first], obstruction_pairing=pairings[first])
 
 
 def eval_prod(vals: Sequence[Fraction]) -> Fraction:
@@ -929,7 +933,7 @@ def eval_prod(vals: Sequence[Fraction]) -> Fraction:
 def verify_endomap_operator_cube_and_tamari_pentagon() -> Dict[str, object]:
     """Verify functional-carry det law, 2^k-1 noncommutative operator cube, 2-jet, and Tamari C_3 = 5."""
     _require_verification_assertions()
-    # 3A. Functional-carry endomap: 3-cycle [2,2,2] (det = 8 - 1 = 7) + transient tail:
+    # 3A. A cycle alone, then the same cycle with an incoming chain.
     res_cyc3 = solve_functional_carry_endomap(
         [Fraction(2), Fraction(2), Fraction(2)],
         [1, 2, 0],
@@ -952,6 +956,29 @@ def verify_endomap_operator_cube_and_tamari_pentagon() -> Dict[str, object]:
         [Fraction(1), Fraction(2), Fraction(3)],
     )
     assert res_sing["status"] == "singular_incompatible" and res_sing["obstruction_pairing"] == 6
+
+    # The rows are 2x-y, 3y-z, z/6-x. Their weighted sum with
+    # coefficients (3,1,6) vanishes. Thus v=(2,0,-1) permits a line
+    # of solutions. Changing its last entry by any nonzero amount cannot.
+    scales, cycle = (2, 3, Fraction(1, 6)), (1, 2, 0)
+    free = solve_functional_carry_endomap(scales, cycle, (2, 0, -1))
+    assert free["status"] == "singular_underdetermined"
+    x, y, z = free["particular"]
+    assert (2*x-y, 3*y-z, z/6-x) == (2, 0, -1)
+    (x, y, z), = free["kernel"]
+    assert x and y == 2*x and z == 3*y
+    epsilon = Fraction(1, 10**120)
+    for weights, destinations, defect in (
+        (scales, cycle, (2, 0, -1 + epsilon)),
+        ((1, 1), (0, 1), (0, epsilon)),  # the first component alone passes
+        ((0, 2), (1, 1), (0, -epsilon)),  # zero weight off the cycle
+    ):
+        result = solve_functional_carry_endomap(weights, destinations, defect)
+        assert result["status"] == "singular_incompatible"
+        witness = result["left_null_witness"]
+        assert result["obstruction_pairing"] == sum(a*b for a,b in zip(witness, defect)) != 0
+        for j, w in enumerate(weights):
+            assert w*witness[j] == sum(a for a, i in zip(witness, destinations) if i == j)
 
     # 3B. Noncommutative 2^3 - 1 = 7 Fano Operator Cube (I + A_1)(I + A_2)(I + A_3) - I on Q^(2x2):
     i2 = qmat_identity(2)
@@ -990,31 +1017,25 @@ def verify_endomap_operator_cube_and_tamari_pentagon() -> Dict[str, object]:
         tuple(tuple(row) for row in qmat_mul(qmat_mul(mat_add(i2, ops3[p[0]]), mat_add(i2, ops3[p[1]])), mat_add(i2, ops3[p[2]])))
         for p in ((0, 1, 2), (0, 2, 1), (1, 0, 2), (1, 2, 0), (2, 0, 1), (2, 1, 0))
     }
-    assert len(perm_products) == 6  # All 6 noncommuting stage orders yield distinct composite operators!
+    assert len(perm_products) == 6  # All orders differ for these three matrices.
 
-    # 3C. Boolean Mobius Higher-Order Polarization Xi_S on cubic F(z0, z1) = z0^2 * z1 + z0 * z1^2:
-    def poly_cubic(v0: Fraction, v1: Fraction, v2: Fraction) -> Fraction:
-        return v0 * v1 * v2 + v0 * v0 * v1 - v1 * v2 * v2
+    # The two cubic terms missing a variable cancel in the full difference.
+    # Floor division would turn the last exact answer -4/7 into -1.
+    def cubic(x, y, z):
+        return x * y * z + x * x * y - y * z * z
 
-    x_base = (Fraction(2), Fraction(-1), Fraction(3))
-    u_steps = (Fraction(1), Fraction(2), Fraction(-2))
-    xi_terms: Dict[int, Fraction] = {}
-    for s_mask in range(1, 8):
-        s_sz = bin(s_mask).count("1")
-        tot = Fraction(0)
-        sub = s_mask
-        while True:
-            t_sz = bin(sub).count("1")
-            pt = [x_base[i] + (u_steps[i] if ((sub >> i) & 1) else Fraction(0)) for i in range(3)]
-            sgn = 1 if ((s_sz - t_sz) % 2 == 0) else -1
-            tot += sgn * poly_cubic(pt[0], pt[1], pt[2])
-            if sub == 0:
-                break
-            sub = (sub - 1) & s_mask
-        xi_terms[s_mask] = tot
-    full_shift = poly_cubic(x_base[0] + u_steps[0], x_base[1] + u_steps[1], x_base[2] + u_steps[2]) - poly_cubic(*x_base)
-    assert sum(xi_terms.values(), Fraction(0)) == full_shift
-    assert xi_terms[7] == 6 * u_steps[0] * u_steps[1] * u_steps[2] // 6  # Exact trilinear mixed difference = u0*u1*u2!
+    base = (2, -1, 3)
+    for step in ((1, 2, -2), (Fraction(1, 7), 2, -2)):
+        samples = [cubic(*(x + (step[i] if mask >> i & 1 else 0) for i, x in enumerate(base)))
+                   for mask in range(8)]
+        # At each place subtract the sample without that increment.
+        terms = samples.copy()
+        for bit in (1, 2, 4):
+            for mask in range(8):
+                if mask & bit:
+                    terms[mask] -= terms[mask ^ bit]
+        assert sum(terms[1:]) == samples[7] - samples[0]
+        assert terms[7] == eval_prod(step)
 
     # 3D. Curved 2-Jet Intrinsic Acceleration Inversion a = J^(-1)(b - K[J^(-1) w, J^(-1) w]):
     # Nonlinear parabolic chart y(x) = (x0 + x1^2, x1 - x0^2) at x = (1, 2) with v = (3, -1), a_true = (2, 5):
@@ -1032,7 +1053,7 @@ def verify_endomap_operator_cube_and_tamari_pentagon() -> Dict[str, object]:
     v_rec = [j_inv[0][0] * w_vel[0] + j_inv[0][1] * w_vel[1], j_inv[1][0] * w_vel[0] + j_inv[1][1] * w_vel[1]]
     assert v_rec == [v0, v1]
     naive_affine_acc = [j_inv[0][0] * b_obs_acc[0] + j_inv[0][1] * b_obs_acc[1], j_inv[1][0] * b_obs_acc[0] + j_inv[1][1] * b_obs_acc[1]]
-    assert naive_affine_acc != [a0_true, a1_true]  # Neglecting Hessian K fabricates spurious acceleration!
+    assert naive_affine_acc != [a0_true, a1_true]  # The chart itself contributes acceleration.
     k_rec = [2 * v_rec[1] * v_rec[1], -2 * v_rec[0] * v_rec[0]]
     a_rec = [
         j_inv[0][0] * (b_obs_acc[0] - k_rec[0]) + j_inv[0][1] * (b_obs_acc[1] - k_rec[1]),
@@ -1040,7 +1061,7 @@ def verify_endomap_operator_cube_and_tamari_pentagon() -> Dict[str, object]:
     ]
     assert a_rec == [a0_true, a1_true]
 
-    # 3E. Tamari C_3 = 5 Pentagon Coherence on Non-Associative Averaging Product x * y = 2x + y:
+    # 3E. Changes around the five bracketings of x * y = 2x + y.
     def nonassoc_op(x: Fraction, y: Fraction) -> Fraction:
         return 2 * x + y
 
@@ -1052,7 +1073,7 @@ def verify_endomap_operator_cube_and_tamari_pentagon() -> Dict[str, object]:
     t3 = nonassoc_op(a_v, nonassoc_op(b_v, nonassoc_op(c_v, d_v)))  # (a(b(cd)))
     t4 = nonassoc_op(nonassoc_op(a_v, b_v), nonassoc_op(c_v, d_v))  # ((ab)(cd))
     tamari_vertices = [t0, t1, t2, t3, t4]
-    assert len(set(tamari_vertices)) == 5  # Non-associative: all 5 parenthesizations are distinct!
+    assert len(set(tamari_vertices)) == 5  # This choice of inputs distinguishes all five.
     pentagon_edges = [tamari_vertices[(i + 1) % 5] - tamari_vertices[i] for i in range(5)]
     assert sum(pentagon_edges, Fraction(0)) == 0
 
@@ -1060,12 +1081,43 @@ def verify_endomap_operator_cube_and_tamari_pentagon() -> Dict[str, object]:
         "cycle3_det_222": int(res_cyc3["det_formula"]),  # type: ignore[arg-type]
         "rho_graph_det": int(res_rho["det_formula"]),  # type: ignore[arg-type]
         "singular_unit_cycle_obstruction": int(res_sing["obstruction_pairing"]),  # type: ignore[arg-type]
-        "fano_operator_cube_masks": 7,
+        "fano_operator_cube_masks": len(cube_words),
+        "mixed_difference": str(terms[7]),
         "distinct_3stage_orderings": len(perm_products),
         "curved_2jet_exact_recovery": True,
         "tamari_c3_distinct_vertices": len(set(tamari_vertices)),
-        "tamari_pentagon_cocycle_sum": 0,
+        "tamari_pentagon_cocycle_sum": int(sum(pentagon_edges)),
     }
+
+
+def shared_half_turn(paths: int, weight: Fraction = Fraction(1)) -> Tuple[Fraction, Tuple[QMat, ...]]:
+    """Return the cost infimum and all rational minimizing steps in E3, section 4.
+
+    One link reports diag(-1,-1,1) with positive rational weight. Each
+    parallel two-edge path has its own intermediate vertex and reports
+    identity twice with unit weights. Minimize the sum of weighted squared
+    Frobenius distances. At a minimum every path takes the same step twice.
+    Its square corrects the shared link. An empty tuple means that rational
+    rotations approach the stated cost but cannot attain it.
+    """
+    if type(paths) is not int or paths < 1:
+        raise ValueError("need a positive number of distinct paths")
+    if type(weight) not in (int, Fraction) or weight <= 0:
+        raise ValueError("use a positive integer or Fraction for the shared edge")
+    w = Fraction(weight)
+    c = min(Fraction(1), paths / (2 * w))
+    cost = 8 * (w * c**2 + paths * (1 - c))
+    # Equality fixes the axis and the cosine. An approximate sine would
+    # invent a minimizing rational repair even at paths = weight = 2.
+    q = c.denominator
+    square = q*q - c.numerator**2
+    root = isqrt(square)
+    if root*root != square:
+        return cost, ()
+    if not root:
+        return cost, (qmat_identity(3),)
+    step = cayley_so3_rational(0, 0, Fraction(root, q + c.numerator))
+    return cost, (step, qmat_transpose(step))
 
 
 def verify_joint_circuit_cost() -> int:
@@ -1120,23 +1172,40 @@ def verify_joint_circuit_cost() -> int:
             or half_turn_bound(twice) != Fraction(200, 51)
             or half_turn_bound(twice) != half_turn_bound(((3, left), (2, right)))):
         raise AssertionError("weighted circuit occurrences or their shared edge changed")
+    # The loop inequalities alone allow cost 4. Rebuild each actual
+    # correction from its edges, including the shared rotation just once.
+    for w, expected, choices in ((1, 8, 1), (Fraction(5, 3), Fraction(56, 5), 2), (2, 12, 0)):
+        cost, steps = shared_half_turn(2, w)
+        if cost != expected or len(steps) != choices:
+            raise AssertionError("cost or rational attainment on the diamond")
+        for step in steps:
+            repaired = [qmat_mul(step, step)] + [qmat_transpose(step)] * 4
+            actual = sum(distance2(m, r) * (w if i == 0 else 1)
+                         for i, (m, r) in enumerate(zip(measured, repaired)))
+            if actual != cost or qmat_mul(step, qmat_transpose(step)) != identity or qmat_det3(step) != 1:
+                raise AssertionError("the returned steps do not give a rotation repair of that cost")
     return count
 
 
 def run_all_verifications() -> Dict[str, object]:
-    t0 = time.perf_counter()
+    t0 = time.perf_counter_ns()
     s1 = verify_hodge_and_cographic_fault_decoding()
     s2 = verify_nonabelian_gauge_holonomy_and_fault_decoder()
     s3 = verify_endomap_operator_cube_and_tamari_pentagon()
     circuit_checks = verify_joint_circuit_cost()
-    elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+    elapsed_ns = time.perf_counter_ns() - t0
+    ms, tail = divmod(elapsed_ns, 1_000_000)
     return {
         "demonstrator": "nonabelian_gauge_holonomy_and_cographic_faults",
-        "elapsed_ms": elapsed_ms,
+        "elapsed_ns": elapsed_ns,
+        "elapsed_ms": f"{ms}.{tail:06d}",
         "section_1_hodge_and_cographic_faults": s1,
         "section_2_nonabelian_holonomy_and_tree_repair": s2,
         "section_3_endomap_operator_cube_and_tamari": s3,
         "joint_circuit_cost_checks": circuit_checks,
+        "shared_half_turn": {str(w): {"infimum": str(cost), "rational_steps": len(steps)}
+                             for w in (1, Fraction(5, 3), 2)
+                             for cost, steps in [shared_half_turn(2, w)]},
     }
 
 
@@ -1177,10 +1246,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         f"Aff(1,Q) shift sum=0 yet H_c!=I; K4 matrix faults {s2['k4_nonabelian_matrix_faults_repaired']}"
     )
     print(
-        f"3. Endomap, 2^k-1 & Tamari   : det(M)=7 & 56 (unit-cycle obs={s3['singular_unit_cycle_obstruction']}); "
-        f"7 Fano masks ({s3['distinct_3stage_orderings']}/6 distinct orders); 2-jet exact; Tamari C_3={s3['tamari_c3_distinct_vertices']} sum=0"
+        f"3. Carry determinants {s3['cycle3_det_222']}, {s3['rho_graph_det']}. "
+        f"Unit cycle discrepancy {s3['singular_unit_cycle_obstruction']}. "
+        f"Mixed difference {s3['mixed_difference']}. "
+        f"{s3['fano_operator_cube_masks']} masks, {s3['distinct_3stage_orderings']} orders. "
+        f"Second derivative recovered. Sum around {s3['tamari_c3_distinct_vertices']} "
+        f"bracketings = {s3['tamari_pentagon_cocycle_sum']}."
     )
     print(f"   Joint circuit cost: {report['joint_circuit_cost_checks']} exact checks.")
+    print("   Shared half-turn by weight:", report["shared_half_turn"])
     print("-" * 84)
     print(f"[PASS] Verified in {report['elapsed_ms']} ms.")
     return 0
